@@ -36,6 +36,6 @@ Whatever your kind, the same cross-kind machinery applies:
 
 ## See also
 
-- [Extensions hub](../extensions.md) — the extension system end to end (the model, the five kinds, the live-install architecture, the lifecycle).
+- [Extensions hub](../extensions.md) — the extension system end to end (the model, the extension kinds, the live-install architecture, the lifecycle).
 - [Extension authoring hub](../../../guides/developer/extension-authoring.md) — the cross-kind build-it walkthrough that routes here.
 - [Extension lifecycle and distribution](../extension-lifecycle.md).
