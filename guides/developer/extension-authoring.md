@@ -4,7 +4,7 @@ This page is the cross-kind hub for building a Cinatra extension. It assumes the
 
 Cinatra extensions install on a running instance from the marketplace. When an admin selects an extension, the runtime records the canonical `installed_extension` manifest, verifies the extension's SDK ABI range and dependencies, materializes the extension into the runtime store, and activates it through the same contract as development. The host grants only approved SDK ports, then exposes the extension's surfaces without rebuilding or redeploying. (One exception is the build-known artifact `cinatra.artifact.ui` renderer: a marketplace-installed artifact still activates — its type, matcher, and templates — without a redeploy, but its own detail/preview renderer falls back to the generic view with a "requires rebuild" indicator until the extension is in the base image build.)
 
-**Authoring is per-kind — start with your kind.** An extension is exactly one of five kinds, and the kind decides how you author it: what payload you ship, whether you write a `register(ctx)` server entry at all, and which lifecycle the host runs. Only the connector kind is a code package with a host-port `register(ctx)` server entry; the other four are authored primarily as data — with one exception: an artifact extension may *optionally* ship a port-less `detail`/`preview` **renderer** (an RSC component) through its `cinatra.artifact.ui` block. This page covers the concerns common to all kinds and routes you to the dedicated per-kind guide.
+**Authoring is per-kind — start with your kind.** An extension is exactly one of four kinds, and the kind decides how you author it: what payload you ship, whether you write a `register(ctx)` server entry at all, and which lifecycle the host runs. Only the connector kind is a code package with a host-port `register(ctx)` server entry; the other three are authored primarily as data — with one exception: an artifact extension may *optionally* ship a port-less `detail`/`preview` **renderer** (an RSC component) through its `cinatra.artifact.ui` block. This page covers the concerns common to all kinds and routes you to the dedicated per-kind guide.
 
 ---
 
@@ -16,11 +16,10 @@ Cinatra extensions install on a running instance from the marketplace. When an a
 | **connector** | An integration to an external system, or a provider behind a capability facade. | **Yes** | [Authoring connector extensions](../../references/platform/extension-kinds/authoring-connector-extensions.md) |
 | **artifact** | A semantic content type with matcher/authoring skills. | No (declarative) | [Authoring artifact extensions](../../references/platform/extension-kinds/authoring-artifact-extensions.md) |
 | **skill** | One or more `SKILL.md` skills delivered to agents/the assistant. | No (payload-only) | [Authoring skill extensions](../../references/platform/extension-kinds/authoring-skill-extensions.md) |
-| **workflow** | A multi-step BPMN process orchestrating agents and approvals. | No (declarative) | [Authoring workflow extensions](../../references/platform/extension-kinds/authoring-workflow-extensions.md) |
 
-> **The four declarative-kind authors do not go through connector mechanics.** If you are shipping an agent, artifact, skill, or workflow, **do not start from the `register(ctx)`/ports/migrations material** — that is connector-specific. Go straight to your kind's guide. The landing page that helps you choose and links every guide is [Extension kinds — choose your kind](../../references/platform/extension-kinds/).
+> **The three declarative-kind authors do not go through connector mechanics.** If you are shipping an agent, artifact, or skill, **do not start from the `register(ctx)`/ports/migrations material** — that is connector-specific. Go straight to your kind's guide. The landing page that helps you choose and links every guide is [Extension kinds — choose your kind](../../references/platform/extension-kinds/).
 
-`cinatra.kind` is singular (`"agent" | "connector" | "artifact" | "skill" | "workflow"`) and is the authoritative signal for lifecycle, dispatch, and discovery. The directory suffix (`<slug>-<kind>`) is a strong hint validated by the naming-conformance test, but the manifest wins on disagreement.
+`cinatra.kind` is singular (`"agent" | "connector" | "artifact" | "skill"`) and is the authoritative signal for lifecycle, dispatch, and discovery. The host refuses a package that declares any other kind, `workflow` included. The directory suffix (`<slug>-<kind>`) is a strong hint validated by the naming-conformance test, but the manifest wins on disagreement.
 
 ---
 
@@ -30,7 +29,7 @@ Whatever your kind, the same cross-kind machinery applies. The per-kind guides r
 
 ### The package and the three-file manifest
 
-An extension is a versioned, scoped npm-style package. The directory name equals the unscoped package name (1:1, kebab-case), with the kind at the end so the registry reads as a noun phrase: `extensions/<scope>/<slug>-<kind>/`. The manifest is three files: the `package.json` `cinatra` block, the published-provenance sidecar `.cinatra-published.json` (written by publish), and the kind payload (`cinatra/oas.json`, `cinatra/workflow.bpmn`, `skills/<slug>/SKILL.md`, the `artifact` descriptor block, or the connector `src/`).
+An extension is a versioned, scoped npm-style package. The directory name equals the unscoped package name (1:1, kebab-case), with the kind at the end so the registry reads as a noun phrase: `extensions/<scope>/<slug>-<kind>/`. The manifest is three files: the `package.json` `cinatra` block, the published-provenance sidecar `.cinatra-published.json` (written by publish), and the kind payload (`cinatra/oas.json`, `skills/<slug>/SKILL.md`, the `artifact` descriptor block, or the connector `src/`).
 
 Author the manifest under the `package.json` `cinatra` block:
 
@@ -144,7 +143,6 @@ Now follow the dedicated guide for what you are building:
 - **connector** → [Authoring connector extensions](../../references/platform/extension-kinds/authoring-connector-extensions.md) — the `register(ctx)` server entry, host ports, UI surfaces, and schema migrations
 - **artifact** → [Authoring artifact extensions](../../references/platform/extension-kinds/authoring-artifact-extensions.md) (routes to [Authoring semantic artifact extensions](semantic-artifact-extensions.md))
 - **skill** → [Authoring skill extensions](../../references/platform/extension-kinds/authoring-skill-extensions.md)
-- **workflow** → [Authoring workflow extensions](../../references/platform/extension-kinds/authoring-workflow-extensions.md)
 
 ---
 
