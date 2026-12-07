@@ -82,7 +82,7 @@ extensions/
     …
 ```
 
-In a dev checkout, `extensions/<vendor>/<slug>/` is populated by the dev-extension sync (part of `cinatra install`), which clones every entry declared in this repo's root `package.json` under `cinatra.devExtensions` (a map of `@cinatra-ai/<slug>` → its GitHub URL). The directory is git-ignored in this repo — the source of truth for each agent lives in that agent's own repository, not here.
+In a dev checkout, `extensions/<vendor>/<slug>/` is populated by the dev-extension sync (part of `cinatra install`), which clones every entry declared in this repo's root `package.json` under `cinatra.devExtensions` (a map of `@cinatra-ai/<slug>` → its GitHub URL). That list only fetches the first-party sources into the folder; it does not decide what loads. The dev-mode scan loads every `extensions/<vendor>/<slug>/` directory it finds, so an agent you create there is loaded without being listed. The directory is git-ignored in this repo — the source of truth for each agent lives in that agent's own repository, not here.
 
 Three naming rules:
 
@@ -123,7 +123,7 @@ The startup scanner walks the agent install directory (default: `extensions/`, c
 
 ### Step-by-step
 
-1. Scaffold the extension package: `cinatra create-extension agent my-research-agent` (creates the package skeleton — `package.json`, `cinatra/oas.json`, `skills/`). A first-party agent then lives in its own repo (e.g. `github.com/cinatra-ai/my-research-agent`), added to this repo's `cinatra.devExtensions` map and cloned locally by `cinatra install` into `extensions/cinatra-ai/my-research-agent/`.
+1. Scaffold the extension package: `cinatra create-extension agent my-research-agent` (creates the package skeleton — `package.json`, `cinatra/oas.json`, `skills/`). A first-party agent then lives in its own repo (e.g. `github.com/cinatra-ai/my-research-agent`). Put the package in `extensions/cinatra-ai/my-research-agent/`; the dev-mode scan loads it from there without any entry in `cinatra.devExtensions`. That map is only how maintainers have `cinatra install` clone existing first-party repos into the folder.
 2. Write `extensions/cinatra-ai/my-research-agent/cinatra/oas.json` and its sibling `package.json` — hand-authored or via the `agent_source_write` / `agent_source_write_files` MCP tools. Start from a similar existing agent (for example `extensions/cinatra-ai/email-test-delivery-agent/cinatra/oas.json` for a leaf agent, or `extensions/cinatra-ai/email-outreach-agent/cinatra/oas.json` for an orchestrator with mid-run HITL) and change `id`, `name`, `description`, `inputs`, `outputs`, `nodes`, and the control- and data-flow connections.
 3. Run the validator: `node scripts/ci-validate-agents.mjs`. Exit code 0 means every file under `extensions/cinatra-ai/` passed.
 4. Compile the OAS Flow: `agent_source_compile` with `packageSlug: "my-research-agent"`. This regenerates the derived runtime artifacts (`inputSchema`, `outputSchema`, `approvalPolicy`, compiled plan) in place from the current node graph.
