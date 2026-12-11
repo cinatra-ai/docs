@@ -303,14 +303,17 @@ access-checked), `identity` (the flattened effective identity), and
 
 ### Failure isolation and "requires rebuild"
 
-Renderers are **build-known**, wired through a generated literal-import map
+A renderer reaches the host by one of two roads. An extension that is part of
+the base image build is wired through a generated literal-import map
 (`src/lib/generated/artifact-renderers.ts`) resolved by the S2 dispatch spine
-(`src/lib/artifacts/artifact-renderer-loader.ts`) — the same generated-map
-pattern the connector `bundled-react` setup pages already use. Two
+(`src/lib/artifacts/artifact-renderer-loader.ts`). An installed extension can
+instead ship a **signed renderer bundle**: the host checks the bundle's hashes
+and its signature against the keys it trusts, then loads it at run time. Two
 consequences:
 
-- **Until your extension is in the base image build, its renderer is not
-  wired.** A runtime-installed claimant that is not yet in the build renders
+- **A signed bundle needs no rebuild.** Without one, the renderer is not
+  wired until the extension is in the base image build. An installed claimant
+  with no bundle, or whose bundle is unsigned or fails the check, renders
   **generically**, with a **"requires rebuild"** indicator — the type is
   never blank and never errors; it just falls back to the generic view until
   the next image includes it.
