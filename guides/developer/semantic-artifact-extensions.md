@@ -302,7 +302,7 @@ host leaves them out. Nothing else crosses.
   are host-authorized links, never closures.
 - **A renderer imports only what the host shares.** A signed renderer bundle may
   leave exactly these modules external: `react` (with its JSX runtimes),
-  `react-dom`, `@cinatra-ai/design` (design tokens),
+  `react-dom`, the design tokens package of the `@cinatra-ai` scope,
   `@cinatra-ai/design-primitives` (UI primitives) and
   `@cinatra-ai/sdk-dashboard/components`. The host serves one shared copy of
   each at run time. The publish-time check rejects any other external import,
