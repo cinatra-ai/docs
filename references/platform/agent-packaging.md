@@ -25,7 +25,7 @@ extensions/
             └── SKILL.md                   # optional co-located skill; the skill packaging check reports it
 ```
 
-The agent's own instructions are part of `cinatra/oas.json`. The skill packaging check, which runs in CI and before an install is finalized, reports a `SKILL.md` inside a non-skill extension (`skill-md-in-non-skill-package`, `scripts/audit/_lib/skill-packaging-verdict.mjs`). A list of legacy exceptions covers packages that already embedded one. An agent that needs a reusable skill declares a dependency on a skill extension; see [SKILL.md Rules](#skillmd-rules).
+The agent's own instructions are part of `cinatra/oas.json`. The skill packaging check, which runs in CI and before an install is finalized, reports a `SKILL.md` inside a non-skill extension (`scripts/audit/_lib/skill-packaging-verdict.mjs`). A list of legacy exceptions covers packages that already embedded one. An agent that needs a reusable skill declares a dependency on a skill extension; see [SKILL.md Rules](#skillmd-rules).
 
 Multi-agent families (orchestrator + leaves) are represented as sibling independent packages (sibling git repos), NOT as nested subdirectories of one another. Example from the email-outreach family (each a separate `github.com/cinatra-ai/<name>` repo):
 

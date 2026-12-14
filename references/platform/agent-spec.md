@@ -257,7 +257,7 @@ policy (`packages/agents/src/oas-compiler.ts`):
 | `component_type` | What it does |
 |---|---|
 | `AgentNode` | Runs an agent. Its `agent` reference names an `Agent`, or an `A2AAgent` that stands for a child agent. It carries `riskClass`, `requiresApproval` and the other fields in the table above. |
-| `InputMessageNode` | A human-in-the-loop gate. It pauses the run and collects input from a person. It must declare at least one output. See [WayFlow `InputMessageNode` contract](wayflow-input-message-node-contract.md). |
+| `InputMessageNode` | A human-in-the-loop gate that collects input from a person. It declares exactly one output, and that output is a string. The validator reports a gate with no output, with more than one output, or with a non-string output. See the [WayFlow `InputMessageNode` contract](wayflow-input-message-node-contract.md), and [`input-required` is multi-turn](agent-packaging.md#input-required-is-multi-turn-not-first-turn) for when a gate pauses the run. |
 | `FlowNode` | Runs the flow named by its `subflow` reference as one step. |
 
 These kinds are not steps:
@@ -290,9 +290,9 @@ A language-model step is an `ApiNode` whose `url` is
   that holds one skill bundle). `data.skill_source_path` names another
   `SKILL.md` path. When two vendors ship the same slug, the run's own package
   name decides which skill is read. The skill packaging check reports a
-  `SKILL.md` inside an agent, connector or artifact package
-  (`skill-md-in-non-skill-package`): put a skill in a skill extension and
-  declare the dependency, or write the instructions into `data.system`.
+  `SKILL.md` inside an agent, connector or artifact package: put a skill in a
+  skill extension and declare the dependency, or write the instructions into
+  `data.system`.
 - **The tools** — `data.toolbox_ids` lists the toolboxes the step may use. The
   id `cinatra-mcp` is the platform MCP server, and other ids name registered
   external MCP servers. `web_search` is a built-in tool of the model provider.
