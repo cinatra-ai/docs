@@ -6,7 +6,7 @@ one widget, one set of server actions — across all access kinds.
 
 This is the **end-user access axis**. It is separate from the **host-port
 capability axis** (`requestedHostPorts`): at install an admin approves the SDK
-ports an extension may use, and the host grants only those. This page covers the
+ports an extension may use, and the host grants only those. (The host grants privileged ports on its own only to a `trusted-signed` package. For any other package they stay pending for an admin.) This page covers the
 end-user axis; for the canonical resource-identity guarantees and the per-kind
 enforce/discovery wiring see
 [extension-access-contract.md](./extension-access-contract.md).
@@ -23,7 +23,7 @@ Every shareable extension resource belongs to one of seven access kinds:
 | `skill` | An individual skill inside a package |
 | `connector` | An installed connector extension |
 | `artifact` | An installed artifact extension |
-| `workflow` | An installed workflow extension |
+| `workflow` | Kept in the list; the workflow extension kind is retired and the host installs no workflow package |
 
 These are a `text + CHECK` constraint on the polymorphic tables — adding a new
 kind is "add the value to the IN-list", not an `ALTER TYPE`. For `connector` /

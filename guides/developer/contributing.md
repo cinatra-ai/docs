@@ -118,7 +118,7 @@ Skills activate on natural-language trigger phrases inside Claude Code — no sl
 | `dev-onboarding` | "install the dev skills pack" / "onboard to the dev workflow" | Step-by-step walkthrough from bare machine to first shipped change |
 | `dev-setup` | "set up my cinatra machine" / "bootstrap my dev environment" | Doctor probe + toolchain install + Claude baseline config (dry-run by default) |
 | `dev-cinatra-dev-env` | "run cinatra locally" / "spin up the verify stack" | Brings up the local dev/verify stack; explains extension locks and LLM credential rules |
-| `dev-extension-conventions` | "create-cinatra-extension" / "extension repo conventions" | Five-kind extension architecture, scaffolding, and pin choreography |
+| `dev-extension-conventions` | "create-cinatra-extension" / "extension repo conventions" | Four-kind extension architecture, scaffolding, and pin choreography |
 | `dev-domain-gotchas` | "design repo asset conformance" / "docs repo convention" | Per-repo non-obvious traps: design spec, release CI, schema migrations, CodeQL, cold-compile, container-URL split |
 
 For the full skills reference and changelog, see the [cinatra-ai/dev README](https://github.com/cinatra-ai/dev).

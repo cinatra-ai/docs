@@ -1,5 +1,7 @@
 # Workflow extensions as app surfaces
 
+> The workflow extension kind is retired: the host installs no workflow package. This page describes the retired kind. An artifact extension now ships a dashboard through the `cinatra.dashboardContribution` block; see [Authoring artifact extensions](extension-kinds/authoring-artifact-extensions.md).
+
 > **Doctrine.** Every workflow extension's *operator surface* is a `cinatra/dashboard.json` composing typed-registry portlets — never a bespoke `/app/<extension>/page.tsx` route tree. Workflows supervise; dashboards expose. The two ship together in the same npm-shaped extension package.
 
 ## Three files, one extension

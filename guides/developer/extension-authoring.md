@@ -27,9 +27,9 @@ Cinatra extensions install on a running instance from the marketplace. When an a
 
 Whatever your kind, the same cross-kind machinery applies. The per-kind guides reference back to these sections so you only learn them once.
 
-### The package and the three-file manifest
+### The package and its manifest files
 
-An extension is a versioned, scoped npm-style package. The directory name equals the unscoped package name (1:1, kebab-case), with the kind at the end so the registry reads as a noun phrase: `extensions/<scope>/<slug>-<kind>/`. The manifest is three files: the `package.json` `cinatra` block, the published-provenance sidecar `.cinatra-published.json` (written by publish), and the kind payload (`cinatra/oas.json`, `skills/<slug>/SKILL.md`, the `artifact` descriptor block, or the connector `src/`).
+An extension is a versioned, scoped npm-style package. The directory name equals the unscoped package name (1:1, kebab-case), with the kind at the end so the registry reads as a noun phrase: `extensions/<scope>/<slug>-<kind>/`. You author two things: the `package.json` `cinatra` block, and the kind payload (`cinatra/oas.json`, `skills/<slug>/SKILL.md`, the `artifact` descriptor block, or the connector `src/`). An agent also has a runtime marker, `.cinatra-published.json`. The host writes it into the agent's directory when it materializes the agent package; you do not author it, and publishing does not write it.
 
 Author the manifest under the `package.json` `cinatra` block:
 

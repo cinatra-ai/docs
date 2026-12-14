@@ -1,5 +1,7 @@
 # Cinatra BPMN Profile 1.0
 
+> The workflow extension kind is retired: the host installs no workflow package. This page describes the retired kind. For the current way to ship a multi-step process, see [Authoring agent extensions](extension-kinds/authoring-agent-extensions.md).
+
 > **Doctrine.** Workflow extensions author their template DAG as a `cinatra/workflow.bpmn` sidecar in **Cinatra BPMN Profile 1.0** — a deliberately narrow subset of BPMN 2.0 extended with a small set of `cinatra:`-namespaced elements. The compiler (`packages/workflows/src/bpmn/`) parses + validates the sidecar and produces a lossless `WorkflowSpec`. Inline JSON workflow definitions are forbidden.
 
 Namespace: `xmlns:cinatra="http://cinatra.ai/schema/bpmn/profile-1.0"`.

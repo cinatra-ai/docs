@@ -2,7 +2,7 @@
 
 Audience: developers shipping a `kind: "connector"` extension — an integration to an external system, or a provider behind a capability facade.
 
-The connector is the **one kind with a privileged `register(ctx)` server entry.** It runs privileged server code at activation, requests host ports, registers MCP tools and capability providers, ships setup/settings UI, and — when it owns Postgres tables — declares schema migrations the host runs. The four declarative kinds (agent, artifact, skill, workflow) do **not** go through this path; if you landed here for one of those, start at [Extension kinds — choose your kind](./). (An artifact extension may ship an optional `cinatra.artifact.ui` **renderer** — an RSC `detail`/`preview` component — but that is a **port-less** view surface with no `register(ctx)`, no host ports, and no privileged activation; it is not this path.)
+The connector is the **one kind with a privileged `register(ctx)` server entry.** It runs privileged server code at activation, requests host ports, registers MCP tools and capability providers, ships setup/settings UI, and — when it owns Postgres tables — declares schema migrations the host runs. The other three kinds (agent, artifact, skill) do **not** go through this path; if you landed here for one of those, start at [Extension kinds — choose your kind](./). (An artifact extension may ship an optional `cinatra.artifact.ui` **renderer** — an RSC `detail`/`preview` component — but that is a **port-less** view surface with no `register(ctx)`, no host ports, and no privileged activation; it is not this path.)
 
 ## What the kind contributes
 
@@ -17,7 +17,6 @@ A connector is a versioned, scoped npm-style package. The directory name equals 
 ```
 extensions/<scope>/<slug>-connector/
   package.json                 # the cinatra manifest block
-  .cinatra-published.json      # published-provenance sidecar (written by publish)
   README.md                    # marketplace-ready README (gate-enforced)
   LICENSE
   cinatra/
@@ -73,7 +72,7 @@ A `config` entrypoint can gate activation: `config.enabled === false` short-circ
 
 ## The manifest
 
-Author the manifest under the `package.json` `cinatra` block. The published-provenance sidecar (`.cinatra-published.json`) completes the package.
+Author the manifest under the `package.json` `cinatra` block. You do not author a `.cinatra-published.json`: that is an agent runtime marker the host writes.
 
 ```jsonc
 {
@@ -262,7 +261,8 @@ The contract in brief:
   own `ext_<scope>_<pkg>_…` tables**, carry `org_id text NOT NULL`, and keep
   every statement safe to re-run.
 - An unsigned or bootstrap-trusted package that declares `migrationsDir` is
-  refused; workflow-path installs cannot declare host migrations at all.
+  refused; a supplied package (installed from a package file or a pinned
+  GitHub repository) cannot declare host migrations at all.
 - **Only ship host migrations if your publishing channel emits a verified
   signature for the package.** Running host DDL requires the `trusted-signed`
   tier — a verified Ed25519 signature against a host-trusted key. A package
@@ -287,7 +287,7 @@ Before publishing, satisfy the gates the platform holds every extension to:
 - **Manifest validity** — `requestedHostPorts` must be real port names, `sdkAbiRange` must be a supported range, and `dependencies` edges must be well-formed; the manifest generator flags unknown values at generation time.
 - **Connection-scope config** — `cinatra/config.json` present, packed (the `files` allowlist includes `cinatra`), and valid under the fail-closed schema, including the protected-slug rule. See [Declaring connection access scope](#declaring-connection-access-scope--cinatraconfigjson).
 
-Beyond these author-time gates, the production loader applies a runtime trust check before importing your code in-process: it verifies the tarball's integrity and — in the signature-required window — an Ed25519 signature against a host-trusted key. An unsigned package is import-denied once enforcement is on, and a package that declares host migrations cannot import unless it is signed. See [Extension signing and the activation trust root](../../../guides/developer/extension-publishing.md#extension-signing-and-the-activation-trust-root).
+Beyond these author-time gates, the production loader applies a runtime trust check before importing your code in-process: it verifies the tarball's integrity and an Ed25519 signature against a host-trusted key. An unsigned package is import-denied unless the instance set `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`, and a package that declares host migrations cannot import unless it is signed. See [Extension signing and the activation trust root](../../../guides/developer/extension-publishing.md#extension-signing-and-the-activation-trust-root).
 
 The IoC review contract every change is held to is in [Extension IoC safeguards](../extension-ioc-safeguards.md).
 

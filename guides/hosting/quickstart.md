@@ -54,7 +54,7 @@ For the rest of this guide, OpenAI is enough.
 
 ## 4. Install a sample agent
 
-Visit **Administration → Marketplace** (`/configuration/marketplace`). The marketplace installs the full set of extension kinds — agents, connectors, skills, artifacts, and workflows — not just agents. For this walkthrough we install an agent. Pick one that looks simple — for example, **Blog Idea Generator Agent** (a stateless agent that turns a short brief into a batch of blog post ideas; no external credentials required) or **Company Discovery Agent** (turns a company name or domain into a normalized CRM account).
+Visit **Administration → Marketplace** (`/configuration/marketplace`). The marketplace installs the full set of extension kinds — agents, connectors, skills, and artifacts — not just agents. For this walkthrough we install an agent. Pick one that looks simple — for example, **Blog Idea Generator Agent** (a stateless agent that turns a short brief into a batch of blog post ideas; no external credentials required) or **Company Discovery Agent** (turns a company name or domain into a normalized CRM account).
 
 Click **Install**. The platform downloads the agent extension, validates its `oas.json`, persists it locally, and makes it available under **Agents** (`/agents`).
 

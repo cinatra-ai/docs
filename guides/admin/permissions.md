@@ -68,7 +68,7 @@ Beyond ownership, Cinatra ships one generic sharing model that applies uniformly
 | **Skill** | An individual skill inside a package, with its own override that can be tighter or wider than the parent package. |
 | **Skill package** | An installed skill extension as a whole bundle. |
 | **Artifact** | An installed artifact extension. |
-| **Workflow** | An installed workflow extension. |
+| **Workflow** | The access model still lists this kind. The workflow extension kind is retired, so the host installs no workflow package. |
 
 Two controls sit on top of every one of these:
 

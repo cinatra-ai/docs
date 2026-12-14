@@ -1,7 +1,7 @@
 # Extension SDK ABI and dependencies
 
 The `@cinatra-ai/sdk-extensions` package is the **frozen author-facing ABI**
-every Cinatra extension (agent, connector, skill, artifact, workflow) builds
+every Cinatra extension (agent, connector, skill, artifact) builds
 against.
 
 It is intentionally a leaf, host-agnostic contract package: an extension
@@ -44,6 +44,38 @@ runbook: [The runtime-store `serverEntry` contract](extension-server-entry-artif
 A Cinatra extension's only permitted `@cinatra-ai/*` **code** dependencies are
 the SDK packages: this package and `@cinatra-ai/sdk-ui` (visual primitives).
 Everything else is reached through a `ctx` port.
+
+## Declared tools (`cinatra.tools`)
+
+A package can expose code to a flow step as a **declared tool**. List each tool
+in the `cinatra.tools` array of the `package.json`:
+
+```jsonc
+"cinatra": {
+  "tools": [
+    { "name": "summarize_page", "module": "./cinatra/tools/summarize-page.mjs", "embeddable": true }
+  ]
+}
+```
+
+- **`name`** — lowercase letters, digits and underscores, starting with a
+  letter. Declare each name once.
+- **`module`** — a package-relative path that starts with `./`, uses forward
+  slashes, has no `..` segment, and ends in `.mjs`, `.cjs` or `.js`. It names a
+  built file, not source.
+- **The export** — the module exports a function named `extensionTool`. It
+  takes one argument, `{ input, ports }`, and returns the result or a promise
+  of it.
+- **`embeddable`** — optional. `true` is your consent that an agent which
+  embeds your flow may reach the tool from a step of that flow. An own `false`
+  gives no consent.
+
+The host calls a tool by name through one generic dispatch tool. It resolves
+the name against the `cinatra.tools` list of the calling package only, and it
+refuses a name that is not on that list. A list that does not parse leaves
+nothing callable. The rules are tested in
+`packages/sdk-extensions/src/__tests__/declared-tools.test.ts` and
+`packages/sdk-extensions/src/__tests__/declared-tools-embeddable.test.ts`.
 
 ## Schema migrations (`cinatra.migrationsDir`)
 
@@ -160,9 +192,8 @@ Migrations run **only for `trusted-signed` packages** — the same Ed25519
 signature gate that authorizes importing your server code in-process. An
 unsigned or bootstrap-trusted package that declares `migrationsDir` is
 **refused** (install refuses to finalize; the loader refuses to import).
-Workflow-kind packages installed through the workflow path cannot declare
-host migrations at all — ship a `serverEntry` and use the runtime install
-path.
+A supplied package that declares host migrations is refused: its install is
+not finalized (`src/lib/__tests__/extension-install-supplied-pipeline.test.ts`).
 
 ### Responsibility on the shared schema
 
