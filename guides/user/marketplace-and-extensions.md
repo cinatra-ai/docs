@@ -24,7 +24,7 @@ For the definitions behind these terms, see [Concepts and glossary](../../refere
 
 When an admin browses the marketplace, each extension shows up as a card. A few things on that card help you (and the admin) judge an extension at a glance:
 
-- **Icon and banner.** Each card leads with a square **icon** in a coloured banner; extensions that ship their own artwork show it, and ones that do not fall back to their vendor's logo or a built-in icon for their kind. Opening an extension shows its detail page, which can carry a wide **banner** image across the top.
+- **Icon and banner.** Each card leads with a square **icon** in a coloured banner; extensions that ship their own artwork show it, and ones that do not fall back to their vendor's logo or a built-in icon for their kind. Opening an extension from its card shows a **More details** window.
 - **Compatibility badge.** A small badge says whether the extension fits *this* workspace's version of Cinatra's extension platform (its extension SDK), with three states:
   - **Compatible** — the extension states which SDK versions it supports, and this instance's is one of them, so it should install and run here.
   - **Incompatible** — the extension was built for a different SDK version range and would be refused here; it needs an update before it can be installed.

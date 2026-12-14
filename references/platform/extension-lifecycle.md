@@ -8,7 +8,8 @@ asserted. Source-switch is explicit.
 Extensions install on a running instance from the marketplace. When an admin
 selects an extension, the runtime records the canonical `installed_extension`
 manifest, verifies the extension's SDK ABI range and dependencies, materializes
-the extension into the runtime store, and activates its `register(ctx)` hook
+the extension into the runtime store, and activates it (a connector's
+`register(ctx)` hook runs; the other kinds have no server entry)
 through the same activation contract used in development. Archive, restore,
 update, and uninstall all flow through the manifest gate — without a rebuild or
 redeploy.

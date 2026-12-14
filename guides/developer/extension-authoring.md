@@ -29,7 +29,7 @@ Whatever your kind, the same cross-kind machinery applies. The per-kind guides r
 
 ### The package and the three-file manifest
 
-An extension is a versioned, scoped npm-style package. The directory name equals the unscoped package name (1:1, kebab-case), with the kind at the end so the registry reads as a noun phrase: `extensions/<scope>/<slug>-<kind>/`. The manifest is three files: the `package.json` `cinatra` block, the published-provenance sidecar `.cinatra-published.json` (written by publish), and the kind payload (`cinatra/oas.json`, `skills/<slug>/SKILL.md`, the `artifact` descriptor block, or the connector `src/`).
+An extension is a versioned, scoped npm-style package. The directory name equals the unscoped package name (1:1, kebab-case), with the kind at the end so the registry reads as a noun phrase: `extensions/<scope>/<slug>-<kind>/`. The manifest is three files: the `package.json` `cinatra` block, the runtime marker `.cinatra-published.json` (the host writes it into an agent's directory when it materializes the package; you do not author it and publishing does not write it), and the kind payload (`cinatra/oas.json`, `skills/<slug>/SKILL.md`, the `artifact` descriptor block, or the connector `src/`).
 
 Author the manifest under the `package.json` `cinatra` block:
 

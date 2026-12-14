@@ -42,7 +42,7 @@ Browsing the marketplace is served by the storefront; *installing* an extension 
 
 - Submit a registry-connection request and verify the credential round-trip under **Administration → Environment → Registries**.
 - The shared registry has a reserved Cinatra namespace; your instance publishes under its own namespace.
-- Two endpoints are in play: marketplace **browse** (and the per-extension detail page) is served by the storefront, while the package you **install** is pulled from the registry. Both are reached through the same Registries tab.
+- Two endpoints are in play: marketplace **browse** is served by the storefront, while the package you **install** is pulled from the registry. Both are reached through the same Registries tab.
 
 Connecting a registry is the prerequisite for installing anything beyond what your own instance has published. See [Registry and marketplace](marketplace.md).
 

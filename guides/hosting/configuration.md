@@ -227,7 +227,7 @@ These are **public keys — not secrets.** They are safe to ship in your environ
 
 ### A note on the capability split
 
-In-process import trust is decoupled from privileged host capability. A `trusted-bootstrap` extension (registry-host-trusted but unsigned, on an instance that set `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`) may import its code, but it is **not** auto-granted privileged host ports, and it is **not** permitted to run host database migrations (DDL). Those privileged capabilities require `trusted-signed` — a verified signature — or an explicit admin grant. In particular, a `trusted-bootstrap` extension that *declares* host migrations is refused import entirely until it is signed, because running host DDL is gated on a verified signature.
+In-process import trust is decoupled from privileged host capability. A `trusted-bootstrap` extension (registry-host-trusted but unsigned, on an instance that set `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`) may import its code, but it is **not** auto-granted privileged host ports, and it is **not** permitted to run host database migrations (DDL). Privileged host ports are granted automatically only to a `trusted-signed` package (a verified signature); for any other package they stay pending until an admin approves them. Host migrations have no admin override: running host DDL requires `trusted-signed`. A `trusted-bootstrap` extension that *declares* host migrations is refused until it is signed (`src/lib/extension-install-pipeline.ts`).
 
 How extensions are produced and signed is out of scope here; this section covers only the consumer-side verification this instance performs.
 
