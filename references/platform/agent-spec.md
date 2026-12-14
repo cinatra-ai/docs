@@ -31,8 +31,8 @@ Related docs:
 | `metadata.cinatra.inputSchema` (authored) | derived by compiler from `StartNode.inputs` |
 | `metadata.cinatra.outputSchema` (authored) | derived by compiler from `EndNode.outputs` |
 | `metadata.cinatra.prompt` (authored) | sourced from `Agent.system_prompt` component |
-| `metadata.cinatra.taskSpec` (authored) | rejected — moved to SKILL.md / `Agent.system_prompt` |
-| `metadata.cinatra.approvalPolicy` (authored) | derived from AgentNodes by compiler |
+| `metadata.cinatra.taskSpec` (authored) | rejected — moved to `Agent.system_prompt` |
+| `metadata.cinatra.approvalPolicy` (authored) | derived by compiler from the step nodes (see [Step kinds](#step-kinds)) |
 | `metadata.cinatra.compiledPlan` (authored) | rejected — always `[]`, produced at compile time |
 | `validateAgentJsonV2()` | `validateOasAgentJson()` |
 | `AgentJsonV2` type | DELETED |
@@ -58,7 +58,7 @@ Related docs:
     }
   },
   "inputs": [
-    { "title": "campaignId", "type": "string", "format": "uuid" },
+    { "title": "campaignId", "type": "string", "format": "uuid", "default": "" },
     { "title": "accountScope", "type": "object" }
   ],
   "outputs": [
@@ -94,6 +94,38 @@ Related docs:
       "source_output": "campaignId",
       "destination_node": { "$component_ref": "generate" },
       "destination_input": "campaignId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_to_generate_accountScope",
+      "source_node": { "$component_ref": "start" },
+      "source_output": "accountScope",
+      "destination_node": { "$component_ref": "generate" },
+      "destination_input": "accountScope"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "start_to_end_campaignId",
+      "source_node": { "$component_ref": "start" },
+      "source_output": "campaignId",
+      "destination_node": { "$component_ref": "end" },
+      "destination_input": "campaignId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "generate_to_end_recipientCount",
+      "source_node": { "$component_ref": "generate" },
+      "source_output": "recipientCount",
+      "destination_node": { "$component_ref": "end" },
+      "destination_input": "recipientCount"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "generate_to_end_confirmedRecipients",
+      "source_node": { "$component_ref": "generate" },
+      "source_output": "confirmedRecipients",
+      "destination_node": { "$component_ref": "end" },
+      "destination_input": "confirmedRecipients"
     }
   ],
   "$referenced_components": {
@@ -103,7 +135,7 @@ Related docs:
       "name": "Inputs",
       "metadata": {
         "cinatra": {
-          "required": ["campaignId", "accountScope"],
+          "required": ["accountScope"],
           "hidden": ["campaignId"],
           "inputRenderers": {
             "accountScope": "@cinatra-ai/email-outreach-agent:list-picker"
@@ -111,7 +143,7 @@ Related docs:
         }
       },
       "inputs": [
-        { "title": "campaignId", "type": "string", "format": "uuid" },
+        { "title": "campaignId", "type": "string", "format": "uuid", "default": "" },
         { "title": "accountScope", "type": "object" }
       ]
     },
@@ -127,6 +159,14 @@ Related docs:
           "a2uiSurfaceId": "email-recipients:step-1:output"
         }
       },
+      "inputs": [
+        { "title": "campaignId", "type": "string", "format": "uuid" },
+        { "title": "accountScope", "type": "object" }
+      ],
+      "outputs": [
+        { "title": "recipientCount", "type": "integer" },
+        { "title": "confirmedRecipients", "type": "array", "items": { "type": "object" } }
+      ],
       "agent": { "$component_ref": "agent-recipients" }
     },
     "end": {
@@ -143,8 +183,11 @@ Related docs:
       "component_type": "Agent",
       "id": "agent-recipients",
       "name": "Recipient generator agent",
-      "llm_config": { "$component_ref": "shared-llm-config" },
-      "toolboxes": [{ "$component_ref": "cinatra-mcp-toolbox" }],
+      "llm_config": {
+        "component_type": "OpenAiConfig",
+        "id": "recipients-llm-config",
+        "model_id": "gpt-4o"
+      },
       "system_prompt": "You are a campaign recipient selection agent...",
       "metadata": {
         "cinatra": {
@@ -155,6 +198,12 @@ Related docs:
   }
 }
 ```
+
+Every `$component_ref` in this example points at a component that the same
+`$referenced_components` map defines, and the language-model config is defined
+inline on the `Agent`. A flow may not point at a component it does not define
+(see [Component references](#component-references)). The example passes
+`validateOasAgentJson`.
 
 ---
 
@@ -173,7 +222,7 @@ Related docs:
 | `inputs` | `PropertySchema[]` | Yes | Flat JSON Schema property list — compiler derives `inputSchema` from this + StartNode. |
 | `outputs` | `PropertySchema[]` | Yes | Flat JSON Schema property list — compiler derives `outputSchema` from EndNode. |
 | `start_node` | `{ $component_ref: string }` | Yes | Must resolve to a StartNode inside `$referenced_components`. |
-| `nodes` | `{ $component_ref: string }[]` | Yes | All flow nodes (Start + all AgentNodes + End). Array order is NOT execution order — see BFS topology. |
+| `nodes` | `{ $component_ref: string }[]` | Yes | All flow nodes (the StartNode, every step node, any other node, and the EndNode). Array order is NOT execution order — see BFS topology. |
 | `control_flow_connections` | `ControlFlowEdge[]` | Yes | Compiler traverses these to derive step order. |
 | `data_flow_connections` | `DataFlowEdge[]` | No | Compiler uses these to derive per-step `inputMapping`. |
 | `$referenced_components` | `Record<string, unknown>` | Yes | Local component registry. Must contain exactly one StartNode and exactly one EndNode (validator cases 40, 41). |
@@ -198,6 +247,72 @@ Related docs:
 | `a2uiSurfaceIdOverride` | `string` | No | **Consumed by `mergeParentLeafCinatra`; never re-emitted in compiled output.** Only valid when `hitlOwnedBy === "childAgent"`. |
 | `hitlOwnedBy` | `"childAgent" \| "self"` | No | Indicates which actor gates HITL. `"childAgent"` = defer to sub-agent's own approval policy; `"self"` = this step gates. |
 | `description` | `string` | No | Prose shown in admin views. |
+
+### Step kinds
+
+Each node in `$referenced_components` has a `component_type`. The compiler makes
+a step of three of them and lists the steps, in graph order, in the approval
+policy (`packages/agents/src/oas-compiler.ts`):
+
+| `component_type` | What it does |
+|---|---|
+| `AgentNode` | Runs an agent. Its `agent` reference names an `Agent`, or an `A2AAgent` that stands for a child agent. It carries `riskClass`, `requiresApproval` and the other fields in the table above. |
+| `InputMessageNode` | A human-in-the-loop gate that collects input from a person. It declares exactly one output, and that output is a string. The validator reports a gate with no output, with more than one output, or with a non-string output. See the [WayFlow `InputMessageNode` contract](wayflow-input-message-node-contract.md), and [`input-required` is multi-turn](agent-packaging.md#input-required-is-multi-turn-not-first-turn) for when a gate pauses the run. |
+| `FlowNode` | Runs the flow named by its `subflow` reference as one step. |
+
+These kinds are not steps:
+
+- `StartNode` and `EndNode` are the entry and the exit. A flow has exactly one
+  of each. A `StartNode` with a required input that is not hidden also counts
+  as step 0, the setup step.
+- `ParallelFlowNode` runs the flows in its `subflows` list at the same time and
+  joins their outputs. The list must hold at least one flow.
+- `ApiNode` is a call node. The runtime calls it without the approval policy.
+  An `ApiNode` that posts to `/api/llm-bridge` runs a language-model step,
+  described next.
+
+Shipped flows also use other Agent Spec node kinds, such as `BranchingNode` and
+`OutputMessageNode`. The compiler makes no step of them.
+
+### How a step uses a skill and a tool
+
+A language-model step is an `ApiNode` whose `url` is
+`{{CINATRA_BASE_URL}}/api/llm-bridge` and whose `data` holds the call:
+
+- **`agent_id`** — the agent slug. It is required. The validator fails a bridge
+  `ApiNode` that has no `agent_id` in `data`, `body` or `config`.
+- **The instructions** — `data.system` and `data.user` hold the step's own
+  instructions.
+- **A skill** — the bridge also reads a `SKILL.md` for the step. It looks for
+  the co-located file `skills/<slug>/SKILL.md` in the agent's own package.
+  When that file is absent, it reads the skill of a skill extension that the
+  agent declares as a dependency (a dependency with no role, on a skill
+  extension that holds one skill bundle). `data.skill_source_path` names a
+  `SKILL.md` path to read instead.
+- **Which package** — the flow file does not name the agent's package. The
+  platform attaches a run token to each bridge call. The bridge reads the
+  full package name from the agent that the run executes, and it uses the name
+  only when its slug equals `agent_id`. Then two vendors that ship the same
+  slug each reach their own skill. Without a run, or when the slug differs,
+  the bridge looks up the bare slug. A bare slug that two vendors ship, with
+  neither of them `cinatra-ai`, yields no skill. A body field `agent_run_id` is
+  optional; see [`agent_run_id` injection](../../guides/developer/developing-agents.md#agent_run_id-injection-follows-the-email-outreach-pattern).
+- **The co-located file in practice** — the chat builder writes the co-located
+  `skills/<slug>/SKILL.md` together with `package.json`. The skill packaging
+  check reports a `SKILL.md` in a non-skill extension, and a list of legacy
+  exceptions covers packages that already had one.
+- **The tools** — `data.toolbox_ids` lists the toolboxes the step may use. The
+  id `cinatra-mcp` is the platform MCP server, and other ids name registered
+  external MCP servers. `web_search` is a built-in tool of the model provider.
+  When `toolbox_ids` is absent, the step gets `["cinatra-mcp"]`.
+- **A flow-wide list** — when the flow declares `metadata.cinatra.toolboxes`,
+  every bridge `ApiNode` must carry `data.toolbox_ids` in the flow file. The
+  validator reports a bridge `ApiNode` that does not.
+
+These rules are tested in `packages/agents/src/__tests__/scan-oas-llm-bridge-wiring.test.ts`,
+`packages/agents/src/__tests__/oas-compiler-toolboxes.test.ts`,
+`src/app/api/llm-bridge/__tests__/toolboxes-routing.test.ts` and
+`src/app/api/llm-bridge/__tests__/skill-auto-discovery-multivendor.test.ts`.
 
 ### Object type annotations
 
@@ -256,25 +371,39 @@ Implemented in `packages/agents/src/validate-agent-json.ts` (`validateOasAgentJs
 2. Root-level legacy field rejection: `componentType` (leftover from v2).
 3. `metadata.cinatra` legacy-field rejection: `formatVersion`, `executionMode`, `approvalPolicy`, `compiledPlan`, `inputSchema`, `outputSchema`, `prompt`, `taskSpec`.
 4. Per-AgentNode semantic checks: `hitlOwnedBy ∈ {childAgent, self}`, `a2uiSurfaceIdOverride` only valid when `hitlOwnedBy === "childAgent"`, `requiresApproval` boolean.
-5. Case 38 — every `$component_ref` resolves locally OR against the known global registry ids (`shared-llm-config`, `cinatra-mcp-toolbox`, `a2a-default-connection`).
+5. Case 38 — every `$component_ref` resolves inside the `$referenced_components` of the flow that contains it. The validator keeps no list of shared ids (`KNOWN_GLOBAL_IDS` is empty in `packages/agents/src/validate-agent-json.ts`). A reference to a component the flow does not define fails with `unresolved $component_ref`. A nested flow that has its own `$referenced_components` resolves its references only against its own map, not against the flow around it.
 6. Case 39 — no duplicate node ids in the `nodes` array.
 7. Case 40 — exactly one `StartNode` in `$referenced_components`.
 8. Case 41 — exactly one `EndNode` in `$referenced_components`.
 
 ---
 
-## Component Registry (Two-Tier Lookup)
+## Component references
 
-Component references (`{ "$component_ref": "<id>" }`) resolve through a two-tier lookup: first against the flow's local `$referenced_components` map, then against the global registry at `agents/_shared/cinatra/components.json`. An unresolved id throws; cycles throw too (the walker tracks `visited` per resolution pass).
+> **Define every component in the flow.** The validator accepts a
+> `$component_ref` only when the `$referenced_components` of the flow that
+> contains it defines that id (Validator Rule 5). The validator keeps no list
+> of shared ids (`KNOWN_GLOBAL_IDS` is empty in
+> `packages/agents/src/validate-agent-json.ts`), so a flow that points at a
+> shared id, such as `shared-llm-config`, does not pass `agent_source_validate`.
+> A package ships no shared components file. Define the language-model config
+> in the flow that uses it, as the [full example](#full-oas-flow-shape) does.
 
-| Tier | Source | Behavior on miss |
-|------|--------|------------------|
-| 1 — Local | `parsed.$referenced_components` | Fall through to tier 2 |
-| 2 — Global | `agents/_shared/cinatra/components.json` | Throw `unresolved component ref: {id}` |
+The compiler resolves a component reference (`{ "$component_ref": "<id>" }`)
+against the flow's local `$referenced_components` map. Its code also has a
+second lookup in a global registry file under the dev extension root
+(`_shared/cinatra/components.json`), and it continues with an empty registry
+when that file is absent. Do not rely on that lookup: `validateOasAgentJson`
+refuses any id that is not local. An unresolved id throws; cycles throw too
+(the walker tracks `visited` per resolution pass).
+
+| Lookup | Source | Behavior on miss |
+|--------|--------|------------------|
+| Local | `parsed.$referenced_components` | The compiler tries its global registry; the validator refuses the id |
 | (cycle) | `visited: Set<string>` per walk | Throw `cycle detected at component id {id}` |
 
 ```typescript
-// From packages/agents/src/oas-compiler.ts:223-238
+// From packages/agents/src/oas-compiler.ts:684-698
 function resolveComponentRef(
   id: string,
   localRefs: Record<string, unknown>,
@@ -293,44 +422,7 @@ function resolveComponentRef(
 }
 ```
 
-<!-- From agents/_shared/cinatra/components.json -->
-```json
-{
-  "$schema": "/schemas/cinatra/oas-component-registry.schema.json",
-  "agentspec_version": "26.1.0",
-  "components": {
-    "shared-llm-config": {
-      "component_type": "OpenAiConfig",
-      "id": "shared-llm-config",
-      "name": "Shared LLM config",
-      "model_id": "gpt-4o",
-      "api_type": "chat_completions",
-      "metadata": { "cinatra": { "resolvedAtRuntime": true } }
-    },
-    "cinatra-mcp-toolbox": {
-      "component_type": "MCPToolBox",
-      "id": "cinatra-mcp-toolbox",
-      "name": "Cinatra MCP Server",
-      "metadata": { "cinatra": { "resolvedAtRuntime": true } },
-      "client_transport": {
-        "component_type": "StreamableHTTPTransport",
-        "id": "cinatra-mcp-transport",
-        "name": "Cinatra MCP transport",
-        "url": "/api/mcp"
-      }
-    },
-    "a2a-default-connection": {
-      "component_type": "A2AConnectionConfig",
-      "id": "a2a-default-connection",
-      "name": "Default A2A connection",
-      "timeout": 600,
-      "verify": true
-    }
-  }
-}
-```
-
-**Do not add per-package `components.json` files.** Package-specific `Agent` / `A2AAgent` / `ServerTool` components live under each `agent.json`'s `$referenced_components` map. Only truly shared infrastructure (large language model (LLM) config, MCP toolbox, agent-to-agent (A2A) protocol connection) lives in the global registry.
+**Do not add per-package `components.json` files.** Package-specific `Agent` / `A2AAgent` / `ServerTool` components live under each `agent.json`'s `$referenced_components` map. The validator accepts no shared id, so define the large language model (LLM) config and any agent-to-agent (A2A) connection config in the flow that uses them.
 
 ---
 
@@ -342,7 +434,7 @@ Step order follows breadth-first search (BFS) from `start_node` via `control_flo
 - Deduplicates identical `(from, to)` edges inline (`oas-compiler.ts:495`) so queue operations are not wasted and step ordering is not muddled.
 - Seeds the BFS queue from `parsed.start_node.$component_ref`.
 - Appends any disconnected nodes in array order as a safety net (`oas-compiler.ts:511`); the structural validator should reject the upstream condition before compile is reached.
-- Assigns `stepNumber` 1-indexed across the BFS-ordered AgentNodes only — `StartNode` and `EndNode` are never steps.
+- Assigns `stepNumber` 1-indexed across the BFS-ordered step nodes (`AgentNode`, `InputMessageNode` and `FlowNode`, see [Step kinds](#step-kinds)). `EndNode` is never a step. A `StartNode` with a required input that is not hidden becomes step 0.
 
 The BFS topology guarantees that adding a new linear leaf or re-ordering the `nodes` array does not change emitted step order: only the control_flow graph shape determines step sequence.
 
@@ -406,6 +498,5 @@ export type CompileOasResult =
 | Leaf | `email-drafting-agent` repo → `cinatra/oas.json` |
 | Leaf | `reviewer-agent` repo → `cinatra/oas.json` |
 | Leaf | `email-delivery-agent` repo → `cinatra/oas.json` |
-| Global registry | `<agent-install-dir>/_shared/cinatra/components.json` (resolved via `resolveAgentInstallDir()` in `oas-compiler.ts`) |
 | Compiler source | `packages/agents/src/oas-compiler.ts` |
 | Validator source | `packages/agents/src/validate-agent-json.ts` |
