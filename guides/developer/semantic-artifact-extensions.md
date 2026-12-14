@@ -225,19 +225,16 @@ per-type UI knowledge. Now the view ships from the type's own package.
 - **`abiVersion`** — the `ui`-block ABI, distinct from the SDK ABI.
   Exactly `1` in v1; a future v2 is an additive, versioned migration. The
   canonical schema is `packages/sdk-extensions/src/artifact-contract.ts`.
-- **`sdkAbiRange`** — **GENERATED (never hand-picked).** It pins the host
-  ABI range the renderer was built against (a caret range admitting the
-  build ABI and every later compatible minor). There is exactly one correct
-  value — `^<the canonical SDK ABI you built against>` — and the conformance
-  gate rejects any other. The opt-in scaffolder ui template (S4) emits it for
-  you; until then, copy that single canonical value rather than inventing one.
-- **`renderers`** — a **non-empty partial map** over the closed v1 slot
-  enum: `detail` (the artifact detail view) and `preview` (the neutral
-  inline-preview capability reused by in-core preview sites). Declare any
-  non-empty subset (e.g. `detail` only). Slots `listRow` / `card` /
-  `inline` are **reserved** for later waves and rejected in v1; the HITL
-  field-renderer and chat renderable-view systems are separate channels,
-  not slots of this enum.
+- **`sdkAbiRange`** — the host SDK ABI range the renderer was built against,
+  as a caret range such as `^2.4.0`. The conformance gate fails a missing
+  value and a range that does not admit the host's SDK ABI.
+- **`renderers`** — an optional partial map over three slots: `detail` (the
+  artifact detail view), `preview` (the inline preview that in-core preview
+  sites reuse) and `listRow` (the compact row of the artifacts library).
+  Declare any non-empty subset (for example `detail` only). The slots `card`
+  and `inline` are reserved and rejected. A `ui` block must declare at least
+  one of `renderers` and `registryItems`. The HITL field-renderer and chat
+  renderable-view systems are separate channels, not slots of this map.
 - Each renderer is `{ entry, propsApiVersion, representations? }` and
   **nothing else**. The schema is `.strict()`: **a v1 renderer requests NO
   host ports.** Any extra key (a `ports` / `requestedHostPorts` request, or
@@ -246,13 +243,18 @@ per-type UI knowledge. Now the view ships from the type's own package.
   - **`entry`** — a package-relative, path-contained subpath (`"./…"`, no
     `".."`, no absolute path or URL) that resolves to a real file and ships
     inside the published `files` allowlist (or the tarball omits it). The
-    conformance gate checks containment + file resolution + `files` inclusion;
-    an `exports` subpath mapping is recommended for a stable import but is not
-    itself required.
+    conformance gate checks containment + file resolution + `files` inclusion.
+    The package must also publish the entry in its `exports` map, under the
+    key `./<entry path without the extension>` (for `./src/renderers/detail.tsx`
+    the key is `./src/renderers/detail`). A pattern key such as `./*` does not
+    count. Without that key the gate fails with
+    `manifest.artifact-ui-exports-missing` or
+    `manifest.artifact-ui-entry-not-exported`.
   - **`propsApiVersion`** — the props-contract version the renderer expects
-    (an integer ≥ 1; the current props ABI is `1`). The host refuses to
-    mount a renderer whose expected version the supplied snapshot does not
-    satisfy.
+    (an integer ≥ 1). The host builds the snapshot at that version. It
+    supports versions 1 to 5, and 5 is the current version. A higher version
+    adds fields to the snapshot. A version outside that range is refused, and
+    the type renders with the generic view.
   - **`representations`** — optional non-empty array of MIME patterns this
     slot renders (e.g. `["application/pdf"]`).
 
@@ -260,16 +262,13 @@ per-type UI knowledge. Now the view ships from the type's own package.
 
 A renderer is a **React Server Component module with a default export**.
 It receives ONE argument: a versioned, normalized, **serializable** props
-snapshot (`ArtifactRendererProps`, props ABI `1`), assembled host-side
+snapshot (`ArtifactRendererProps`, props API version 5), assembled host-side
 *after* the host has already access-checked the row. The snapshot carries
 plain JSON only — row metadata, the resolved representation, host-authorized
 preview/download URLs, the resolved effective identity, and sanctioned
 actions as navigational **hrefs**. Its canonical shape is
-`src/lib/artifacts/artifact-renderer-props.ts`. The versioned props **type** is
-re-exported for extensions by the SDK **as of the first renderer wave (S4)** —
-until S4 lands, the SDK export is not yet published, so the scaffolder's
-renderer stub (which lands in the same wave) is the source of the exact import;
-do not hand-guess a subpath:
+`packages/sdk-extensions/src/artifact-renderer-props.ts`. Import the props
+**type** from the SDK subpath `@cinatra-ai/sdk-extensions/artifact-renderer-props`:
 
 ```tsx
 // ./src/renderers/detail.tsx  — the scaffolder wires the props-type import.
@@ -284,11 +283,16 @@ export default function ContractDetail({ artifact, urls, actions }) {
 }
 ```
 
-The v1 props snapshot fields: `artifact` (id, title, objectType, mime,
-size, timestamps, ownerLevel, visibility, sourceUrl), `representation`
-(`{revisionId, mime}` or null), `urls` (`preview`, `download` — already
-access-checked), `identity` (the flattened effective identity), and
-`actions` (`download`, `openInSource` as hrefs). Nothing else crosses.
+The snapshot fields: `propsApiVersion`, `artifact` (id, title, objectType,
+mime, size, `createdAt`, `updatedAt`, ownerLevel, visibility, sourceUrl),
+`representation` (`{revisionId, mime}` or null), `urls` (`preview`,
+`download` — already access-checked), `identity` (the flattened effective
+identity), `actions` (`download`, `openInSource` as hrefs), `content` (the
+content of the pinned revision, read on the server) and `edit` (the edit
+capability). Four fields depend on the version you declare: `bytes` is
+present from version 2, `review` and `data` from version 3, and the title
+edit road inside `edit` from version 4. For an older declared version the
+host leaves them out. Nothing else crosses.
 
 - **v1 renderers request no host ports** — the renderer runs *only* from
   this host-supplied authorized snapshot. Non-serializable host context (DB
@@ -296,10 +300,12 @@ access-checked), `identity` (the flattened effective identity), and
   the boundary. The renderer may run as a client component, so the
   RSC→client serialization boundary must hold; the host pins this. Actions
   are host-authorized links, never closures.
-- **UI primitives are vendored, not imported from the host.** Compose with
-  your package's *vendored* copies of the `@cinatra-ai` shadcn primitives
-  (relative imports into your own tree) and never reach into host internals
-  or pull an ad-hoc UI library. See [The `@cinatra-ai` design registry](#the-cinatra-ai-design-registry-vendored-primitives).
+- **UI primitives come from the host.** Import them from
+  `@cinatra-ai/design-primitives`. The host shares one copy of that module
+  with every renderer at run time, as it does for React, so a signed bundle
+  leaves it external. A copy of the primitives inside your package is not the
+  road. Never reach into host internals or pull an ad-hoc UI library. See
+  [The `@cinatra-ai` design registry](#the-cinatra-ai-design-registry-vendored-primitives).
 
 ### Failure isolation and "requires rebuild"
 
@@ -321,10 +327,11 @@ consequences:
   missing default export, props-ABI mismatch, or a key that crossed the
   repeat-failure quarantine threshold) degrades to the generic renderer plus
   a **sanitized** diagnostic (package + slot + failure class only — never a
-  raw error or a manifest value). A render-time throw is caught by the
-  route-segment error boundary; a renderer that keeps throwing is
-  quarantined and renders generically until restart. **The floor is never
-  blank.**
+  raw error or a manifest value). A module that keeps failing to load is
+  quarantined after 3 failures and renders generically until restart. A
+  render-time throw is caught by the route-segment error boundary of the
+  artifact page, which shows an error alert with a "Try again" action; it
+  does not switch to the generic view.
 
 ### The publish / conformance gate
 
@@ -333,10 +340,11 @@ extension-repo conformance gate (`scripts/extensions/conformance-gate.mjs`,
 `checkArtifactUi`) and **degraded-with-diagnostic at boot** — a malformed
 `ui` never rejects the whole manifest or drops your type registration /
 `objectTypes` claims; it only drops the renderer. The gate asserts:
-`abiVersion` is exactly `1`; `sdkAbiRange` equals the generated value;
-`renderers` is a non-empty map over `{detail, preview}` (reserved slots
-rejected); each `entry` is contained, resolves to a file, and ships in
-`files`; `propsApiVersion` is an integer ≥ 1; and no extra key (a port
+`abiVersion` is exactly `1`; `sdkAbiRange` admits the host's SDK ABI; at
+least one of `renderers` and `registryItems` is non-empty; `renderers` is a
+map over `{detail, preview, listRow}` (reserved slots rejected); each
+`entry` is contained, resolves to a file, ships in `files`, and is published
+in `exports`; `propsApiVersion` is an integer ≥ 1; and no extra key (a port
 request) is present. Reproduce it locally with `node
 extension-kind-gate.mjs --package-root .` and the conformance run before you
 push.
@@ -348,11 +356,11 @@ its shadcn design primitives as the `@cinatra-ai` registry — built from
 `registry.json` into `public/r/*.json` by
 `scripts/extensions/build-design-registry.mjs` and served flat at
 `/r/{name}.json`. The registry is consumed **at authoring time** with the
-**pinned** shadcn CLI (`pnpm dlx shadcn@4.8.2 add …`), never `@latest`;
-`scripts/extensions/vendor-extension-primitives.mjs` vendors the primitives
-into the extension's own tree so the renderer imports them by relative path.
-Consumption is dev/build-time only — the app never fetches the registry at
-runtime. Declaring your OWN `registryItems` — publishing presentational
+**pinned** shadcn CLI (`pnpm dlx shadcn@4.8.2 add …`), never `@latest`.
+A renderer of an artifact or connector package imports the primitives from
+`@cinatra-ai/design-primitives`, which the host provides at run time; the
+vendoring script that once copied them into the package no longer exists.
+The app never fetches the registry at runtime. Declaring your OWN `registryItems` — publishing presentational
 components to the shared registry so other extensions can vendor them the same
 way — is a separate capability with its own contract: see
 [Authoring shadcn registry items](authoring-registry-items.md).
@@ -464,7 +472,7 @@ Before shipping a new artifact extension:
 - [ ] `skills.matchers[0]` is the FULL `<packageName>:<skillDirSlug>` form.
 - [ ] Every declared MIME passes `resolveAttachmentCapability` for
       OpenAI + Anthropic + Gemini probe models.
-- [ ] `matcherConfidenceThreshold` is in `(0, 1]`.
+- [ ] `matcherConfidenceThreshold` is between 0 and 1 (the default is 0.7).
 - [ ] No `connectorRef` / `dashboard` / `templates` / `satisfies` /
       `agentDependencies` unless that subset is explicitly needed
       (Stage D ships none of these in the seed packs).

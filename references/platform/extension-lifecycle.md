@@ -86,7 +86,8 @@ safety net for callers that lack an identity.
 type ExtensionSource =
   | { type: "verdaccio"; registryUrl; packageName; version; integrity }
   | { type: "github";    repo; ref; resolvedSha; path? }
-  | { type: "local";     path; resolvedCommitOrTreeHash };
+  | { type: "local";     path; resolvedCommitOrTreeHash }
+  | { type: "bundled";   packageName; version; digest? };
 ```
 
 `validateExtensionSource` (`canonical-types.ts`) checks every required field per
@@ -121,11 +122,8 @@ manifest scopes access.
   (`dev-version.ts`) updates the manifest source to `0.0.0-dev.<sha>` in place.
   The dev instance consumes git checkouts under `extensions/` through
   `cinatra instance setup dev` — no registry publish.
-- **Prod (tagged release):** an `ext-v<semver>` tag triggers
-  `.github/workflows/extension-tag-publish.yml`. `publish-authority.ts` enforces
-  strict semver plus the release-manager gate. The Verdaccio config
-  (`docker/verdaccio/config.yaml`) sets `unpublish: nobody` —
-  immutable-on-publish. Lifecycle primitives never yank or delete from the
+- **Prod:** a published version is immutable. The Verdaccio config
+  (`docker/verdaccio/config.yaml`) sets `unpublish: nobody`. Lifecycle primitives never yank or delete from the
   registry. Registry actions affect published versions; lifecycle actions affect
   installed state.
 

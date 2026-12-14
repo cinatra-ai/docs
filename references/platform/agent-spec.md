@@ -199,6 +199,52 @@ Related docs:
 | `hitlOwnedBy` | `"childAgent" \| "self"` | No | Indicates which actor gates HITL. `"childAgent"` = defer to sub-agent's own approval policy; `"self"` = this step gates. |
 | `description` | `string` | No | Prose shown in admin views. |
 
+### Step kinds
+
+Each node in `$referenced_components` has a `component_type`. The compiler turns
+four of them into steps (`COMPONENT_TYPES_HANDLED` in
+`packages/agents/src/oas-compiler.ts`):
+
+| `component_type` | What it does |
+|---|---|
+| `AgentNode` | Runs an agent. It carries `riskClass`, `requiresApproval` and the other fields in the table above. |
+| `InputMessageNode` | A human-in-the-loop gate. It pauses the run and collects input from a person. See [WayFlow `InputMessageNode` contract](wayflow-input-message-node-contract.md). |
+| `FlowNode` | Runs a flow inside this flow as one step. |
+| `TriggerWaitNode` | Pauses the run until a trigger releases it. It needs no approval. |
+
+Three more kinds are not steps. `StartNode` and `EndNode` are the entry and the
+exit, and a flow has exactly one of each. `ParallelFlowNode` runs the flows in
+its `subflows` list at the same time and joins their outputs; the list must hold
+at least one flow. An `ApiNode` is a call node. An `ApiNode` that posts to
+`/api/llm-bridge` runs a language-model step, described next.
+
+### How a step uses a skill and a tool
+
+A language-model step is an `ApiNode` whose `url` is
+`{{CINATRA_BASE_URL}}/api/llm-bridge` and whose `data` holds the call:
+
+- **`agent_id`** — the agent slug. It is required. The validator fails a bridge
+  `ApiNode` that has no `agent_id` in `data`, `body` or `config`.
+- **The skill** — the bridge reads the agent's `SKILL.md` from
+  `skills/<slug>/SKILL.md` inside the agent package and sends it to the model
+  with the call. `data.skill_source_path` names another `SKILL.md` path.
+  When two vendors ship the same slug, the run's own package name decides
+  which skill is read.
+- **The tools** — `data.toolbox_ids` lists the toolboxes the step may use. The
+  id `cinatra-mcp` is the platform MCP server, and other ids name registered
+  external MCP servers. `web_search` is a built-in tool of the model provider.
+  When `toolbox_ids` is absent, the step gets `["cinatra-mcp"]`.
+- **A flow-wide list** — `metadata.cinatra.toolboxes` on the flow is copied
+  into `data.toolbox_ids` of every bridge `ApiNode` that does not set its own.
+
+These rules are tested in `packages/agents/src/__tests__/scan-oas-llm-bridge-wiring.test.ts`,
+`packages/agents/src/__tests__/oas-compiler-toolboxes.test.ts`,
+`src/app/api/llm-bridge/__tests__/toolboxes-routing.test.ts` and
+`src/app/api/llm-bridge/__tests__/skill-auto-discovery-multivendor.test.ts`.
+
+A tool that your own package ships is a declared tool; see
+[Declared tools](extension-sdk-abi-and-dependencies.md#declared-tools-cinatratools).
+
 ### Object type annotations
 
 Cinatra agents may declare the object types they produce as output. The declaration is placed **inline on the output port** that carries the object's id, as a `cinatra` custom keyword directly on the JSON Schema property. This follows OAS 26.1.0 §6.3 which defines output ports as JSON Schema `Property` objects and permits custom keyword annotations inline.
@@ -256,7 +302,7 @@ Implemented in `packages/agents/src/validate-agent-json.ts` (`validateOasAgentJs
 2. Root-level legacy field rejection: `componentType` (leftover from v2).
 3. `metadata.cinatra` legacy-field rejection: `formatVersion`, `executionMode`, `approvalPolicy`, `compiledPlan`, `inputSchema`, `outputSchema`, `prompt`, `taskSpec`.
 4. Per-AgentNode semantic checks: `hitlOwnedBy ∈ {childAgent, self}`, `a2uiSurfaceIdOverride` only valid when `hitlOwnedBy === "childAgent"`, `requiresApproval` boolean.
-5. Case 38 — every `$component_ref` resolves locally OR against the known global registry ids (`shared-llm-config`, `cinatra-mcp-toolbox`, `a2a-default-connection`).
+5. Case 38 — every `$component_ref` resolves inside the flow's own `$referenced_components`. The validator keeps no list of shared ids. A reference to a component the flow does not define, such as `shared-llm-config` or `cinatra-mcp-toolbox`, fails with `unresolved $component_ref` (`KNOWN_GLOBAL_IDS` is empty in `packages/agents/src/validate-agent-json.ts`).
 6. Case 39 — no duplicate node ids in the `nodes` array.
 7. Case 40 — exactly one `StartNode` in `$referenced_components`.
 8. Case 41 — exactly one `EndNode` in `$referenced_components`.
@@ -265,7 +311,14 @@ Implemented in `packages/agents/src/validate-agent-json.ts` (`validateOasAgentJs
 
 ## Component Registry (Two-Tier Lookup)
 
-Component references (`{ "$component_ref": "<id>" }`) resolve through a two-tier lookup: first against the flow's local `$referenced_components` map, then against the global registry at `agents/_shared/cinatra/components.json`. An unresolved id throws; cycles throw too (the walker tracks `visited` per resolution pass).
+> **Define every component in the flow.** The validator accepts a
+> `$component_ref` only when the flow's own `$referenced_components` defines
+> it (Validator Rule 5). A flow that relies on the shared registry below does
+> not pass `agent_source_validate`. The `shared-llm-config` and
+> `cinatra-mcp-toolbox` references in the full example above stand for
+> components you define in your own `$referenced_components`.
+
+The compiler resolves component references (`{ "$component_ref": "<id>" }`) resolve through a two-tier lookup: first against the flow's local `$referenced_components` map, then against the global registry at `agents/_shared/cinatra/components.json`. An unresolved id throws; cycles throw too (the walker tracks `visited` per resolution pass).
 
 | Tier | Source | Behavior on miss |
 |------|--------|------------------|
@@ -330,7 +383,7 @@ function resolveComponentRef(
 }
 ```
 
-**Do not add per-package `components.json` files.** Package-specific `Agent` / `A2AAgent` / `ServerTool` components live under each `agent.json`'s `$referenced_components` map. Only truly shared infrastructure (large language model (LLM) config, MCP toolbox, agent-to-agent (A2A) protocol connection) lives in the global registry.
+**Do not add per-package `components.json` files.** Package-specific `Agent` / `A2AAgent` / `ServerTool` components live under each `agent.json`'s `$referenced_components` map. The validator accepts no shared id, so define the large language model (LLM) config, the MCP toolbox and the agent-to-agent (A2A) protocol connection in the flow that uses them.
 
 ---
 
