@@ -22,10 +22,10 @@ extensions/
         ├── cinatra/
         │   └── oas.json                   # compact OAS Flow 26.1.0 runtime descriptor (ZIP install reads this)
         └── skills/<slug>/
-            └── SKILL.md                   # optional co-located skill; the skill packaging check reports it
+            └── SKILL.md                   # co-located skill file (see the note below)
 ```
 
-The agent's own instructions are part of `cinatra/oas.json`. The skill packaging check, which runs in CI and before an install is finalized, reports a `SKILL.md` inside a non-skill extension (`scripts/audit/_lib/skill-packaging-verdict.mjs`). A list of legacy exceptions covers packages that already embedded one. An agent that needs a reusable skill declares a dependency on a skill extension; see [SKILL.md Rules](#skillmd-rules).
+The bridge reads a co-located `skills/<slug>/SKILL.md` when the package has one (see [SKILL.md Rules](#skillmd-rules)). Two tools handle that file differently today. The chat builder writes it together with `package.json`. The skill packaging check, which runs in CI and before an install is finalized, reports a `SKILL.md` inside a non-skill extension (`scripts/audit/_lib/skill-packaging-verdict.mjs`), and a list of legacy exceptions covers packages that already had one.
 
 Multi-agent families (orchestrator + leaves) are represented as sibling independent packages (sibling git repos), NOT as nested subdirectories of one another. Example from the email-outreach family (each a separate `github.com/cinatra-ai/<name>` repo):
 
@@ -65,7 +65,7 @@ The package slug names the role the agent plays — what the agent IS — not wh
 
 ## CONV-03 — Leaf vs. orchestrator boundary
 
-Setup/initialization steps that are **not independently reusable** are inlined into the orchestrator's flow — they do NOT ship as separate packages.
+Setup/initialization steps that are **not independently reusable** are inlined into the orchestrator — they do NOT ship as separate packages.
 
 **Test:** Would this agent be useful to call from a different orchestrator or directly via `agent_run`? If no, it belongs inline.
 
@@ -302,7 +302,7 @@ Both paths ultimately converge on `importAgentTemplateCore` in `packages/agents/
 
 ## SKILL.md Rules
 
-The agent's own instructions are the `system_prompt` of its `Agent` component, or the `data.system` of a bridge step, in `cinatra/oas.json`. A co-located `SKILL.md` is optional, and the skill packaging check reports one (see the note under the directory layout). When an agent needs a reusable skill, the skill lives in a skill extension and the agent declares a dependency on it; the bridge then reads that skill for the agent's steps. A skill's `SKILL.md` frontmatter requires `name:` and `description:`. See [Step kinds and how a step uses a skill](./agent-spec.md#how-a-step-uses-a-skill-and-a-tool) and `guides/developer/agent-development.md` for the behavioral rules.
+The agent's instructions can be the `system_prompt` of its `Agent` component or the `data.system` of a bridge step in `cinatra/oas.json`. For each bridge step the bridge also reads a `SKILL.md`: the co-located `skills/<slug>/SKILL.md` when the package has one, otherwise the skill of a skill extension that the agent declares as a dependency. The chat builder writes the co-located file, and the skill packaging check reports it (see the note under the directory layout). A `SKILL.md` frontmatter requires `name:` and `description:`. See [How a step uses a skill and a tool](./agent-spec.md#how-a-step-uses-a-skill-and-a-tool) and `guides/developer/agent-development.md` for the behavioral rules.
 
 ## cinatra/ Sidecar
 
@@ -317,7 +317,7 @@ Do not:
 
 1. **Nest agents under domain subdirectories** — violates CONV-01. If multiple agents share a family, give them sibling flat slugs.
 2. **Use positional slugs** (`stage-N-purpose`, `-orchestrator`, `-child`) — violates CONV-02. Name by function.
-3. **Ship init-only leaves** (steps with no callers besides a single orchestrator) — violates CONV-03. Inline into the orchestrator's flow.
+3. **Ship init-only leaves** (steps with no callers besides a single orchestrator) — violates CONV-03. Inline into the orchestrator.
 4. **List child agents in top-level `package.json.dependencies`** — violates CONV-04; the package contract rejects a top-level `dependencies` field at publish time. Declare children in `cinatra.dependencies[]` (and `cinatra.agentDependencies` if the package should be `cinatra agents install`-able).
 5. **Let `cinatra.agentDependencies` drift out of sync with `cinatra.dependencies[]`** for the same children, when both are present — CONV-04.
 6. **Let `package.json.name` and `metadata.cinatra.packageName` drift apart** — they MUST match. Edit both when renaming.
@@ -344,7 +344,7 @@ Agent extensions (independent git repos, materialized under `extensions/`) and c
 | Purpose | TypeScript implementation | Agent behavior + identity |
 | npm scope | `@cinatra-ai/` | `@cinatra-ai/` (slug ends in `-agent`) |
 | Distribution | pnpm workspace | registry (Verdaccio under the hood) |
-| SKILL.md | None (code packages don't need one) | Optional, and the skill packaging check reports it (the agent's instructions are in `cinatra/oas.json`; a reusable skill comes from a skill extension) |
+| SKILL.md | None (code packages don't need one) | Optional `SKILL.md` under `skills/<slug>/` (see [SKILL.md Rules](#skillmd-rules)) |
 | DB record | None | `agent_templates` row |
 | Relationship | May implement the same domain | May call code package MCP primitives |
 

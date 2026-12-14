@@ -46,7 +46,7 @@ The OAS file is the source of truth. The runtime derives the rest:
 
 - `inputSchema` (JSON Schema) — derived from `inputs[]`.
 - `outputSchema` (JSON Schema) — derived from `outputs[]`.
-- `approvalPolicy` (which steps pause for HITL) — derived from `metadata.cinatra.hitlScreens` and per-node metadata.
+- `approvalPolicy` (which steps pause for HITL) — derived from the flow's step nodes (see [Step kinds](../../references/platform/agent-spec.md#step-kinds)) and their per-node metadata.
 - Compiled plan — derived from the node graph by the OAS compiler.
 
 Authors never write these by hand. The MCP primitive `agent_source_compile` regenerates them when the node graph changes.
@@ -288,7 +288,7 @@ pyagentspec maps `"type": "number"` to `FloatProperty`. Constructing `FloatPrope
 
 ### `agent_run_id` injection follows the email-outreach pattern
 
-Cinatra's bridge `/api/llm-bridge` expects the large language model (LLM)-bridge POST body to include `agent_run_id` derived from the current run. At runtime, `packages/agents/src/execution.ts` injects `cinatra_run_id` into WayFlow's A2A initial message — **never** `agent_run_id`. The canonical pattern (used by `email-outreach-agent`) is:
+Cinatra's bridge `/api/llm-bridge` identifies the run from a run token. The platform attaches the token to each bridge call, and the flow file does not set it. The `agent_run_id` field of the large language model (LLM)-bridge POST body is optional. The bridge refuses a call (HTTP 403) that sets a non-empty value without a valid run token, or that sets a value naming another run than the token does. An empty value is accepted. At runtime, `packages/agents/src/execution.ts` injects `cinatra_run_id` into WayFlow's A2A initial message — **never** `agent_run_id`. When a bridge step carries the run id in its body, the canonical pattern (used by `email-outreach-agent`) is:
 
 1. Declare `cinatra_run_id` (with `"default": ""`) in Flow root `inputs[]` and StartNode `inputs[]`.
 2. Add a DataFlowEdge `start.cinatra_run_id → <apinode>.agent_run_id`.

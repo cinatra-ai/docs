@@ -282,17 +282,25 @@ A language-model step is an `ApiNode` whose `url` is
 - **`agent_id`** — the agent slug. It is required. The validator fails a bridge
   `ApiNode` that has no `agent_id` in `data`, `body` or `config`.
 - **The instructions** — `data.system` and `data.user` hold the step's own
-  instructions. An agent's own instructions are part of its flow file.
-- **A skill** — the bridge also reads a `SKILL.md` for the step. It reads
-  `skills/<slug>/SKILL.md` from the agent's own package when the package has
-  one. Otherwise it reads the skill of a skill extension that the agent
-  declares as a dependency (a dependency with no role, on a skill extension
-  that holds one skill bundle). `data.skill_source_path` names another
-  `SKILL.md` path. When two vendors ship the same slug, the run's own package
-  name decides which skill is read. The skill packaging check reports a
-  `SKILL.md` inside an agent, connector or artifact package: put a skill in a
-  skill extension and declare the dependency, or write the instructions into
-  `data.system`.
+  instructions.
+- **A skill** — the bridge also reads a `SKILL.md` for the step. It looks for
+  the co-located file `skills/<slug>/SKILL.md` in the agent's own package.
+  When that file is absent, it reads the skill of a skill extension that the
+  agent declares as a dependency (a dependency with no role, on a skill
+  extension that holds one skill bundle). `data.skill_source_path` names a
+  `SKILL.md` path to read instead.
+- **Which package** — the flow file does not name the agent's package. The
+  platform attaches a run token to each bridge call. The bridge reads the
+  full package name from the agent that the run executes, and it uses the name
+  only when its slug equals `agent_id`. Then two vendors that ship the same
+  slug each reach their own skill. Without a run, or when the slug differs,
+  the bridge looks up the bare slug. A bare slug that two vendors ship, with
+  neither of them `cinatra-ai`, yields no skill. A body field `agent_run_id` is
+  optional; see [`agent_run_id` injection](../../guides/developer/developing-agents.md#agent_run_id-injection-follows-the-email-outreach-pattern).
+- **The co-located file in practice** — the chat builder writes the co-located
+  `skills/<slug>/SKILL.md` together with `package.json`. The skill packaging
+  check reports a `SKILL.md` in a non-skill extension, and a list of legacy
+  exceptions covers packages that already had one.
 - **The tools** — `data.toolbox_ids` lists the toolboxes the step may use. The
   id `cinatra-mcp` is the platform MCP server, and other ids name registered
   external MCP servers. `web_search` is a built-in tool of the model provider.
