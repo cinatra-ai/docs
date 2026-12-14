@@ -2,7 +2,7 @@
 
 Cinatra extensions install on a running instance from the marketplace. When an admin selects an extension, the runtime records the canonical `installed_extension` manifest, verifies the extension's SDK ABI range and dependencies, materializes the extension into the runtime store, and activates it through the same activation contract as development (a connector's `register(ctx)` hook runs; the other kinds have no server entry). The host grants only approved SDK ports, then exposes the extension's agents, connectors, artifacts, skills, setup pages, settings pages, MCP tools, object types, and capability providers without rebuilding or redeploying. Archive, restore, update, and uninstall flow through the manifest gate. Teardown removes registered surfaces, preserves restorable data on archive, and deletes scoped settings and secrets only on hard removal.
 
-This page is the canonical hub for the extension system. It covers the model, the four kinds, the live-install architecture, the host context and activation contract, the three-file manifest, runtime discovery, the lifecycle operations, registry and distribution, and the conformance gates that lock the contract. The two companion how-to pages are [Extension authoring](../../guides/developer/extension-authoring.md) (build one) and [Extension publishing](../../guides/developer/extension-publishing.md) (ship one).
+This page is the canonical hub for the extension system. It covers the model, the four kinds, the live-install architecture, the host context and activation contract, the manifest files, runtime discovery, the lifecycle operations, registry and distribution, and the conformance gates that lock the contract. The two companion how-to pages are [Extension authoring](../../guides/developer/extension-authoring.md) (build one) and [Extension publishing](../../guides/developer/extension-publishing.md) (ship one).
 
 For the broader package-authoring conventions an extension is built on, see [Building packages](../../guides/developer/building-packages.md). For the OAS Flow agent definition inside an agent extension, see [Developing agents](../../guides/developer/developing-agents.md).
 
@@ -144,7 +144,7 @@ The canonical list is `HOST_PORT_NAMES`. The surface is presented in full to the
 
 ---
 
-## The three-file manifest
+## The manifest files
 
 An extension has up to three manifest files. You author the first and the third. The host writes the second, and only for an agent:
 
@@ -257,7 +257,7 @@ The canonical IoC definition and the per-change review contract live in [Extensi
 
 Build and ship an extension:
 
-- [Extension authoring](../../guides/developer/extension-authoring.md) — choose a kind, the repo + file shape, the three-file manifest, dependencies, host-port grants, registering setup/settings UI, data ownership, and local validation.
+- [Extension authoring](../../guides/developer/extension-authoring.md) — choose a kind, the repo + file shape, the manifest files, dependencies, host-port grants, registering setup/settings UI, data ownership, and local validation.
 - [Extension publishing](../../guides/developer/extension-publishing.md) — the registry model, the submit → approve → promote → registry-sync pipeline, immutable versions, and dev-checkout vs prod-package-store consumption.
 
 Slice references:

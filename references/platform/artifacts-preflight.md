@@ -39,7 +39,7 @@ grep -rn "SavedMediaRecord\|/assets/media\|blog_media_" \
 
 ## 3. Implementation dependency invariants
 
-- **Extension-dispatch config-DI + kind-agnostic registry listing** — a systemic gap documented in `artifacts.md` §5a. MUST land **before artifact registry-install / marketplace surface**.
+- **Extension-dispatch config-DI + kind-agnostic registry listing** — both are in place; see `artifacts.md` §5a. Keep them in place **before artifact registry-install / marketplace surface** changes.
 - Threat model + full-fidelity `file` contract **before** any storage code.
 - Artifact extension kind + dispatch coherence **before** built-in type extensions.
 - Built-in type extensions **before** registry bridge proof of pluggability.

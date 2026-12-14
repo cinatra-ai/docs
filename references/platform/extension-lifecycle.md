@@ -123,10 +123,11 @@ manifest scopes access.
   (`dev-version.ts`) updates the manifest source to `0.0.0-dev.<sha>` in place.
   The dev instance consumes git checkouts under `extensions/` through
   `cinatra instance setup dev` — no registry publish.
-- **Prod:** a published version is immutable. The Verdaccio config
-  (`docker/verdaccio/config.yaml`) sets `unpublish: nobody`. Lifecycle primitives never yank or delete from the
-  registry. Registry actions affect published versions; lifecycle actions affect
-  installed state.
+- **Prod:** the Verdaccio config
+  (`docker/verdaccio/config.yaml`) sets `unpublish: nobody`, so the registry
+  refuses an npm unpublish. Lifecycle primitives never yank or delete from the
+  registry. Registry actions (deprecate or delete one version) affect published
+  versions; lifecycle actions affect installed state.
 
 ## Add-from-chat (thin)
 

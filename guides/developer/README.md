@@ -33,7 +33,7 @@ For end-user material, see the [User Guide](../user/README.md). For platform-adm
 ## Extensions
 
 - [Extensions](../../references/platform/extensions.md) — the extension system end to end: the four kinds, the dual loader, `register(ctx)`, the host context ports, and the installed-extension gate
-- [Extension authoring](extension-authoring.md) — build an extension: the three-file manifest, declared dependencies, and the `register(ctx)` activation contract
+- [Extension authoring](extension-authoring.md) — build an extension: the package manifest, declared dependencies, and the `register(ctx)` activation contract
 - [Extension publishing](extension-publishing.md) — the submit → approve → promote → registry-sync flow and the `@cinatra-ai/*` registry
 - [Extension lifecycle and distribution](../../references/platform/extension-lifecycle.md) — the canonical manifest, lifecycle states, and distribution
 - [Extension permissions](../../references/platform/extension-permissions.md) — the permissions architecture for extensions

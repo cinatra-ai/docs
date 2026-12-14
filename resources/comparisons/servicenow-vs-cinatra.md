@@ -62,7 +62,7 @@ Cinatra is a self-hosted application platform. Every layer — the Next.js app, 
 ### 6. Extension ecosystem
 
 - **ServiceNow:** the ServiceNow Store — "hundreds of certified, ready to use applications" and "thousands of prebuilt AI agents" — plus the low-code App Engine for building your own. Certification and distribution run through ServiceNow; what you build with App Engine runs on the ServiceNow AI Platform, and the pages publish no path to run it anywhere else.
-- **Cinatra:** extensions come in four kinds — **agents, connectors, skills, and artifacts** — as versioned, signed, installable packages. The marketplace is a registry that can be shared across Cinatra instances: private extensions stay scoped to the publishing instance, public ones are visible to every connected instance, and promotion from private to public is one-way and audited. Anyone can run a registry; there is no vendor gate on what you install.
+- **Cinatra:** extensions come in four kinds — **agents, connectors, skills, and artifacts** — as versioned, installable packages. A package may carry a signature, and an instance treats an unsigned package as untrusted by default. The marketplace is a registry that can be shared across Cinatra instances: private extensions stay scoped to the publishing instance, public ones are visible to every connected instance, and promotion from private to public is one-way and audited. Anyone can run a registry.
 
 ### 7. UI / human-in-the-loop
 
