@@ -8,13 +8,14 @@ asserted. Source-switch is explicit.
 Extensions install on a running instance from the marketplace. When an admin
 selects an extension, the runtime records the canonical `installed_extension`
 manifest, verifies the extension's SDK ABI range and dependencies, materializes
-the extension into the runtime store, and activates its `register(ctx)` hook
+the extension into the runtime store, and activates it (a connector's
+`register(ctx)` hook runs; the other kinds have no server entry)
 through the same activation contract used in development. Archive, restore,
 update, and uninstall all flow through the manifest gate — without a rebuild or
 redeploy.
 
-> Kind taxonomy cross-reference: see [objects.md](./objects.md) for the
-> `{agent, connector, artifact, skill, workflow}` kind set, and
+> Kind taxonomy cross-reference: the installable kind set is
+> `{agent, connector, artifact, skill}` (the workflow kind is retired), and see
 > [extensions.md](./extensions.md) for the engineering reference that ties the
 > lifecycle, loader, and discovery surfaces together.
 
@@ -86,7 +87,8 @@ safety net for callers that lack an identity.
 type ExtensionSource =
   | { type: "verdaccio"; registryUrl; packageName; version; integrity }
   | { type: "github";    repo; ref; resolvedSha; path? }
-  | { type: "local";     path; resolvedCommitOrTreeHash };
+  | { type: "local";     path; resolvedCommitOrTreeHash }
+  | { type: "bundled";   packageName; version; digest? };
 ```
 
 `validateExtensionSource` (`canonical-types.ts`) checks every required field per
@@ -110,7 +112,7 @@ fails install on a required-missing dependency; `assertArchiveDoesNotBreakClosur
 blocks archive/uninstall when an active dependent requires the target.
 `optionalMissingBehaviorForKind` declares per-kind optional-missing behavior
 (agent → stop-run-hitl, connector → skip-step-audit, skill/artifact →
-log-continue, workflow → fail-instantiate). Dependencies are capability-based
+log-continue; the function still maps `workflow` to fail-instantiate, but the workflow kind is retired and the host installs no workflow package). Dependencies are capability-based
 and declared as required vs optional — see
 [extension-access-contract.md](./extension-access-contract.md) for how the same
 manifest scopes access.
@@ -121,13 +123,11 @@ manifest scopes access.
   (`dev-version.ts`) updates the manifest source to `0.0.0-dev.<sha>` in place.
   The dev instance consumes git checkouts under `extensions/` through
   `cinatra instance setup dev` — no registry publish.
-- **Prod (tagged release):** an `ext-v<semver>` tag triggers
-  `.github/workflows/extension-tag-publish.yml`. `publish-authority.ts` enforces
-  strict semver plus the release-manager gate. The Verdaccio config
-  (`docker/verdaccio/config.yaml`) sets `unpublish: nobody` —
-  immutable-on-publish. Lifecycle primitives never yank or delete from the
-  registry. Registry actions affect published versions; lifecycle actions affect
-  installed state.
+- **Prod:** the Verdaccio config
+  (`docker/verdaccio/config.yaml`) sets `unpublish: nobody`, so the registry
+  refuses an npm unpublish. Lifecycle primitives never yank or delete from the
+  registry. Registry actions (deprecate or delete one version) affect published
+  versions; lifecycle actions affect installed state.
 
 ## Add-from-chat (thin)
 
@@ -148,7 +148,7 @@ by kind / status / source / locked / required plus free-text). Rendered via
 ## Teardown and data retention
 
 Teardown removes the extension's registered surfaces from the running instance:
-its agents, connectors, artifacts, skills, workflows, setup pages, settings
+its agents, connectors, artifacts, skills, setup pages, settings
 pages, MCP tools, object types, and capability providers stop being exposed.
 What happens to the extension's *data* depends on the operation:
 

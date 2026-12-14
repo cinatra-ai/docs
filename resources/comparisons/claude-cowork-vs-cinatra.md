@@ -61,7 +61,7 @@ Cinatra is a self-hosted application platform. Every layer — the Next.js app, 
 ### 6. Extensibility model
 
 - **Cowork:** plugins bundle skills, connectors, and sub-agents into installable packages; Team and Enterprise owners can run curated plugin marketplaces for their org.
-- **Cinatra:** agents, connectors, and capabilities are all versioned, signed, installable extensions. Private registries scope to one instance; public registries are visible to every connected Cinatra instance. Promotion from private to public is one-way and audited. Install-from-GitHub is supported for skill extensions.
+- **Cinatra:** agents, connectors, and capabilities are all versioned, installable extensions; a package may carry a signature, and an instance treats an unsigned package as untrusted by default. Private registries scope to one instance; public registries are visible to every connected Cinatra instance. Promotion from private to public is one-way and audited. Install-from-GitHub is supported for skill extensions.
 
 ### 7. Multi-agent composition
 

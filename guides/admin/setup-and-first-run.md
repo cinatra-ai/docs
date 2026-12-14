@@ -42,7 +42,7 @@ Browsing the marketplace is served by the storefront; *installing* an extension 
 
 - Submit a registry-connection request and verify the credential round-trip under **Administration → Environment → Registries**.
 - The shared registry has a reserved Cinatra namespace; your instance publishes under its own namespace.
-- Two endpoints are in play: marketplace **browse** (and the per-extension detail page) is served by the storefront, while the package you **install** is pulled from the registry. Both are reached through the same Registries tab.
+- Two endpoints are in play: marketplace **browse** is served by the storefront, while the package you **install** is pulled from the registry. Both are reached through the same Registries tab.
 
 Connecting a registry is the prerequisite for installing anything beyond what your own instance has published. See [Registry and marketplace](marketplace.md).
 
@@ -63,7 +63,7 @@ With providers and registry in place, tune the instance:
 
 Extensions add new things Cinatra can do. The admin claim:
 
-> Marketplace install activates an extension on the running instance. Before activation, admins review what the extension requests, approve only the capabilities it may access, choose the install access (who in your workspace can use it), and complete any setup screens it registers. After activation, its agents, skills, workflows, tools, setup pages, and settings pages become available without a redeploy. Use Archive for reversible suspension, Restore to bring it back, and hard removal only when scoped settings and secrets should be removed. Registry actions affect published versions; lifecycle actions affect installed state.
+> Marketplace install activates an extension on the running instance. Before activation, admins review what the extension requests, approve only the capabilities it may access, choose the install access (who in your workspace can use it), and complete any setup screens it registers. After activation, its agents, skills, artifacts, tools, setup pages, and settings pages become available without a redeploy. Use Archive for reversible suspension, Restore to bring it back, and hard removal only when scoped settings and secrets should be removed. Registry actions affect published versions; lifecycle actions affect installed state.
 
 To install one:
 

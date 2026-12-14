@@ -13,7 +13,7 @@ The administration surface at `/configuration` groups the platform-level control
 - **LLM providers** — configure provider credentials and per-provider model selection. Provider routing is centralised in the orchestration layer, so a provider change applies to every agent.
 - **MCP** — settings for the external MCP server: tool exposure, OAuth client registration, server-level options.
 - **Assistants** — chat-assistant configuration: system prompts, tooling defaults, the function-tool list for built-in chat.
-- **Marketplace** — see [Marketplace](marketplace.md) for the full reference. Install extensions of all five kinds — agents, connectors, skills, artifacts, and workflows — from the shared registry, archive or restore them, promote private extensions to public.
+- **Marketplace** — see [Marketplace](marketplace.md) for the full reference. Install extensions from the shared registry. Each install is dispatched by the kind the package declares — agent, connector, skill or artifact — and an unsigned package is refused by default. Archive or restore installed extensions, and promote private extensions to public.
 - **Extensions** — the installed-extensions lifecycle: install, archive, restore, force-delete, plus GitHub-URL skill upload. See the [Extensions reference](../../references/platform/extensions.md) for protocol-level details on installation and origin tracking.
 - **Permissions** — the generic co-owner / access-policy model for agents, agent runs, connectors, skills, skill extensions, artifacts, and workflows. Invite members, change roles, manage per-resource grants.
 - **Network** — registry connections and agent-to-agent (A2A) protocol peer URLs for cross-instance collaboration.

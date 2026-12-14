@@ -104,7 +104,7 @@ Beyond per-run authorization, Cinatra ships a generic permissions surface that a
 | `skill` | Individual `SKILL.md` files inside a skill extension, with per-skill overrides that can be tighter or wider than the parent package. |
 | `connector` | Installed connector extensions (keyed to the `installed_extension` row). Defaults to workspace-wide access. |
 | `artifact` | Installed artifact extensions (keyed to the `installed_extension` row). Defaults to workspace-wide access. |
-| `workflow` | Installed workflow extensions (keyed to the `installed_extension` row). Defaults to workspace-wide access. |
+| `workflow` | Kept in the list; the workflow extension kind is retired and the host installs no workflow package. |
 
 The model is the same across kinds:
 

@@ -21,8 +21,9 @@ agent. `agent_task` is one of six heterogeneous step types
 ## Architecture decisions (why)
 
 - **No Temporal, no n8n, no new service.** Reuse Postgres + BullMQ (a Redis-backed job queue) + WayFlow (Cinatra's OAS Flow agent runtime). The
-  workflow is *mutable product data* (editable mid-flight), not deployed code; and
-  it must be packageable as a marketplace extension — both block Temporal/n8n.
+  workflow is *mutable product data* (editable mid-flight), not deployed code,
+  which blocks Temporal/n8n. A workflow is not an extension kind: the workflow
+  extension kind is retired.
 - **Postgres is the single source of truth.** The executor is a thin driver:
   wake → ask Postgres what's due & unblocked → dispatch idempotently → record
   event → sleep. No execution state in code → editing an active workflow is tractable.

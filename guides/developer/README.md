@@ -32,15 +32,15 @@ For end-user material, see the [User Guide](../user/README.md). For platform-adm
 
 ## Extensions
 
-- [Extensions](../../references/platform/extensions.md) — the extension system end to end: the five kinds, the dual loader, `register(ctx)`, the host context ports, and the installed-extension gate
-- [Extension authoring](extension-authoring.md) — build an extension: the three-file manifest, declared dependencies, and the `register(ctx)` activation contract
+- [Extensions](../../references/platform/extensions.md) — the extension system end to end: the four kinds, the dual loader, `register(ctx)`, the host context ports, and the installed-extension gate
+- [Extension authoring](extension-authoring.md) — build an extension: the package manifest, declared dependencies, and the `register(ctx)` activation contract
 - [Extension publishing](extension-publishing.md) — the submit → approve → promote → registry-sync flow and the `@cinatra-ai/*` registry
 - [Extension lifecycle and distribution](../../references/platform/extension-lifecycle.md) — the canonical manifest, lifecycle states, and distribution
 - [Extension permissions](../../references/platform/extension-permissions.md) — the permissions architecture for extensions
 - [Extension README contract](../../references/platform/extension-readme.md) — the marketplace-ready README every extension ships, plus the CI gate that enforces it
-- [Workflow extension doctrine](../../references/platform/workflow-extension-doctrine.md) — the four contracts a workflow extension must define before it can replace and retire a legacy surface
-- [Workflow extensions as app surfaces](../../references/platform/workflow-extension-surfaces.md) — the typed-portlet `cinatra/dashboard.json` operator surface, never a bespoke route tree
-- [Cinatra BPMN Profile 1.0](../../references/platform/cinatra-bpmn-profile.md) — the `cinatra/workflow.bpmn` authoring profile: supported constructs, the 12 `cinatra:` elements, and the BPMN→WorkflowSpec mapping
+- [Workflow extension doctrine](../../references/platform/workflow-extension-doctrine.md) — retired kind: the four contracts a workflow extension had to define
+- [Workflow extensions as app surfaces](../../references/platform/workflow-extension-surfaces.md) — retired kind: the typed-portlet `cinatra/dashboard.json` operator surface
+- [Cinatra BPMN Profile 1.0](../../references/platform/cinatra-bpmn-profile.md) — retired kind: the `cinatra/workflow.bpmn` authoring profile
 
 ## Building and extending
 

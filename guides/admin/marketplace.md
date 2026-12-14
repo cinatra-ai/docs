@@ -1,6 +1,6 @@
 # Marketplace and extensions
 
-Marketplace install activates an extension on the running instance. Before activation, admins review what the extension requests, approve only the capabilities it may access, choose visibility, and complete any setup screens it registers. After activation, its agents, skills, workflows, tools, setup pages, and settings pages become available without a redeploy. Use Archive for reversible suspension, Restore to bring it back, and hard removal only when scoped settings and secrets should be removed. Registry actions affect published versions; lifecycle actions affect installed state.
+Marketplace install activates an extension on the running instance. Before activation, admins review what the extension requests, approve only the capabilities it may access, choose visibility, and complete any setup screens it registers. After activation, its agents, skills, artifacts, tools, setup pages, and settings pages become available without a redeploy. Use Archive for reversible suspension, Restore to bring it back, and hard removal only when scoped settings and secrets should be removed. Registry actions affect published versions; lifecycle actions affect installed state.
 
 This page is the admin reference for the marketplace and the extension lifecycle. It is written for the people governing `/configuration/*`. For what extensions look like to the people using the workspace, see [Marketplace and extensions](../user/marketplace-and-extensions.md) in the User Guide. For developer implementation details, see the [Extensions reference](../../references/platform/extensions.md) and [Extension lifecycle](../../references/platform/extension-lifecycle.md).
 
@@ -8,7 +8,7 @@ This page is the admin reference for the marketplace and the extension lifecycle
 
 ## What the marketplace controls
 
-Extensions are how capability arrives in Cinatra. The marketplace recognises five kinds — **agent**, **connector**, **skill**, **artifact**, and **workflow** — and each appears in the marketplace listing with its kind badge and a state-aware action button. Installing an extension activates it on the running instance: the host records the installed extension, verifies it is compatible, grants only the capabilities you approved, and makes its surfaces available. There is no rebuild and no redeploy in that loop.
+Extensions are how capability arrives in Cinatra. The marketplace recognises four kinds — **agent**, **connector**, **skill**, and **artifact** — and the marketplace listing shows each extension in the storefront catalogue as a card with its kind badge and a state-aware action button. Installing an extension activates it on the running instance: the host records the installed extension, verifies it is compatible, grants only the capabilities you approved, and makes its surfaces available. There is no rebuild and no redeploy in that loop.
 
 Two surfaces sit at the centre of this:
 
@@ -29,7 +29,7 @@ Browsing the marketplace is served by the storefront, but *installing* needs reg
 
 The marketplace separates *what you browse* from *what you install*, and they are served by different endpoints:
 
-- **Browse and detail come from the storefront.** The Marketplace screen (`/configuration/marketplace`) lists cards sourced from the live storefront, and the per-extension detail page (`/configuration/marketplace/<scope>/<name>`) is storefront-sourced too — its source of truth returns the extension's visibility, kind, and version. The storefront lists *visible, published* products, not raw registry packages. If the storefront is unreachable or your marketplace credential is missing, the screen surfaces that loudly rather than silently falling back to a registry listing.
+- **Browse and detail come from the storefront.** The Marketplace screen (`/configuration/marketplace`) lists cards sourced from the live storefront; each card carries the extension's visibility, kind, and version. The storefront lists *visible, published* products, not raw registry packages. If the storefront is unreachable or your marketplace credential is missing, the screen surfaces that loudly rather than silently falling back to a registry listing.
 - **Manifest, package reads, and the install download come from the registry.** When you install, the agent manifest and the package tarball are pulled from the registry.
 
 Keep this split in mind when diagnosing: a blank or erroring *browse* screen is a storefront/credential problem, whereas a failed *install download* is a registry-reachability problem.
@@ -61,7 +61,6 @@ When you choose **Install Now** on a marketplace card, the extension activates o
 - Its **skills** populate the skills catalogue and become matchable into agent runs whose rules accept them.
 - Its **connectors** expose their setup and status surfaces so a credential can be connected.
 - Its **artifacts** register their typed schemas so agents can produce them and users can open, edit, and attach them.
-- Its **workflows** become launchable multi-stage processes.
 - Any **setup pages and settings pages** it registers become available in the appropriate places.
 
 These registered surfaces appear after activation. Development and production installs follow the same approved lifecycle.
@@ -75,7 +74,7 @@ The marketplace card CTA reflects the installed state:
 | **Installed** | The extension is installed at the current version (disabled). |
 | **Restore** | The extension was archived and can be re-activated. |
 
-The detail page for an extension is at `/configuration/marketplace/<scope>/<name>`, and is sourced from the storefront (see [Browse versus install](#browse-versus-install-two-endpoints)). Agent extensions render a full detail view; the other kinds render a summary with an install path while their kind-specific detail views are built out.
+Inside Cinatra, an extension's details open in a **More details** window from its card. The app has no separate detail page: an old `/configuration/marketplace/<scope>/<name>` link redirects to the marketplace grid. The linkable detail view is the extension's listing on the storefront (see [Browse versus install](#browse-versus-install-two-endpoints)).
 
 ---
 
@@ -90,10 +89,10 @@ Installing an extension records it and registers its surfaces, but the host appl
 What this means in practice:
 
 - **Code from outside the configured marketplace host is always denied for in-process activation.** A package resolved from a private Verdaccio, an instance-local registry, or any other non-trusted host will not have its code imported in-process. This is fail-closed.
-- **With signature enforcement off (the default), an unsigned package from the marketplace host still activates** — at a transition-window trust tier (`trusted-bootstrap`). It runs, but it does **not** receive privileged ports or run host database migrations: those privileged capabilities require a verified signature (`trusted-signed`) or an explicit admin grant.
+- **An unsigned package from the marketplace host does not activate by default.** The host refuses it with "signature required". You can opt in to unsigned code with `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`, a flag for development and transition. With that flag, the package activates at a lower trust tier (`trusted-bootstrap`). It runs, but it does **not** automatically receive privileged ports (they stay pending until an admin approves them), and it cannot run host database migrations: a package that declares migrations is refused unless it is signed (`trusted-signed`), and an admin cannot override that.
 - **A package with a verified Ed25519 signature** against a host-trusted key activates as `trusted-signed` and is eligible for the privileged capabilities above.
 
-The single operator lever is the environment variable `CINATRA_EXTENSION_REQUIRE_SIGNATURES`. It is **off by default**: unsigned marketplace-host code is allowed to activate (as `trusted-bootstrap`) during the transition. Set it to the string `true` to require a verified signature for in-process activation — at which point an unsigned package from the marketplace host no longer activates. (A *present-but-invalid* signature is refused in either case; only an *absent* signature is what the lever governs.)
+Two environment variables govern unsigned code. `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP` is **off by default**: unsigned marketplace-host code stays inert until you set it to the string `true`. `CINATRA_EXTENSION_REQUIRE_SIGNATURES` also makes an absent signature a hard refusal in the signature check when you set it to `true`, and setting `ALLOW_UNSIGNED_BOOTSTRAP` does not override it. (A *present-but-invalid* signature is refused in every case; only an *absent* signature is what these levers govern.)
 
 The trust model is vendor-agnostic — no package scope or vendor name confers trust; the trust root is the persisted decision, integrity, the marketplace host, and the signature. For the operator-side configuration of these levers, see [Configuration → Extensions and registry](../hosting/configuration.md). For the author-side view (how signatures are produced and served, framed as a rollout in progress), see [Extension publishing](../developer/extension-publishing.md).
 
@@ -105,7 +104,7 @@ Activation grants only the capabilities you approved. Beyond that, two permissio
 
 ### Per-resource access
 
-The platform has a generic per-resource access model keyed by extension kind — `agent_run`, `agent_template`, `skill_package`, `skill`, `connector`, `artifact`, and `workflow`. An extension is owned at one of the ownership tiers — user, team, organisation, or workspace — and there is an owner-aware admin tier above them. Co-owner grants let an extension's owner give another person co-owner access without making them an instance admin, and a per-resource access policy governs what non-co-owners can do (read, run, share). Skill-level records can carry a tighter or wider policy than their parent skill package. The permissions surfaces live under `/configuration/permissions`; see [Security](../../references/platform/security.md) for the model.
+The platform has a generic per-resource access model keyed by extension kind — `agent_run`, `agent_template`, `skill_package`, `skill`, `connector`, `artifact`, and `workflow`. (The access model still lists `workflow`, but the host installs no workflow package.) An extension is owned at one of the ownership tiers — user, team, organisation, or workspace — and there is an owner-aware admin tier above them. Co-owner grants let an extension's owner give another person co-owner access without making them an instance admin, and a per-resource access policy governs what non-co-owners can do (read, run, share). Skill-level records can carry a tighter or wider policy than their parent skill package. The permissions surfaces live under `/configuration/permissions`; see [Security](../../references/platform/security.md) for the model.
 
 ### Audit
 
@@ -139,7 +138,7 @@ Registry actions affect *published versions* in the registry, not the installed 
 
 - **Publish** (admin) — packs an extension and pushes it to a destination. Private (your own scope, the default) or public (the shared registry). The platform runs a deterministic review gate before a publish; an extension that fails review does not publish.
 - **Promote private → public** (admin) — republishes an extension to the public destination at its current version and records the new visibility. Promotion is one-way: there is no public → demote-to-private flow in the UI, so make a release public deliberately. If you genuinely need to retract a public release, that is an operations-side action, not a self-service button.
-- **Unpublish a single version** (admin) — removes one published version from the registry. This is a registry action: it does not retract a marketplace release wholesale and does not uninstall the version from instances that already have it.
+- **Unpublish a single version** (admin) — deprecates one published version in the registry; its history is retained. This is a registry action: it does not retract a marketplace release wholesale and does not uninstall the version from instances that already have it.
 - **Purge planning** (admin) — a dry-run that reports the blast radius of removing an extension everywhere (all registry versions plus on-disk and database state) before anyone commits to it.
 
 Full removal (purge) is destructive and admin-gated. It runs as a confirmed action after a dry-run preview that shows exactly what will be removed — every registry version plus on-disk and database state. Force-delete from the admin UI is the narrower action: it clears the local database and on-disk state with an explicit destructive confirmation and an audit record, but does not touch the registry.

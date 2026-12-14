@@ -32,7 +32,7 @@ You never write OpenAI / Anthropic / Gemini code by hand. Everything routes thro
 
 ## A real marketplace, not a vendor catalog
 
-Agents and skill extensions are first-class extensions: versioned, signed, installable, archivable. The marketplace at `/configuration/marketplace` is a registry that can be shared across Cinatra instances — any deployment with a configured public registry can publish and install.
+Agents and skill extensions are first-class extensions: versioned, installable, archivable. A package may carry a signature, and an instance treats an unsigned package as untrusted by default. The marketplace at `/configuration/marketplace` is a registry that can be shared across Cinatra instances — any deployment with a configured public registry can publish and install.
 
 - **Private extensions** stay scoped to the publishing instance (server-side filtered, not just UI-gated). The private path works out of the box against the instance's own Verdaccio (an npm-compatible registry).
 - **Public extensions** are universally visible to every connected instance. Public publish requires the operator to configure a public registry destination under **Administration → Environment → Registries**.
