@@ -8,8 +8,7 @@ uninstall — you cannot hot-uninstall a capability that core has statically wir
 
 ## The principle
 
-Core defines the **kinds** of extension (agent / connector / artifact / skill /
-workflow) and discovers **instances** dynamically from the `installed_extension`
+Core defines the **kinds** of extension (agent / connector / artifact / skill) and discovers **instances** dynamically from the `installed_extension`
 manifest. Core must **never** name, import, or hardcode a *specific* extension
 instance. Capabilities come from the manifest plus the per-kind native stores via
 the runtime-discovery dispatcher — never from `if (packageName ===
@@ -30,7 +29,7 @@ discovery = (installed_extension rows with status active|locked)
 This intersection is the **split-brain guard**. The canonical
 `installed_extension` manifest is the lifecycle authority; the per-kind native
 store holds the kind's content (an agent template, a connector config, an
-artifact renderer, a skill, a workflow template). Neither side alone may decide
+artifact renderer, a skill). Neither side alone may decide
 visibility:
 
 - An **archived or uninstalled** extension is suppressed from discovery even if a

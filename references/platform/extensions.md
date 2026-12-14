@@ -1,8 +1,8 @@
 # Extensions
 
-Cinatra extensions install on a running instance from the marketplace. When an admin selects an extension, the runtime records the canonical `installed_extension` manifest, verifies the extension's SDK ABI range and dependencies, materializes the extension into the runtime store, and activates its `register(ctx)` hook through the same activation contract as development. The host grants only approved SDK ports, then exposes the extension's agents, connectors, artifacts, skills, workflows, setup pages, settings pages, MCP tools, object types, and capability providers without rebuilding or redeploying. Archive, restore, update, and uninstall flow through the manifest gate. Teardown removes registered surfaces, preserves restorable data on archive, and deletes scoped settings and secrets only on hard removal.
+Cinatra extensions install on a running instance from the marketplace. When an admin selects an extension, the runtime records the canonical `installed_extension` manifest, verifies the extension's SDK ABI range and dependencies, materializes the extension into the runtime store, and activates its `register(ctx)` hook through the same activation contract as development. The host grants only approved SDK ports, then exposes the extension's agents, connectors, artifacts, skills, setup pages, settings pages, MCP tools, object types, and capability providers without rebuilding or redeploying. Archive, restore, update, and uninstall flow through the manifest gate. Teardown removes registered surfaces, preserves restorable data on archive, and deletes scoped settings and secrets only on hard removal.
 
-This page is the canonical hub for the extension system. It covers the model, the five kinds, the live-install architecture, the host context and activation contract, the three-file manifest, runtime discovery, the lifecycle operations, registry and distribution, and the conformance gates that lock the contract. The two companion how-to pages are [Extension authoring](../../guides/developer/extension-authoring.md) (build one) and [Extension publishing](../../guides/developer/extension-publishing.md) (ship one).
+This page is the canonical hub for the extension system. It covers the model, the four kinds, the live-install architecture, the host context and activation contract, the three-file manifest, runtime discovery, the lifecycle operations, registry and distribution, and the conformance gates that lock the contract. The two companion how-to pages are [Extension authoring](../../guides/developer/extension-authoring.md) (build one) and [Extension publishing](../../guides/developer/extension-publishing.md) (ship one).
 
 For the broader package-authoring conventions an extension is built on, see [Building packages](../../guides/developer/building-packages.md). For the OAS Flow agent definition inside an agent extension, see [Developing agents](../../guides/developer/developing-agents.md).
 
@@ -20,9 +20,9 @@ Three things make the model uniform across kinds:
 
 ---
 
-## The five kinds
+## The four kinds
 
-The install-kind set is exactly five (`agent | connector | artifact | skill | workflow`). `dashboard` and `context` are not install kinds — a dashboard is a representation form a workflow or artifact may render, and a context slot is an agent feature; an MCP tool is a capability an extension registers, not a kind. Adding a genuinely new kind means writing and registering a new `ExtensionTypeHandler` (the connector handler is the reference example, `packages/extensions/src/connector-handler.ts`).
+The install-kind set is exactly four (`agent | connector | artifact | skill`). The `workflow` kind is retired: the host installs no workflow package. `dashboard` and `context` are not install kinds — a dashboard is a representation form an artifact may render, and a context slot is an agent feature; an MCP tool is a capability an extension registers, not a kind. Adding a genuinely new kind means writing and registering a new `ExtensionTypeHandler` (the connector handler is the reference example, `packages/extensions/src/connector-handler.ts`).
 
 | Kind | Install unit + authority store | Contributes | UI / runtime surface | Uninstall / retention |
 |---|---|---|---|---|
@@ -30,7 +30,6 @@ The install-kind set is exactly five (`agent | connector | artifact | skill | wo
 | **connector** | Code package → MCP registration, catalog + access policy, setup/settings pages, provider/Nango/config stores | MCP modules and tools, setup pages, settings pages, Nango/credential handlers, catalog descriptors, status/readiness, config stores, email/CRM/blog/social/LLM provider facades, external-MCP registry, object types and object-sync adapters | Setup/settings surfaces; DB- and policy-gated routing | Deregisters MCP, routes, capability providers, catalog, and policy; scoped settings and secrets removed only on hard removal |
 | **artifact** | Descriptor package → object/artifact registry | Semantic descriptor, object type, representation forms (`file` / `connectorRef` / `dashboard`), templates, the `satisfies` graph, matcher/authoring/validator skills, agent dependencies, confidence threshold, and an **optional extension-shipped `detail`/`preview` renderer** (`cinatra.artifact.ui`) | No setup page and no `register(ctx)`; the data/object surface, a dashboard representation when a dashboard form is declared, and the type's own view when a port-less `ui` renderer is shipped (otherwise the host's generic renderer) | Descriptor removal archives the descriptor when live artifact rows exist, so existing artifacts stay readable |
 | **skill** | Content package → skills catalog, `SkillSource`, on-disk `SKILL.md` | One `SKILL.md` per skill, catalog rows, durable source content, agent matching, shell mountability | Shell/assistant-delivered; no app route of its own | Uninstall removes content and catalog rows and prunes skill matches; restore re-runs matching |
-| **workflow** | BPMN + sidecar package → `workflow_template`, optional `dashboard_template`, workflow object types | Template and BPMN spec, agent tasks, approvals, schedule/dependency/retry/cancel policy, an optional dashboard sidecar, workflow/dashboard launcher and status portlets, workflow object types | Workflow runtime plus a DB-rendered dashboard when a sidecar is present | Uninstall/archive archives the dashboard template and instances; instantiated workflows embed snapshots so history survives |
 
 Asset and entity packages are not separate extension kinds — their MCP primitives and UI surfaces ship as workspace packages compiled into the platform. The extension registry is a deliberately small surface.
 
@@ -65,7 +64,7 @@ ExtensionTypeHandler.listActive({ actor, scope, manifests })   ← the per-kind 
 ```
 
 - **`installed_extension` is the coarse lifecycle gate**, not a visibility authority. It answers only "is this `(kind, packageName)` `active|locked`?".
-- **Each kind's native store is the capability + visibility authority** (`agent_templates`; the skills catalog + `SkillSource` + on-disk `SKILL.md`; the object/artifact registry; `workflow_template` + `dashboard_template`; the connector capability set). Its reader facet returns the scope's visible rows, then keeps only those the gate reports live.
+- **Each kind's native store is the capability + visibility authority** (`agent_templates`; the skills catalog + `SkillSource` + on-disk `SKILL.md`; the object/artifact registry; the connector capability set). Its reader facet returns the scope's visible rows, then keeps only those the gate reports live.
 - **Discovery is the intersection** of (lifecycle-live gate) ∩ (scoped native read). A stale native read can never re-expose an uninstalled capability — the gate suppresses it (the split-brain guard).
 
 The host-wired entry point:
@@ -105,7 +104,7 @@ type ExtensionDiscoveryScope = {
 Two loaders feed the same activation driver:
 
 - **Dev static-bundle loader** (`src/lib/static-bundle-loader.ts`, entry `loadStaticBundleExtensions`) activates build-bundled extensions surfaced through the generated manifest. Before activating, it drops records whose `installed_extension` effective status is `archived` (the tombstone guard, fail-open if the boot-time status read throws).
-- **Prod runtime-package loader** (`packages/sdk-extensions/src/runtime-loader.ts`, entry `runRuntimePackageActivation`, default store `/data/extensions/packages`) discovers packages materialized into an on-disk store and activates them. A package dropped into the store is discovered and registered on boot without rebuilding the image.
+- **Prod runtime-package loader** (`packages/sdk-extensions/src/runtime-loader.ts`, entry `runRuntimePackageActivation`, default store `/data/extensions/packages`) discovers packages materialized into an on-disk store and activates them. It activates a package only when the package has a trusted install record, so a package placed in the store by hand is refused at boot (`src/lib/runtime-package-loader.ts`).
 
 Both normalize each record to a `LoaderRecord` (a subset of `NormalizedExtensionRecord`) and hand it to the shared, pure driver `runStaticBundleActivation` (`packages/sdk-extensions/src/loader.ts`), which runs three host-orchestrated phases (`packages/sdk-extensions/src/activate.ts`):
 
@@ -147,7 +146,7 @@ The canonical list is `HOST_PORT_NAMES`. The surface is presented in full to the
 
 ## The three-file manifest
 
-Every extension carries three manifest files:
+An extension has up to three manifest files. You author the first and the third. The host writes the second, and only for an agent:
 
 1. **`package.json` `cinatra` block** — the live manifest (`CinatraManifest`, `packages/sdk-extensions/src/manifest.ts`). Declares `kind`, `apiVersion`, the loader/ABI fields (`serverEntry`, `requestedHostPorts`, `sdkAbiRange`, `uiSurface`, `migrationsDir`, `configSchema`, `devFixtures`), and the canonical `dependencies` graph. (The legacy `migrations` JSON-DSL field is retired and rejected fail-closed — use `migrationsDir`.)
 
@@ -175,7 +174,7 @@ Every extension carries three manifest files:
    }
    ```
 
-2. **`.cinatra-published.json`** — the published-provenance sidecar the publish flow writes: the package name and version, a payload digest (e.g. `oasSha256` for an agent), and `publishedAt`. It records what was actually published so install can verify provenance.
+2. **`.cinatra-published.json`** — the runtime marker for an agent. The host writes it into the agent's directory when it materializes the agent package on disk (`packages/agents/src/materialize-agent-package.ts`); publishing does not write it. The agent runtime mounts only an agent whose marker `oasSha256` matches the current `cinatra/oas.json`. You do not author it.
 
    ```jsonc
    {
@@ -186,7 +185,7 @@ Every extension carries three manifest files:
    }
    ```
 
-3. **A per-kind sidecar** — the kind's payload: `cinatra/oas.json` (agent), `cinatra/workflow.bpmn` (+ optional `cinatra/dashboard.json`) (workflow), an `artifact` descriptor block (artifact), `skills/<slug>/SKILL.md` directories (skill), or a `src/register.ts` server entry plus setup/settings pages (connector).
+3. **A per-kind sidecar** — the kind's payload: `cinatra/oas.json` (agent), an `artifact` descriptor block (artifact), `skills/<slug>/SKILL.md` directories (skill), or a `src/register.ts` server entry plus setup/settings pages (connector).
 
 `cinatra.dependencies` is the **canonical, capability-based** cross-kind dependency graph (`ExtensionDependency`, `packages/sdk-extensions/src/dependencies.ts`). Each edge carries the depended-on `packageName`, the depended-on `kind`, an `edgeType` (`runtime | install-time | peer`), a `versionConstraint`, and a `requirement`:
 

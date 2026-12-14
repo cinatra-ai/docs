@@ -146,7 +146,7 @@ A few extension-related operations are available from the `cinatra` CLI:
 | `cinatra extensions submit <tarball.tgz>` | Submit a built extension tarball to the Cinatra Marketplace for review. Requires `MARKETPLACE_INSTANCE_TOKEN` in the shell env. |
 | `cinatra extensions purge <packageName>` | Remove an extension's installed state from this instance — its database rows and on-disk files. The registry is left untouched (purge never unpublishes a published version; version cleanup is a separate operation). |
 
-**There is no general `cinatra extensions install` command.** The only install-style CLI command is `cinatra agents install`, which installs an agent tree from Verdaccio. General extensions — connectors, skills, artifacts, and workflows — are installed through the UI and MCP surface (browse at `/configuration/marketplace`, manage installed extensions at `/configuration/extensions`), not the CLI.
+**There is no general `cinatra extensions install` command.** The only install-style CLI command is `cinatra agents install`, which installs an agent tree from Verdaccio. General extensions — connectors, skills, and artifacts — are installed through the UI and MCP surface (browse at `/configuration/marketplace`, manage installed extensions at `/configuration/extensions`), not the CLI.
 
 ---
 

@@ -28,7 +28,7 @@ Pick your kind below and follow its dedicated guide. The cross-kind concerns eve
 
 Whatever your kind, the same cross-kind machinery applies:
 
-- **The package shape and three-file manifest** — `package.json` `cinatra` block + the `.cinatra-published.json` provenance sidecar + the kind payload. See the [Extension authoring hub](../../../guides/developer/extension-authoring.md).
+- **The package shape and three-file manifest** — `package.json` `cinatra` block + the `.cinatra-published.json` runtime marker (the host writes it; you do not author it) + the kind payload. See the [Extension authoring hub](../../../guides/developer/extension-authoring.md).
 - **The dependency graph** — `cinatra.dependencies` declares cross-kind edges by capability, not by concrete provider. See the hub's dependency section.
 - **The README contract and conformance gates** — every kind ships a marketplace-ready [README](../extension-readme.md) and passes the [IoC safeguards](../extension-ioc-safeguards.md).
 - **Publishing** — every kind ships through [Extension publishing](../../../guides/developer/extension-publishing.md).

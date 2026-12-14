@@ -63,7 +63,7 @@ With providers and registry in place, tune the instance:
 
 Extensions add new things Cinatra can do. The admin claim:
 
-> Marketplace install activates an extension on the running instance. Before activation, admins review what the extension requests, approve only the capabilities it may access, choose the install access (who in your workspace can use it), and complete any setup screens it registers. After activation, its agents, skills, workflows, tools, setup pages, and settings pages become available without a redeploy. Use Archive for reversible suspension, Restore to bring it back, and hard removal only when scoped settings and secrets should be removed. Registry actions affect published versions; lifecycle actions affect installed state.
+> Marketplace install activates an extension on the running instance. Before activation, admins review what the extension requests, approve only the capabilities it may access, choose the install access (who in your workspace can use it), and complete any setup screens it registers. After activation, its agents, skills, artifacts, tools, setup pages, and settings pages become available without a redeploy. Use Archive for reversible suspension, Restore to bring it back, and hard removal only when scoped settings and secrets should be removed. Registry actions affect published versions; lifecycle actions affect installed state.
 
 To install one:
 

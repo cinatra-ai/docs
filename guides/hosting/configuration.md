@@ -195,18 +195,27 @@ Nango (the OAuth gateway brokering connector credentials) handles third-party co
 
 ## Extensions and registry
 
-Cinatra installs extensions — agents, connectors, skills, artifacts, and workflows — from a package registry, and verifies the trustworthiness of any extension whose code activates in-process. The app talks to two hosted endpoints for this: the public registry `registry.cinatra.ai` for extension package, manifest, and install reads, and the storefront `marketplace.cinatra.ai` for marketplace browse and detail. Your self-host stack also runs a **local, private** Verdaccio registry (see [Installation](installation.md)) where extensions you author and publish from this instance land.
+Cinatra installs extensions — agents, connectors, skills, and artifacts — from a package registry, and verifies the trustworthiness of any extension whose code activates in-process. The app talks to two hosted endpoints for this: the public registry `registry.cinatra.ai` for extension package, manifest, and install reads, and the storefront `marketplace.cinatra.ai` for marketplace browse and detail. Your self-host stack also runs a **local, private** Verdaccio registry (see [Installation](installation.md)) where extensions you author and publish from this instance land.
 
 The instance's deployment registry configuration also drives extension **activation trust**: the host allowlist for in-process activation is derived from the configured public registry URL. Only extensions resolved from the configured registry host are eligible for in-process activation; code from an instance-local or otherwise untrusted host is denied (fail-closed).
 
-The two environment variables below are the operator-facing levers for extension signature verification. Both are **consumer-side**: they control how *this* instance verifies the extensions it consumes. They do not sign anything.
+The three environment variables below are the operator-facing levers for extension signature verification. All are **consumer-side**: they control how *this* instance verifies the extensions it consumes. They do not sign anything.
+
+### `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP`
+
+Whether an unsigned extension from the configured registry host may activate in-process. This is a flag for development and transition.
+
+- **Unset (the default) — unsigned code stays inert.** An extension with no signature is refused with "signature required". A signature that *is* present but does not verify against a configured public key is refused in every case.
+- **`"true"` — an unsigned extension from the registry host may activate** at the `trusted-bootstrap` tier. It is not granted privileged ports and it may not run host migrations (see the capability split below). Only the exact string `true` enables it.
+
+`CINATRA_EXTENSION_REQUIRE_SIGNATURES=true` overrides this flag: an absent signature is then refused.
 
 ### `CINATRA_EXTENSION_REQUIRE_SIGNATURES`
 
 Whether a verified Ed25519 signature is required before an extension's code is activated in-process.
 
-- **Unset (the default) — signatures are not required.** During the transition period an extension from the configured registry host may activate in-process without a signature (a `trusted-bootstrap` posture). A signature that *is* present but does not verify against a configured public key is still refused.
-- **`"true"` — a verified signature is mandatory** for in-process activation (`trusted-signed`). An extension from the registry host that has no signature will not activate in-process; one whose signature does not verify is refused.
+- **Unset (the default) — the signature check does not add a requirement.** An unsigned extension still stays inert unless you set `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`. A signature that *is* present but does not verify against a configured public key is refused.
+- **`"true"` — a verified signature is mandatory** for in-process activation (`trusted-signed`). An extension from the registry host that has no signature will not activate in-process, whatever the unsigned-bootstrap flag says; one whose signature does not verify is refused.
 
 Set it to the literal string `true` to require signatures. Only flip this on once the packages you install actually carry verifiable signatures, otherwise extensions will stop activating in-process. This is a consumer-side verification lever, not a statement about how packages are produced or signed.
 
@@ -218,7 +227,7 @@ These are **public keys — not secrets.** They are safe to ship in your environ
 
 ### A note on the capability split
 
-In-process import trust is decoupled from privileged host capability. A `trusted-bootstrap` extension (registry-host-trusted but unsigned, in the transition period) may import its code, but it is **not** auto-granted privileged host ports, and it is **not** permitted to run host database migrations (DDL). Those privileged capabilities require `trusted-signed` — a verified signature — or an explicit admin grant. In particular, a `trusted-bootstrap` extension that *declares* host migrations is refused import entirely until it is signed, because running host DDL is gated on a verified signature.
+In-process import trust is decoupled from privileged host capability. A `trusted-bootstrap` extension (registry-host-trusted but unsigned, on an instance that set `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`) may import its code, but it is **not** auto-granted privileged host ports, and it is **not** permitted to run host database migrations (DDL). Those privileged capabilities require `trusted-signed` — a verified signature — or an explicit admin grant. In particular, a `trusted-bootstrap` extension that *declares* host migrations is refused import entirely until it is signed, because running host DDL is gated on a verified signature.
 
 How extensions are produced and signed is out of scope here; this section covers only the consumer-side verification this instance performs.
 

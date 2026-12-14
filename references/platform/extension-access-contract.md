@@ -1,7 +1,7 @@
 # Extension Access Contract
 
-"Who can ACCESS / USE this installed extension" — one model across all five
-extension kinds (agent / connector / skill / artifact / workflow). This is the
+"Who can ACCESS / USE this installed extension" — one model across all four
+extension kinds (agent / connector / skill / artifact). This is the
 **end-user access axis**, distinct from the **host-port capability axis**
 (`requestedHostPorts`, the capabilities an admin approves at install — see
 [extension-permissions.md](./extension-permissions.md)). The runtime installer
@@ -16,7 +16,7 @@ identity that no caller constructs by hand.
 
 | Table | Key | Holds |
 |-------|-----|-------|
-| `installed_extension` | `id` (+ identity `(organization_id, owner_level, owner_id, package_name)`) | the install row; `kind ∈ {agent, connector, artifact, skill, workflow}` |
+| `installed_extension` | `id` (+ identity `(organization_id, owner_level, owner_id, package_name)`) | the install row; installable `kind ∈ {agent, connector, artifact, skill}` (the workflow kind is retired) |
 | `extension_access_policy` | `(resource_kind, resource_id)` | the `AgentAuthPolicy` (list/data/execute visibility + `allowRunSharing`) + `installed_by_user_id` |
 | `extension_co_owners` | `(resource_kind, resource_id, user_id)` | per-principal co-owner grants |
 
@@ -75,14 +75,10 @@ discovery-filter, and teardown into the same contract.
 | skill / skill_package | install flow + `setExtensionInstallAccess` | `canEditExtension` / policy gates | skills permission surface | `uninstallSkillPackage` |
 | connector | `setExtensionInstallAccess` (dev seed + installer) | `enforceConnectorPolicy` → `enforceExtensionAccess` (canonical-first, with an absence-only connector fallback) | `isConnectorVisibleToActor` (delegates) | `transitionExtensionLifecycle` |
 | artifact | `setExtensionInstallAccess` | `authorArtifact` emit gate (`canAccessArtifactExtension`, op `execute`) | `searchArtifactExtensions` / `getArtifactExtension` (op `list` / `read`) | `transitionExtensionLifecycle` |
-| workflow | `setExtensionInstallAccess` | `workflow_template_instantiate` (op `execute`) via host-injected `assertExtensionAccess` | `workflow_template_list` / `_get` (op `list` / `read`) | `transitionExtensionLifecycle` |
 
-**Workflow dependency-direction note:** `packages/workflows` must NOT import
-`@cinatra-ai/extensions` (the dependency runs the other way). The access check is
-a host-injected dep — `WorkflowHandlerDeps.assertExtensionAccess`, built in
-`src/lib/workflow-host-deps.ts`. Only EXTENSION-ORIGIN templates (those whose
-`origin.package` names an installed workflow extension) are gated; operator-
-authored templates keep their existing row-scope checks.
+The workflow extension kind is retired: the host installs no workflow package,
+so no `workflow` row has an install path (`packages/extensions/src/canonical-types.ts`).
+The value stays in the `resource_kind` list above.
 
 **Governance scope:** only install-tracked extensions are governed. A
 disk-registered dev artifact or operator-authored workflow with no

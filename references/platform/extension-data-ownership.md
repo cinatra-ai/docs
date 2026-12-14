@@ -2,7 +2,7 @@
 
 This page is the single source of truth for **where an installed extension's data
 lives and who owns it**. It governs every extension kind (agent / connector /
-skill / artifact / workflow). Read it before adding any persistence to an
+skill / artifact). Read it before adding any persistence to an
 extension.
 
 ## The decision
