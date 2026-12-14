@@ -300,12 +300,17 @@ host leaves them out. Nothing else crosses.
   the boundary. The renderer may run as a client component, so the
   RSC→client serialization boundary must hold; the host pins this. Actions
   are host-authorized links, never closures.
-- **UI primitives come from the host.** Import them from
-  `@cinatra-ai/design-primitives`. The host shares one copy of that module
-  with every renderer at run time, as it does for React, so a signed bundle
-  leaves it external. A copy of the primitives inside your package is not the
-  road. Never reach into host internals or pull an ad-hoc UI library. See
-  [The `@cinatra-ai` design registry](#the-cinatra-ai-design-registry-vendored-primitives).
+- **A renderer imports only what the host shares.** A signed renderer bundle may
+  leave exactly these modules external: `react` (with its JSX runtimes),
+  `react-dom`, `@cinatra-ai/design` (design tokens),
+  `@cinatra-ai/design-primitives` (UI primitives) and
+  `@cinatra-ai/sdk-dashboard/components`. The host serves one shared copy of
+  each at run time. The publish-time check rejects any other external import,
+  so bundle everything else into the renderer. Import the UI primitives from
+  `@cinatra-ai/design-primitives`; a copy of them inside your package is not
+  the road. Never reach into host internals. A renderer gets no `ctx`. See
+  [Allowed first-party dependencies](../../references/platform/extension-sdk-abi-and-dependencies.md#allowed-first-party-dependencies)
+  and [The `@cinatra-ai` design registry](#the-cinatra-ai-design-registry).
 
 ### Failure isolation and "requires rebuild"
 
@@ -349,7 +354,7 @@ request) is present. Reproduce it locally with `node
 extension-kind-gate.mjs --package-root .` and the conformance run before you
 push.
 
-### The `@cinatra-ai` design registry (vendored primitives)
+### The `@cinatra-ai` design registry
 
 Renderers do not consume the host's UI package directly. Cinatra publishes
 its shadcn design primitives as the `@cinatra-ai` registry — built from

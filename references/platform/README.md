@@ -47,7 +47,7 @@ Architecture, subsystem contracts, invariants, and protocol references for the C
 - [Authoring connector extensions](extension-kinds/authoring-connector-extensions.md)
 - [Authoring artifact extensions](extension-kinds/authoring-artifact-extensions.md)
 - [Authoring skill extensions](extension-kinds/authoring-skill-extensions.md)
-- [Authoring workflow extensions](extension-kinds/authoring-workflow-extensions.md)
+- [Workflow extensions (retired kind)](extension-kinds/authoring-workflow-extensions.md)
 
 ## Connectors
 - [Integrating Cinatra with a CMS](integrating-with-a-cms.md)
@@ -63,9 +63,9 @@ Architecture, subsystem contracts, invariants, and protocol references for the C
 - [Artifacts — preflight and legacy-media purge gate](artifacts-preflight.md)
 
 ## Workflows & dashboards
-- [Workflow extension doctrine](workflow-extension-doctrine.md)
-- [Workflow extensions as app surfaces](workflow-extension-surfaces.md)
-- [Cinatra BPMN Profile 1.0](cinatra-bpmn-profile.md)
+- [Workflow extension doctrine](workflow-extension-doctrine.md) (retired kind)
+- [Workflow extensions as app surfaces](workflow-extension-surfaces.md) (retired kind)
+- [Cinatra BPMN Profile 1.0](cinatra-bpmn-profile.md) (retired kind)
 - [Dashboards platform](dashboards-platform.md)
 - [Release workflows](release-workflows.md)
 - [Notifications](notifications.md)

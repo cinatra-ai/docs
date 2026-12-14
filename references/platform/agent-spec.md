@@ -309,25 +309,26 @@ Implemented in `packages/agents/src/validate-agent-json.ts` (`validateOasAgentJs
 
 ---
 
-## Component Registry (Two-Tier Lookup)
+## Component references
 
 > **Define every component in the flow.** The validator accepts a
 > `$component_ref` only when the flow's own `$referenced_components` defines
-> it (Validator Rule 5). A flow that relies on the shared registry below does
-> not pass `agent_source_validate`. The `shared-llm-config` and
-> `cinatra-mcp-toolbox` references in the full example above stand for
-> components you define in your own `$referenced_components`.
+> it (Validator Rule 5). The validator keeps no list of shared ids
+> (`KNOWN_GLOBAL_IDS` is empty in `packages/agents/src/validate-agent-json.ts`),
+> so a flow that points at a shared id does not pass `agent_source_validate`.
+> The `shared-llm-config` and `cinatra-mcp-toolbox` references in the full
+> example above stand for components you define in your own
+> `$referenced_components`. A package ships no shared components file.
 
-The compiler resolves component references (`{ "$component_ref": "<id>" }`) resolve through a two-tier lookup: first against the flow's local `$referenced_components` map, then against the global registry at `agents/_shared/cinatra/components.json`. An unresolved id throws; cycles throw too (the walker tracks `visited` per resolution pass).
+The compiler resolves a component reference (`{ "$component_ref": "<id>" }`) against the flow's local `$referenced_components` map. Its code also has a second lookup in a global registry file under the dev extension root (`_shared/cinatra/components.json`), and the compiler continues with an empty registry when that file is absent. Do not rely on it: the validator runs first and refuses any id that is not local. An unresolved id throws; cycles throw too (the walker tracks `visited` per resolution pass).
 
-| Tier | Source | Behavior on miss |
+| Lookup | Source | Behavior on miss |
 |------|--------|------------------|
-| 1 — Local | `parsed.$referenced_components` | Fall through to tier 2 |
-| 2 — Global | `agents/_shared/cinatra/components.json` | Throw `unresolved component ref: {id}` |
+| Local | `parsed.$referenced_components` | The compiler tries its global registry; the validator refuses the id first |
 | (cycle) | `visited: Set<string>` per walk | Throw `cycle detected at component id {id}` |
 
 ```typescript
-// From packages/agents/src/oas-compiler.ts:223-238
+// From packages/agents/src/oas-compiler.ts:684-697
 function resolveComponentRef(
   id: string,
   localRefs: Record<string, unknown>,
@@ -343,43 +344,6 @@ function resolveComponentRef(
   throw new Error(
     `unresolved component ref: ${id} (looked in local $referenced_components and global registry)`,
   );
-}
-```
-
-<!-- From agents/_shared/cinatra/components.json -->
-```json
-{
-  "$schema": "/schemas/cinatra/oas-component-registry.schema.json",
-  "agentspec_version": "26.1.0",
-  "components": {
-    "shared-llm-config": {
-      "component_type": "OpenAiConfig",
-      "id": "shared-llm-config",
-      "name": "Shared LLM config",
-      "model_id": "gpt-4o",
-      "api_type": "chat_completions",
-      "metadata": { "cinatra": { "resolvedAtRuntime": true } }
-    },
-    "cinatra-mcp-toolbox": {
-      "component_type": "MCPToolBox",
-      "id": "cinatra-mcp-toolbox",
-      "name": "Cinatra MCP Server",
-      "metadata": { "cinatra": { "resolvedAtRuntime": true } },
-      "client_transport": {
-        "component_type": "StreamableHTTPTransport",
-        "id": "cinatra-mcp-transport",
-        "name": "Cinatra MCP transport",
-        "url": "/api/mcp"
-      }
-    },
-    "a2a-default-connection": {
-      "component_type": "A2AConnectionConfig",
-      "id": "a2a-default-connection",
-      "name": "Default A2A connection",
-      "timeout": 600,
-      "verify": true
-    }
-  }
 }
 ```
 
@@ -459,6 +423,5 @@ export type CompileOasResult =
 | Leaf | `email-drafting-agent` repo → `cinatra/oas.json` |
 | Leaf | `reviewer-agent` repo → `cinatra/oas.json` |
 | Leaf | `email-delivery-agent` repo → `cinatra/oas.json` |
-| Global registry | `<agent-install-dir>/_shared/cinatra/components.json` (resolved via `resolveAgentInstallDir()` in `oas-compiler.ts`) |
 | Compiler source | `packages/agents/src/oas-compiler.ts` |
 | Validator source | `packages/agents/src/validate-agent-json.ts` |

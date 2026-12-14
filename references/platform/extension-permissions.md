@@ -23,7 +23,7 @@ Every shareable extension resource belongs to one of seven access kinds:
 | `skill` | An individual skill inside a package |
 | `connector` | An installed connector extension |
 | `artifact` | An installed artifact extension |
-| `workflow` | An installed workflow extension |
+| `workflow` | Kept in the list; the workflow extension kind is retired and the host installs no workflow package |
 
 These are a `text + CHECK` constraint on the polymorphic tables — adding a new
 kind is "add the value to the IN-list", not an `ALTER TYPE`. For `connector` /

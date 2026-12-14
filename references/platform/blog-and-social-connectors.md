@@ -107,6 +107,6 @@ Record each such agent in `KNOWN_BROKEN_AGENTS` in `packages/agents/src/__tests_
 
 ### Parent-orchestrator child-subflow inlining + deterministic `_shape` seams
 
-A WayFlow (Cinatra's OAS Flow agent runtime) parent orchestrator (e.g. `blog-pipeline-agent`) hand-inlines each child agent's full flow as a namespaced subflow under `$referenced_components`; the compiler resolves `$component_ref` locally then via the global registry. It does not resolve a FlowNode `subflow` by package.
+A WayFlow (Cinatra's OAS Flow agent runtime) parent orchestrator (e.g. `blog-pipeline-agent`) hand-inlines each child agent's full flow as a namespaced subflow under `$referenced_components`; the validator accepts a `$component_ref` only when the flow's own `$referenced_components` defines it. It does not resolve a FlowNode `subflow` by package.
 
 Inter-agent **shape gaps** (e.g. idea-array → draft-object, draft-object → linkedin-strings) are bridged by an `InputMessageNode` (string output) → a deterministic `/api/agents/passthrough` ApiNode with a per-`_shape` input shaper (`src/app/api/agents/passthrough/blog-pipeline-seam.ts`; extend `TOOL_INPUT_SHAPERS.objects_save` via a chained pure module). The route's `result_input_passthrough` echoes the shaped `rawData` into the node's declared typed outputs. Never invent a transform node and never change a shipped leaf agent's IO contract to paper over a shape gap.

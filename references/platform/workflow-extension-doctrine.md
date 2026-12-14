@@ -1,5 +1,7 @@
 # Workflow extension doctrine
 
+> The workflow extension kind is retired: the host installs no workflow package. This page describes the retired kind. For the current way to ship a multi-step process, see [Authoring agent extensions](extension-kinds/authoring-agent-extensions.md).
+
 Binding rules that govern when a workflow extension is safe to ship and when a legacy surface it replaces can be retired.
 
 ## Rule 1 — Workflow extensions producing external effects must define four contracts

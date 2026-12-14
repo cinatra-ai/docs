@@ -75,7 +75,7 @@ Setup/initialization steps that are **not independently reusable** are inlined i
 
 Every agent package — leaf or orchestrator — carries a `cinatra` block with at least `apiVersion`, `kind: "agent"`, and a `dependencies` array (empty `[]` for a leaf with no children; this is required by the naming-conformance and install/activation gates, not omitted). Never put agent-to-agent (or agent-to-connector) edges in npm's own top-level `package.json.dependencies` — the package-contract schema at `packages/agents/src/verdaccio/package-contract.ts` rejects a top-level `dependencies` field on publish.
 
-`cinatra.dependencies[]` is the canonical cross-kind dependency graph shared by all five extension kinds (see [Extension authoring](../../guides/developer/extension-authoring.md#cinatradependencies--capability-based-required-vs-optional)) — every real agent package declares its children here, `kind: "agent"` and `requirement: "required"` for a hard child dependency.
+`cinatra.dependencies[]` is the canonical cross-kind dependency graph shared by all four extension kinds (see [Extension authoring](../../guides/developer/extension-authoring.md#cinatradependencies--capability-based-required-vs-optional)) — every real agent package declares its children here, `kind: "agent"` and `requirement: "required"` for a hard child dependency.
 
 `cinatra.agentDependencies` is a **separate, older map** (`{ "@cinatra-ai/<child-slug>-agent": "<semver-range>" }`) that some agent packages additionally carry. It matters for exactly one consumer: `cinatra agents install`'s registry-based transitive resolver, which reads `cinatra.agentDependencies` (not `dependencies[]`) to walk the child-agent tree (`cinatra-cli`'s `src/agents-install.mjs`: `const childDeps = m.cinatra?.agentDependencies ?? {}`). It is not universally present on real orchestrators today (the reference `email-outreach-agent` package, for instance, declares its 7 children only via `dependencies[]` and has no `agentDependencies` map) — if you ship an agent meant to be installed via `cinatra agents install`, populate `agentDependencies` alongside `dependencies[]` for the same children; otherwise `dependencies[]` alone is sufficient for the cross-kind install/activation contract.
 
@@ -231,7 +231,7 @@ Reference: `github.com/cinatra-ai/email-outreach-agent` (`package.json`).
 }
 ```
 
-No `agentDependencies` key (that lives in `package.json` — see CONV-04). Most current agents also set `metadata.cinatra.packageName` (matching `package.json#name`) — see [CONV-05 § Package identity](#conv-05--agentjson-runtime-fields) for why. Reference: `github.com/cinatra-ai/email-recipient-selection-agent` (`cinatra/oas.json`).
+The `llm_config` and `toolbox` references stand for components you define in the same `$referenced_components` map. The validator refuses a `$component_ref` that the flow does not define, so a shared id such as `shared-llm-config` fails (see [Component references](./agent-spec.md#component-references)). No `agentDependencies` key (that lives in `package.json` — see CONV-04). Most current agents also set `metadata.cinatra.packageName` (matching `package.json#name`) — see [CONV-05 § Package identity](#conv-05--agentjson-runtime-fields) for why. Reference: `github.com/cinatra-ai/email-recipient-selection-agent` (`cinatra/oas.json`).
 
 ## CONV-05 — agent.json runtime fields
 

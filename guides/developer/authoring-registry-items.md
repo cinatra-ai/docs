@@ -4,8 +4,8 @@ Audience: developers shipping presentational UI primitives from an artifact
 extension through `cinatra.artifact.ui.registryItems`.
 
 An artifact extension that ships a `detail` / `preview` renderer composes it from
-the `@cinatra-ai` design registry — Cinatra's shadcn primitives, vendored into
-the extension's own tree (see
+the `@cinatra-ai` design primitives, which the host provides to the renderer at
+run time (see
 [Shipping a renderer](semantic-artifact-extensions.md#shipping-a-renderer--the-cinatraartifactui-block)).
 This guide covers the other half of the registry contract: how an extension
 **contributes its own** registry items — the shadcn `registry:ui` / `registry:lib`
@@ -35,19 +35,18 @@ platform model in [Artifacts](../../references/platform/artifacts.md).
   compatibility **stable-name alias**. A published digest URL never 404s;
   namespaces and item identities are permanently tombstoned.
 
-## Vendored primitives vs. declared `registryItems`
+## Host primitives vs. declared `registryItems`
 
 Two distinct capabilities touch the design registry — do not confuse them:
 
-- **Vendoring host primitives (consuming).** To build a renderer you *vendor* the
-  `@cinatra-ai` shadcn primitives into your package with the pinned CLI
-  (`pnpm dlx shadcn@4.8.2 add …`, never `@latest`) and import them by relative
-  path. This is dev/build-time only; the app never fetches the registry at
-  runtime. Covered in the [renderer guide](semantic-artifact-extensions.md#the-cinatra-ai-design-registry-vendored-primitives).
+- **Using host primitives (consuming).** A renderer imports the `@cinatra-ai`
+  primitives from `@cinatra-ai/design-primitives`. The host provides that module
+  at run time, and the renderer bundle leaves it external. Do not copy the
+  primitives into your package. Covered in the
+  [renderer guide](semantic-artifact-extensions.md#the-cinatra-ai-design-registry).
 - **Declaring `registryItems` (contributing).** To *publish* your own
-  presentational components to the shared registry — so other extensions can
-  vendor them the same way — you declare them in `registryItems`. That is this
-  guide.
+  presentational components to the shared registry, you declare them in
+  `registryItems`. That is this guide.
 
 An extension may do either, both, or neither. Declaring `registryItems` does not
 require shipping a renderer, and shipping a renderer does not require declaring

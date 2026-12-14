@@ -22,7 +22,7 @@ Three things make the model uniform across kinds:
 
 ## The four kinds
 
-The install-kind set is exactly four (`agent | connector | artifact | skill`). The `workflow` kind is retired: the host installs no workflow package. Of the four, only the connector kind runs code from the installed package in the host process, and it does so at one call, `register(ctx)`. The agent, skill and artifact kinds are metadata only: the host reads them and imports nothing from the package. `dashboard` and `context` are not install kinds — a dashboard is a representation form an artifact may render, and a context slot is an agent feature; an MCP tool is a capability an extension registers, not a kind. Adding a genuinely new kind means writing and registering a new `ExtensionTypeHandler` (the connector handler is the reference example, `packages/extensions/src/connector-handler.ts`).
+The install-kind set is exactly four (`agent | connector | artifact | skill`). The `workflow` kind is retired: the host installs no workflow package. Of the four, only the connector kind runs code from the installed package in the host process, and it does so at one call, `register(ctx)`. The agent, skill and artifact kinds run no package code at install or activation: the host reads their declared content. An artifact package may also ship a renderer. The host loads it only from a signed renderer bundle that it has verified, or from the image build, and the renderer requests no host ports (see [Semantic artifact extensions](../../guides/developer/semantic-artifact-extensions.md#failure-isolation-and-requires-rebuild)). `dashboard` and `context` are not install kinds — a dashboard is a representation form an artifact may render, and a context slot is an agent feature; an MCP tool is a capability an extension registers, not a kind. Adding a genuinely new kind means writing and registering a new `ExtensionTypeHandler` (the connector handler is the reference example, `packages/extensions/src/connector-handler.ts`).
 
 | Kind | Install unit + authority store | Contributes | UI / runtime surface | Uninstall / retention |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ The canonical list is `HOST_PORT_NAMES`. The surface is presented in full to the
 
 ## The three-file manifest
 
-Every extension carries three manifest files:
+An extension has three manifest files. You author the first and the third; the host writes the second:
 
 1. **`package.json` `cinatra` block** — the live manifest (`CinatraManifest`, `packages/sdk-extensions/src/manifest.ts`). Declares `kind`, `apiVersion`, the loader/ABI fields (`serverEntry`, `requestedHostPorts`, `sdkAbiRange`, `uiSurface`, `migrationsDir`, `configSchema`, `devFixtures`), and the canonical `dependencies` graph. (The legacy `migrations` JSON-DSL field is retired and rejected fail-closed — use `migrationsDir`.)
 
@@ -174,7 +174,7 @@ Every extension carries three manifest files:
    }
    ```
 
-2. **`.cinatra-published.json`** — the published-provenance sidecar the publish flow writes: the package name and version, a payload digest (e.g. `oasSha256` for an agent), and `publishedAt`. It records what was actually published so install can verify provenance.
+2. **`.cinatra-published.json`** — the runtime marker for an agent. The host writes it into the agent's directory when it materializes the agent package on disk (`packages/agents/src/materialize-agent-package.ts`); publishing does not write it. The agent runtime mounts only an agent whose marker `oasSha256` matches the current `cinatra/oas.json`. You do not author it.
 
    ```jsonc
    {

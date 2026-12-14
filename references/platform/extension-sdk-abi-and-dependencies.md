@@ -45,6 +45,17 @@ A Cinatra extension's only permitted `@cinatra-ai/*` **code** dependencies are
 the SDK packages: this package and `@cinatra-ai/sdk-ui` (visual primitives).
 Everything else is reached through a `ctx` port.
 
+A renderer in an artifact or connector package is the one other place that
+imports host modules, and it receives no `ctx`. A signed renderer bundle may
+leave these modules external, and the host serves one shared copy of each at
+run time: `react` (with its JSX runtimes), `react-dom`, `@cinatra-ai/design`
+(design tokens), `@cinatra-ai/design-primitives` (UI primitives) and
+`@cinatra-ai/sdk-dashboard/components`. The publish-time check rejects any
+other external import, so bundle everything else into the renderer
+(`CLIENT_BUNDLE_EXTERNAL_ALLOWLIST`,
+`packages/sdk-extensions/src/artifact-client-bundle.ts`). See
+[Shipping a renderer](../../guides/developer/semantic-artifact-extensions.md#shipping-a-renderer--the-cinatraartifactui-block).
+
 ## Declared tools (`cinatra.tools`)
 
 A package can expose code to a flow step as a **declared tool**. List each tool

@@ -13,8 +13,8 @@ through the same activation contract used in development. Archive, restore,
 update, and uninstall all flow through the manifest gate — without a rebuild or
 redeploy.
 
-> Kind taxonomy cross-reference: see [objects.md](./objects.md) for the
-> `{agent, connector, artifact, skill, workflow}` kind set, and
+> Kind taxonomy cross-reference: the installable kind set is
+> `{agent, connector, artifact, skill}` (the workflow kind is retired), and see
 > [extensions.md](./extensions.md) for the engineering reference that ties the
 > lifecycle, loader, and discovery surfaces together.
 
@@ -111,7 +111,7 @@ fails install on a required-missing dependency; `assertArchiveDoesNotBreakClosur
 blocks archive/uninstall when an active dependent requires the target.
 `optionalMissingBehaviorForKind` declares per-kind optional-missing behavior
 (agent → stop-run-hitl, connector → skip-step-audit, skill/artifact →
-log-continue, workflow → fail-instantiate). Dependencies are capability-based
+log-continue; the function still maps `workflow` to fail-instantiate, but the workflow kind is retired and the host installs no workflow package). Dependencies are capability-based
 and declared as required vs optional — see
 [extension-access-contract.md](./extension-access-contract.md) for how the same
 manifest scopes access.
@@ -146,7 +146,7 @@ by kind / status / source / locked / required plus free-text). Rendered via
 ## Teardown and data retention
 
 Teardown removes the extension's registered surfaces from the running instance:
-its agents, connectors, artifacts, skills, workflows, setup pages, settings
+its agents, connectors, artifacts, skills, setup pages, settings
 pages, MCP tools, object types, and capability providers stop being exposed.
 What happens to the extension's *data* depends on the operation:
 
