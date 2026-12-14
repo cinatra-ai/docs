@@ -7,8 +7,8 @@ Rules extracted from the email outreach agent audit. These apply to every agent 
 An agent should be **as self-contained as possible** — everything it needs to execute its logic should live in its own package. This is what enables agents to be composed, moved, and tested in isolation.
 
 **What an agent extension CAN contain:**
-- `SKILL.md` — behavioral spec: instructions, step sequences, decision logic
-- Scripts (shell, Python, JS) referenced in SKILL.md and run by the large language model (LLM) on the sandboxed execution plane
+- The flow file `cinatra/oas.json` — the agent's instructions, step sequences, decision logic (a reusable skill comes from a skill extension the agent depends on)
+- Scripts (shell, Python, JS) referenced in a skill and run by the large language model (LLM) on the sandboxed execution plane
 - Extra reference files (prompt templates, lookup tables, config defaults)
 - Pure LLM reasoning and content generation — no MCP needed for these
 
@@ -171,33 +171,16 @@ are declared in
 
 ## Behavioral Rules
 
-**Rule 6 — Every agent has a corresponding SKILL.md.**
-The SKILL.md is the behavioral source of truth for the agent. It lives in the agent extension:
-```
-agents/{slug}/SKILL.md
-```
-The taskSpec stored in the DB is compiled from this file. When a chat assistant creates a new agent via `agent_save`, it should also write the SKILL.md via `agent_source_write`.
+**Rule 6 — The agent's instructions live in its flow file.**
+The instructions are the `system_prompt` of the flow's `Agent` component, or the `data.system` of a language-model step, in `cinatra/oas.json`. The `taskSpec` stored for the agent is the `system_prompt` of the first `Agent` that an `AgentNode` uses and that has one (`packages/agents/src/build-agent-template-seed.ts`); the validator rejects a `taskSpec` authored under `metadata.cinatra`. The skill packaging check reports a `SKILL.md` embedded in a non-skill extension such as an agent (`scripts/audit/_lib/skill-packaging-verdict.mjs`). To give an agent a reusable skill, put the skill in a skill extension and declare a dependency on it; see [How a step uses a skill and a tool](../../references/platform/agent-spec.md#how-a-step-uses-a-skill-and-a-tool).
 
 See `references/platform/agent-packaging.md` for the full agent extension layout and file templates.
 
-SKILL.md template:
-```markdown
----
-name: agent-{slug}
-description: {one-line description}
----
+**Rule 7 — The instructions must include a `## What I retrieve myself (MCP)` section.**
+This section lists every MCP tool the agent calls on its own initiative — data the agent fetches from the platform rather than receiving as user input. It is part of the self-retrieval boundary documentation (see the Input Boundary section in the compiler SKILL.md). It goes in the agent's instructions (`data.system` or `system_prompt`), or in the `SKILL.md` of the skill extension the agent depends on.
 
-{taskSpec content verbatim}
-
-## What I retrieve myself (MCP)
-{list of MCP tools called autonomously — not passed as user input}
-```
-
-**Rule 7 — SKILL.md must include a `## What I retrieve myself (MCP)` section.**
-This section lists every MCP tool the agent calls on its own initiative — data the agent fetches from the platform rather than receiving as user input. It is part of the self-retrieval boundary documentation (see the Input Boundary section in the compiler SKILL.md).
-
-**Rule 8 — SKILL.md may include scripts or auxiliary files.**
-If the agent invokes shell scripts, Python files, or reference documents, those files live in the same `agents/{slug}/scripts/` directory alongside SKILL.md. The catalog records their on-disk `sourcePath`; the model reads them through the catalog-restricted skill reader at the virtual path `/skills/<slug>`, and running them happens in the sandbox, never on the app host — see [Sandboxed execution and shell skills](../../references/platform/shell-skills.md).
+**Rule 8 — A SKILL.md may include scripts or auxiliary files.**
+If a skill invokes shell scripts, Python files, or reference documents, those files live in the same skill directory alongside its SKILL.md. The catalog records their on-disk `sourcePath`; the model reads them through the catalog-restricted skill reader at the virtual path `/skills/<slug>`, and running them happens in the sandbox, never on the app host — see [Sandboxed execution and shell skills](../../references/platform/shell-skills.md).
 
 **Rule 9 — Agents never access data via direct DB queries.**
 All data reads and writes go through MCP primitives. An agent must never import or call Drizzle ORM, `pg`, or any database library directly. The platform owns the data layer; agents own the task logic.
@@ -356,7 +339,7 @@ const graphInput = {
 
 The email outreach campaign agent (`agents/email-outreach/`) is the canonical reference implementation for these rules. It demonstrates:
 - An orchestrator delegating to 4 published leaf agents via `agentDependencies`
-- Per-agent SKILL.md files with `## What I retrieve myself (MCP)` sections
+- Instructions with `## What I retrieve myself (MCP)` sections
 - HITL gates declared in `approvalPolicy.steps` (recipient approval, send confirmation)
 - `executionProvider: "wayflow"` on all agents
 - Stage agents with `packageName` set and published to Verdaccio (an npm-compatible registry)

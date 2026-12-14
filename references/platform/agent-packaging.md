@@ -22,8 +22,10 @@ extensions/
         ├── cinatra/
         │   └── oas.json                   # compact OAS Flow 26.1.0 runtime descriptor (ZIP install reads this)
         └── skills/<slug>/
-            └── SKILL.md                   # behavioral spec (frontmatter + taskSpec)
+            └── SKILL.md                   # optional co-located skill; the skill packaging check reports it
 ```
+
+The agent's own instructions are part of `cinatra/oas.json`. The skill packaging check, which runs in CI and before an install is finalized, reports a `SKILL.md` inside a non-skill extension (`skill-md-in-non-skill-package`, `scripts/audit/_lib/skill-packaging-verdict.mjs`). A list of legacy exceptions covers packages that already embedded one. An agent that needs a reusable skill declares a dependency on a skill extension; see [SKILL.md Rules](#skillmd-rules).
 
 Multi-agent families (orchestrator + leaves) are represented as sibling independent packages (sibling git repos), NOT as nested subdirectories of one another. Example from the email-outreach family (each a separate `github.com/cinatra-ai/<name>` repo):
 
@@ -63,7 +65,7 @@ The package slug names the role the agent plays — what the agent IS — not wh
 
 ## CONV-03 — Leaf vs. orchestrator boundary
 
-Setup/initialization steps that are **not independently reusable** are inlined into the orchestrator's SKILL.md — they do NOT ship as separate packages.
+Setup/initialization steps that are **not independently reusable** are inlined into the orchestrator's flow — they do NOT ship as separate packages.
 
 **Test:** Would this agent be useful to call from a different orchestrator or directly via `agent_run`? If no, it belongs inline.
 
@@ -200,6 +202,7 @@ Reference: `github.com/cinatra-ai/email-outreach-agent` (`package.json`).
       "component_type": "StartNode",
       "id": "start",
       "name": "<Start name>",
+      "metadata": { "cinatra": { "required": ["<input-id>"] } },
       "inputs": [
         { "title": "<input-id>", "type": "string" }
       ]
@@ -215,9 +218,12 @@ Reference: `github.com/cinatra-ai/email-outreach-agent` (`package.json`).
       "component_type": "Agent",
       "id": "generate-agent",
       "name": "<Agent name>",
-      "system_prompt": "<Short role summary; full behavior lives in SKILL.md>",
-      "llm_config": { "$component_ref": "shared-llm-config" },
-      "toolbox": { "$component_ref": "cinatra-mcp-toolbox" }
+      "system_prompt": "<The agent's instructions>",
+      "llm_config": {
+        "component_type": "OpenAiConfig",
+        "id": "generate-llm-config",
+        "model_id": "gpt-4o"
+      }
     },
     "end": {
       "component_type": "EndNode",
@@ -231,7 +237,7 @@ Reference: `github.com/cinatra-ai/email-outreach-agent` (`package.json`).
 }
 ```
 
-No `agentDependencies` key (that lives in `package.json` — see CONV-04). Most current agents also set `metadata.cinatra.packageName` (matching `package.json#name`) — see [CONV-05 § Package identity](#conv-05--agentjson-runtime-fields) for why. Reference: `github.com/cinatra-ai/email-recipient-selection-agent` (`cinatra/oas.json`).
+Every `$component_ref` in the template points at a component the same `$referenced_components` map defines, and the language-model config is defined inline on the `Agent`. The validator refuses a `$component_ref` that the flow does not define, so a shared id such as `shared-llm-config` fails (see [Component references](./agent-spec.md#component-references)). With the `<...>` placeholders filled in, the template passes `validateOasAgentJson`. No `agentDependencies` key (that lives in `package.json` — see CONV-04). Most current agents also set `metadata.cinatra.packageName` (matching `package.json#name`) — see [CONV-05 § Package identity](#conv-05--agentjson-runtime-fields) for why. Reference: `github.com/cinatra-ai/email-recipient-selection-agent` (`cinatra/oas.json`).
 
 ## CONV-05 — agent.json runtime fields
 
@@ -255,7 +261,7 @@ The table below enumerates every field path in `agent.json` (OAS Flow), whether 
 | `data_flow_connections` | `DataFlowEdge[]` | Active (optional) | Compiler uses these to derive per-step `inputMapping`. |
 | `$referenced_components` | `Record<string, unknown>` | Active | Local component registry (StartNode, AgentNodes, EndNode, Agent, A2AAgent stubs). |
 
-**Compiler-derived — do not author (rejected by validator):** `metadata.cinatra.inputSchema` (derived from `StartNode.inputs`), `metadata.cinatra.outputSchema` (derived from `EndNode.outputs`), `metadata.cinatra.prompt` (sourced from `Agent.system_prompt`), `metadata.cinatra.approvalPolicy` (derived from AgentNodes), `metadata.cinatra.compiledPlan` (always `[]`), `metadata.cinatra.taskSpec` (moved to SKILL.md).
+**Compiler-derived — do not author (rejected by validator):** `metadata.cinatra.inputSchema` (derived from `StartNode.inputs`), `metadata.cinatra.outputSchema` (derived from `EndNode.outputs`), `metadata.cinatra.prompt` (sourced from `Agent.system_prompt`), `metadata.cinatra.approvalPolicy` (derived from the step nodes), `metadata.cinatra.compiledPlan` (always `[]`), `metadata.cinatra.taskSpec` (moved to `Agent.system_prompt`).
 
 **Package identity — version is package.json-only; name may also be authored in the OAS file.** `metadata.cinatra.packageVersion` resolves solely from the sibling `package.json#version` — never author it in `oas.json`. `metadata.cinatra.packageName`, however, is still commonly authored in `oas.json` (every current first-party agent's `oas.json` carries it) and, when present, **takes precedence over** the sibling `package.json#name` at import time (`cinatraPackageName ?? sibling?.name` in `ensureAgentPackageFromGitFile`) — so keep the two in sync rather than treating one as dead.
 
@@ -270,8 +276,8 @@ The following v2-era fields are rejected by `validateOasAgentJson` and must not 
 - `metadata.cinatra.inputSchema` (as authored) — compiler-derived
 - `metadata.cinatra.outputSchema` (as authored) — compiler-derived
 - `metadata.cinatra.prompt` (as authored) — sourced from `Agent.system_prompt`
-- `metadata.cinatra.taskSpec` — moved to SKILL.md
-- `metadata.cinatra.approvalPolicy` (as authored) — derived from AgentNodes
+- `metadata.cinatra.taskSpec` — moved to `Agent.system_prompt`
+- `metadata.cinatra.approvalPolicy` (as authored) — derived from the step nodes
 - `metadata.cinatra.compiledPlan` (as authored) — always `[]`, produced at compile time
 
 ## Two Install Paths
@@ -296,14 +302,14 @@ Both paths ultimately converge on `importAgentTemplateCore` in `packages/agents/
 
 ## SKILL.md Rules
 
-Every agent has a `SKILL.md` at `<installDir>/<vendor>/<slug>/skills/<slug>/SKILL.md`. Frontmatter requires `name:` and `description:`. Body describes the behavior in executable prose. See `guides/developer/agent-development.md` for the 14 canonical rules governing SKILL.md content (self-containment, `## What I retrieve myself (MCP)` section, no inline skill content, etc.).
+The agent's own instructions are the `system_prompt` of its `Agent` component, or the `data.system` of a bridge step, in `cinatra/oas.json`. A co-located `SKILL.md` is optional, and the skill packaging check reports one (see the note under the directory layout). When an agent needs a reusable skill, the skill lives in a skill extension and the agent declares a dependency on it; the bridge then reads that skill for the agent's steps. A skill's `SKILL.md` frontmatter requires `name:` and `description:`. See [Step kinds and how a step uses a skill](./agent-spec.md#how-a-step-uses-a-skill-and-a-tool) and `guides/developer/agent-development.md` for the behavioral rules.
 
 ## cinatra/ Sidecar
 
 The `cinatra/` directory under each agent extension holds the runtime descriptor:
 - `cinatra/agent.json` — compact OAS Flow 26.1.0 runtime descriptor (see "Leaf `agent.json` template" above).
 
-> **Note:** A `cinatra/mcp.json` manifest used to declare MCP transport + required primitives, but the convention was removed (no runtime consumer; agent SKILL.md governs which primitives the large language model (LLM) may call). The `agent_source_write_files` handler still normalizes incoming `mcp.json` shapes for backwards-compat with older callers, but the file is no longer written or shipped with new agents.
+> **Note:** A `cinatra/mcp.json` manifest used to declare MCP transport + required primitives, but the convention was removed (no runtime consumer; the agent's instructions govern which primitives the large language model (LLM) may call). The `agent_source_write_files` handler still normalizes incoming `mcp.json` shapes for backwards-compat with older callers, but the file is no longer written or shipped with new agents.
 
 ## Anti-Patterns
 
@@ -311,7 +317,7 @@ Do not:
 
 1. **Nest agents under domain subdirectories** — violates CONV-01. If multiple agents share a family, give them sibling flat slugs.
 2. **Use positional slugs** (`stage-N-purpose`, `-orchestrator`, `-child`) — violates CONV-02. Name by function.
-3. **Ship init-only leaves** (steps with no callers besides a single orchestrator) — violates CONV-03. Inline into the orchestrator's SKILL.md.
+3. **Ship init-only leaves** (steps with no callers besides a single orchestrator) — violates CONV-03. Inline into the orchestrator's flow.
 4. **List child agents in top-level `package.json.dependencies`** — violates CONV-04; the package contract rejects a top-level `dependencies` field at publish time. Declare children in `cinatra.dependencies[]` (and `cinatra.agentDependencies` if the package should be `cinatra agents install`-able).
 5. **Let `cinatra.agentDependencies` drift out of sync with `cinatra.dependencies[]`** for the same children, when both are present — CONV-04.
 6. **Let `package.json.name` and `metadata.cinatra.packageName` drift apart** — they MUST match. Edit both when renaming.
@@ -338,7 +344,7 @@ Agent extensions (independent git repos, materialized under `extensions/`) and c
 | Purpose | TypeScript implementation | Agent behavior + identity |
 | npm scope | `@cinatra-ai/` | `@cinatra-ai/` (slug ends in `-agent`) |
 | Distribution | pnpm workspace | registry (Verdaccio under the hood) |
-| SKILL.md | None (code packages don't need one) | `SKILL.md` under `skills/<slug>/` |
+| SKILL.md | None (code packages don't need one) | Optional, and the skill packaging check reports it (the agent's instructions are in `cinatra/oas.json`; a reusable skill comes from a skill extension) |
 | DB record | None | `agent_templates` row |
 | Relationship | May implement the same domain | May call code package MCP primitives |
 
