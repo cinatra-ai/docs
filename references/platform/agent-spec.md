@@ -299,7 +299,7 @@ A language-model step is an `ApiNode` whose `url` is
   When `toolbox_ids` is absent, the step gets `["cinatra-mcp"]`.
 - **A flow-wide list** — when the flow declares `metadata.cinatra.toolboxes`,
   every bridge `ApiNode` must carry `data.toolbox_ids` in the flow file. The
-  validator reports a bridge `ApiNode` that does not (`OAS-RUNTIME-007`).
+  validator reports a bridge `ApiNode` that does not.
 
 These rules are tested in `packages/agents/src/__tests__/scan-oas-llm-bridge-wiring.test.ts`,
 `packages/agents/src/__tests__/oas-compiler-toolboxes.test.ts`,
