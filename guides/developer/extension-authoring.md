@@ -35,7 +35,7 @@ Author the manifest under the `package.json` `cinatra` block:
 
 ```jsonc
 {
-  "name": "@cinatra-ai/<slug>-<kind>",
+  "name": "@<scope>/<slug>-<kind>",
   "version": "0.1.0",
   "cinatra": {
     "apiVersion": "cinatra.ai/v1",
@@ -55,6 +55,17 @@ Shared manifest fields (`CinatraManifest`, `packages/sdk-extensions/src/manifest
 - **`dependencies`** — the canonical cross-kind dependency graph (below).
 
 The kind-specific fields — `serverEntry`, `requestedHostPorts`, `uiSurface`, `devFixtures`, `devSetup` (the imperative dev-mode provisioning hook), `envOverrides` (manifest-declared env-first settings/secrets keys), `migrationsDir` — apply mostly to connectors and are covered in the [connector guide](../../references/platform/extension-kinds/authoring-connector-extensions.md). The full SDK ABI, the manifest shape, and the schema-migration contract live in [Extension SDK ABI and dependencies](../../references/platform/extension-sdk-abi-and-dependencies.md).
+
+### Choose your package scope
+
+The scope in your package name is the namespace of the instance that publishes the package. You set the namespace under **Administration → Instance**. Your own packages are named `@<namespace>/<slug>-<kind>`. A name that starts with `@cinatra-ai/` is a first-party package. The guides use such names as examples of the shape; use your own scope for your own packages.
+
+- **Format.** A namespace has 2 to 39 characters: lowercase letters, digits and hyphens. It starts with a letter or a digit. (`src/lib/instance-namespace/__tests__/validator.test.ts`)
+- **Reserved word.** The host refuses a namespace that contains `cinatra`. (`src/lib/instance-namespace/__tests__/validator.test.ts`)
+- **Fixed after the first publish.** Once your instance has published an extension, the instance edit form refuses a new namespace. Choose the namespace before you publish. (`src/app/configuration/instance/__tests__/edit-vendor-frozen-refusal.test.ts`)
+- **Agent source tool.** When you write an agent with `agent_source_write_files`, the host sets the `package.json` `name` to `@<namespace>/<slug>`. It replaces any other scope in the name you send. (`packages/agents/src/__tests__/agent-source-write-files-name-rescoping.test.ts`)
+- **Dependencies.** An install accepts the dependencies of a package only from that package's own scope and from `@cinatra-ai`. A dependency in any other scope fails the install with the code `DEPENDENCY_SCOPE`. (`packages/registries/tests/scope.test.ts`, `src/lib/__tests__/extension-dependency-plan.test.ts`)
+- **Naming check in the Cinatra source tree.** The naming test reads the `extensions/<scope>/<name>` folders of the Cinatra source repository. For an agent or artifact package there, it requires the `@cinatra-ai` scope. A connector package may use any scope. (`packages/extensions/src/__tests__/naming-conformance.test.ts`)
 
 ### `cinatra.dependencies` — capability-based, required vs optional
 
@@ -116,7 +127,7 @@ Beyond the README, an extension can ship branded **listing assets** (à la WordP
 Before publishing, satisfy the gates the platform holds every extension to:
 
 - **`pnpm typecheck`** — the activation contract typechecks against the SDK.
-- **Naming conformance** — directory == unscoped package name, kind-at-end, allowed scope for the kind.
+- **Naming conformance** — directory == unscoped package name, kind-at-end, and the scope the kind allows in the Cinatra source tree (see [Choose your package scope](#choose-your-package-scope)).
 - **README gate**, **License gate**, **Dev-fixtures gate** (if you declare `devFixtures`, the file is declarative data only).
 - **Discovery conformance** — a new kind's reader facet must satisfy the golden discovery contract.
 - **Manifest validity** — real port names, a supported `sdkAbiRange`, well-formed `dependencies` edges.
