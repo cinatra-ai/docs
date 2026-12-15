@@ -416,6 +416,26 @@
   .skchip[aria-disabled="true"] { color: var(--muted); }
   .skchip[aria-disabled="true"] .cbx { opacity: 0.55; }
 
+  /* ── The Context card (§XVI) ──
+     One section per slot; each document is a row in the list step's row
+     shape, with the Skills pill's box in front of its title. */
+  .ctxslot { display: grid; gap: 10px; min-width: 0; }
+  .ctxslot + .ctxslot { padding-top: 14px; border-top: 1px solid var(--line); }
+  .ctxhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ctxname { font-family: var(--font-sans); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ctxrow { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-strong); padding: 10px 12px; }
+  .ctxrow .cbx { flex: none; width: 16px; height: 16px; margin-top: 1px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface-muted); display: grid; place-items: center; }
+  .ctxrow .cbx.on { background: var(--blue); border-color: var(--blue); }
+  .ctxrow .cbx.on svg { width: 11px; height: 11px; color: #fff; }
+  .ctxrow[aria-disabled="true"] .cbx { opacity: 0.55; }
+  .ctxrow .ctext { flex: 1; min-width: 0; }
+  .ctxrow .ctitle { display: block; font-family: var(--font-sans); font-weight: 600; font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+  .ctxrow[aria-disabled="true"] .ctitle { color: var(--muted); }
+  .ctxrow .ckind { display: block; margin-top: 5px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; color: var(--muted); }
+  .ctxrow .cwhy { display: block; margin-top: 5px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .ctxrow .tag { flex: none; }
+  .ctxfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; font-size: 12px; color: var(--muted); }
+
   /* ── Suggestions (§VIII) — a suggestion is marked on the change itself ──
      The pill stays the Artifacts type-picker pill; what is new here is the
      before / after panel beneath it, so a reader marks a visible change rather
@@ -448,10 +468,10 @@
     <div>
       <div class="kicker" style="margin-bottom: 8px;"><a href="design-system.html" style="color: var(--blue); text-decoration: none;">&larr; Cinatra — Application Design</a></div>
       <h1>Cinatra — Application Design — Lifecycle cards in the conversation</h1>
-      <p class="lede">Five lifecycle cards — <b>review</b>, <b>recommendation</b>, <b>schedule proposal</b>, <b>verification</b> and <b>publish</b> — drawn where a reader actually meets them: <b>inside the chat conversation</b>, between one message and the next. Each card is the surface that already carries its work on its own page, <b>composed into the thread</b> rather than redrawn for it; every section names the page its surface comes from. Part of Cinatra Application Design; match it exactly.</p>
+      <p class="lede">Six lifecycle cards — <b>review</b>, <b>context</b>, <b>recommendation</b>, <b>schedule proposal</b>, <b>verification</b> and <b>publish</b> — drawn where a reader actually meets them: <b>inside the chat conversation</b>, between one message and the next. Each card is the surface that already carries its work on its own page, <b>composed into the thread</b> rather than redrawn for it; every section names the page its surface comes from. Part of Cinatra Application Design; match it exactly.</p>
     </div>
     <div class="meta">
-      <div>Version 0.33.0</div>
+      <div>Version 0.34.0</div>
     </div>
   </div>
 
@@ -466,6 +486,7 @@
         <tr><td style="font-size:12.5px;color:var(--ink);">Schedule option rows, the scheduling form and its controls</td><td style="font-size:12px;"><a href="application-design-components.html" style="color:var(--blue);">Components</a> · Standard scheduling step</td></tr>
         <tr><td style="font-size:12.5px;color:var(--ink);">Suggestion chip</td><td style="font-size:12px;"><a href="application-design-artifacts.html" style="color:var(--blue);">Artifacts</a> · type picker</td></tr>
         <tr><td style="font-size:12.5px;color:var(--ink);">Thread measure (the Wide cap)</td><td style="font-size:12px;"><a href="design-system.html" style="color:var(--blue);">Application Design</a> · Content widths</td></tr>
+        <tr><td style="font-size:12.5px;color:var(--ink);">Context card</td><td style="font-size:12px;color:var(--mustard-ink);font-weight:600;">Anatomy and states here, at §XVI · its place on the rail in <a href="application-design-artifact-review.html" style="color:var(--blue);">Agent run &amp; review</a> §II.1</td></tr>
         <tr><td style="font-size:12.5px;color:var(--ink);">Conversation chrome · the bound, unbound and cannot-act rows · verification card · site widget sign-in card · publish card</td><td style="font-size:12px;color:var(--mustard-ink);font-weight:600;">Not drawn on any other page — §I, §VII, §X–§XII, §XIV and §XV</td></tr>
       </tbody>
     </table>
@@ -1896,6 +1917,7 @@
       <tbody>
         <tr><td style="font-size:12.5px;color:var(--ink);">Review</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td></tr>
         <tr><td style="font-size:12.5px;color:var(--ink);">Verification</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td></tr>
+        <tr><td style="font-size:12.5px;color:var(--ink);">Context</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td></tr>
         <tr><td style="font-size:12.5px;color:var(--ink);">Recommendation</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td></tr>
         <tr><td style="font-size:12.5px;color:var(--ink);">Schedule proposal</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td></tr>
               <tr><td style="font-size:12.5px;color:var(--ink);">Agent input</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td><td style="font-size:12px;color:var(--green);font-weight:600;">Yes</td></tr>
@@ -1904,7 +1926,7 @@
     </table>
   </div>
   <p class="newmark">New · the presence matrix</p>
-  <p class="lede-p" style="margin-top:16px;"><b>What holds a card back is the reader, not the host.</b> The states of §IV are read the same way on all four hosts. A reader who may act gets the card whole, with the actions its kind carries <b>live</b> — the review card's decision floor (§II), the skills row's checkboxes and its <b>Continue</b> (§V), the publish card's Do not allow and Allow (§XV), the schedule card's Confirm (§VI) &mdash; except an agent input card&rsquo;s <b>Continue</b> held by its declared values (§V.1), which waits for the card&rsquo;s own field on every host that draws that field. A reader who may view but not act gets the <b>restricted</b> card: drawn in full, those affordances disabled, the reason on screen. A reader who may not read the target gets <b>absent</b> — no card DOM at all. No host puts a step in front of those actions, and no host trades one of these readings for another.</p>
+  <p class="lede-p" style="margin-top:16px;"><b>What holds a card back is the reader, not the host.</b> The states of §IV are read the same way on all four hosts. A reader who may act gets the card whole, with the actions its kind carries <b>live</b> — the review card's decision floor (§II), the context card's checkboxes, <b>Clear</b>, search field and <b>Continue</b> (§XVI), the skills row's checkboxes and its <b>Continue</b> (§V), the publish card's Do not allow and Allow (§XV), the schedule card's Confirm (§VI) &mdash; except an agent input card&rsquo;s <b>Continue</b> held by its declared values (§V.1), which waits for the card&rsquo;s own field on every host that draws that field. A reader who may view but not act gets the <b>restricted</b> card: drawn in full, those affordances disabled, the reason on screen. A reader who may not read the target gets <b>absent</b> — no card DOM at all. No host puts a step in front of those actions, and no host trades one of these readings for another.</p>
   <div class="matrix" style="max-width:820px;margin:0 0 6px;" data-conformance-id="reader-state-matrix">
     <table>
       <thead><tr><th>What the reader may do</th><th>Chat thread</th><th>Site widget</th><th>Run card</th><th>Page gate region</th></tr></thead>
@@ -2236,8 +2258,173 @@
       </div>
     </div></div></div>
   <p class="note-line">The panel keeps its frame and draws nothing in it: not the run&rsquo;s items, and not the item it did not make. Nothing was drawn, so <b>Allow</b> stays disabled with the line beneath it. The question and the rest of the card are as above.</p>
+
+  <!-- ── XVI. The context card ── -->
+  <div class="sect"><h2>XVI. The context card</h2><div class="rule"></div><div class="source">before the skills question &middot; one section per slot &middot; a checkbox in front of each title &middot; a search field &middot; one Continue</div></div>
+  <p class="lede-p"><b>What the agent works from, asked before its skills.</b> An agent may declare <b>context slots</b>: places for stored material it works from, such as a brand voice or a strategy. When a person starts such an agent, the run stops at <b>one card headed Context</b>, ahead of the recommendation card (&sect;V). Under the heading stands <b>one section per slot the person fills</b>, and beneath them all <b>one Continue</b>. An agent that declares no such slot draws no Context card.</p>
+  <p class="lede-p"><b>A section, from top to bottom.</b> The <b>slot&rsquo;s name</b>, with its mode and its bounds as <b>badges</b>: <b>Combine (accumulate)</b> or <b>Pick one (override)</b>, <b>up to</b> and <b>at least</b> a number where the slot declares one, and <b>readable-only</b> where it is declared. Then the documents that fit, <b>grouped by where they live</b>, each group headed by its scope and its count. Each <b>row</b> carries a <b>checkbox</b>, the document&rsquo;s <b>title</b> and its <b>kind</b>; an identifier is never shown. Then the <b>counter</b>, with <b>Clear</b> at its right once something is ticked. Last, the <b>search field</b>.</p>
+  <p class="lede-p"><b>Every document that fits and that the person may read is listed.</b> The rows are <b>exactly the acting person&rsquo;s set</b>, as in the library (<a href="application-design-artifacts.html" style="color:var(--blue);">Artifacts</a> &sect;II), so two people can see different rows. A document the person may not read does not count as one that fits: the card never draws, counts or names it, in the list or in what a search finds. The card draws all the others, as the Skills row draws every skill, with <b>no paging</b>. The slot&rsquo;s maximum governs how many may be <b>ticked</b>, never how many are shown. <b>Nothing is ticked for the person.</b> At the maximum the counter adds <b>&mdash; maximum selected</b> and the boxes still clear are disabled. On a <b>Pick one</b> slot, ticking another row moves the tick.</p>
+  <div class="ex"><div class="cap">Example &mdash; the Context card in the assistant&rsquo;s turn: two slots, one document ticked, one Continue</div><div class="body"><div class="thread"><div class="tbar">Chat<span class="sep">&rsaquo;</span><b>Q3 re-engagement</b></div><div class="stream"><div class="col"><div class="turn bot"><div class="who"><span class="av"><svg viewBox="0 0 512 512" fill="currentColor"><g transform="translate(256 256) scale(1.04) translate(-256 -160)"><path d="M72 214 C 72 200 96 190 130 188 C 168 186 196 200 256 210 C 316 220 358 214 400 200 C 426 192 440 196 440 208 C 440 222 420 234 388 242 C 340 254 288 256 256 256 C 202 256 132 248 100 238 C 80 232 72 224 72 214 Z"/><path d="M146 188 C 150 130 176 86 212 72 C 226 66 240 64 252 64 C 262 64 270 70 268 80 L 264 100 C 272 88 288 82 300 82 C 332 82 356 118 362 188 Z"/></g></svg></span><span>Cinatra</span></div><div class="prose" style="margin-bottom:2px;">The run paused for a decision on its context.</div>
+        <div class="slot" data-conformance-id="context-card" data-state="kind:artifact" style="display:flex;flex-direction:column;gap:12px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface-strong);padding:14px;">
+          <div style="font-family:var(--font-sans);font-weight:700;font-size:15px;color:var(--ink);">Context</div>
+          <div class="ctxslot" data-conformance-id="context-slot">
+            <div class="ctxhead"><span class="ctxname" data-field="slot-name=slot.name">Draft Context</span><span class="tag floor" data-field="mode=slot.resolution-mode">Combine (accumulate)</span><span class="tag floor" data-field="maximum=slot.max-items">up to 5</span></div>
+            <div class="kick">Personal: Dana Okafor &middot; 1 match</div>
+            <div class="ctxrow" data-conformance-id="context-row" data-action="toggle-context -> selection-changed"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ctext"><span class="ctitle" data-field="title=artifact.displayTitle">Brand voice 2027</span><span class="ckind" data-field="kind=artifact.kind">Brand voice</span></span></div>
+            <div class="kick">Team: Growth &middot; 2 matches</div>
+            <div class="ctxrow"><span class="cbx"></span><span class="ctext"><span class="ctitle">Marketing strategy 2027</span><span class="ckind">Marketing strategy</span></span></div>
+            <div class="ctxrow"><span class="cbx"></span><span class="ctext"><span class="ctitle">Tone for product launches</span><span class="ckind">Brand voice</span></span></div>
+            <div class="ctxfoot"><span data-conformance-id="context-counter" data-field="selected=selection.count">1 selected / 5</span><button type="button" class="btn ghost" data-action="clear-context -> selection-cleared" style="padding:4px 10px;font-size:12px;cursor:pointer;color:var(--muted);">Clear</button></div>
+            <div class="notefield" data-conformance-id="context-search" data-action="search-context -> results-listed"><label class="nf-label" for="context-search-draft">Find or add a document</label><input class="nf-input" id="context-search-draft" type="text" placeholder="Say what to use, in your own words" style="font-family:inherit;width:100%;" /></div>
+          </div>
+          <div class="ctxslot">
+            <div class="ctxhead"><span class="ctxname">Audience Context</span><span class="tag floor">Pick one (override)</span></div>
+            <div class="kick">Organization: Acme Corp &middot; 1 match</div>
+            <div class="ctxrow"><span class="cbx"></span><span class="ctext"><span class="ctitle">Customers inactive since Q2</span><span class="ckind">Audience profile</span></span></div>
+            <div class="ctxfoot"><span>0 selected</span></div>
+            <div class="notefield"><label class="nf-label" for="context-search-audience">Find or add a document</label><input class="nf-input" id="context-search-audience" type="text" placeholder="Say what to use, in your own words" style="font-family:inherit;width:100%;" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line);"><button type="button" data-action="continue -> selection-saved" class="btn primary" style="padding:7px 15px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+        </div></div></div><div class="col"><div class="composer primary"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span><span class="ph">Type a message…</span><span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></span></div></div></div></div></div></div>
+  <p class="note-line">The second section has nothing ticked, so it draws no <b>Clear</b>. Both sections stand above the same <b>Continue</b>, which answers them together.</p>
+
+  <div class="callout danger" style="margin-top:14px;">
+    <span class="callout-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>The Context card is never drawn from step data</span>
+    <p>The Context card is a <b>lifecycle card of the application</b>, like the recommendation card. The application raises it, draws it, and records its answer. An agent declares <b>only its slots</b>: no step of an agent&rsquo;s flow publishes a surface for this card, stands in its place or supplies its body, its rail entry or its <b>Continue</b>. A surface drawn from a step&rsquo;s data fills only the body of the agent&rsquo;s input card (&sect;V.1).</p>
+  </div>
+
+  <p class="lede-p"><b>Where it reads like the Skills row, and where it does not.</b> The box, its two readings, the <b>Continue</b> and its floor are the recommendation card&rsquo;s (&sect;V). Three things differ, each for what this card holds. It has a <b>heading and a frame</b>, because it holds several sections and a field, where the skills are one row of pills. Its choices are <b>rows, not pills</b>, because a document carries a title of any length, a kind and at times a reason; the row is the list step&rsquo;s (<a href="application-design-artifact-review.html" style="color:var(--blue);">Agent run &amp; review</a> &sect;I.1). And it has a <b>search field</b>, because the document a person wants may not be in the list yet.</p>
+  <p class="lede-p"><b>Continue answers every section at once.</b> A section with <b>nothing ticked</b> is an ordinary answer where the slot asks for no minimum: the agent goes on without context from it. Below a slot&rsquo;s minimum the counter adds <b>&mdash; need at least</b> and the number, and <b>Continue</b> stays <b>unavailable</b>. As with the Skills row, <b>Continue is not a lock</b>: until the run has started, a person who comes back to the card finds the same rows still able to take a change, and <b>Continue</b> beneath them.</p>
+  <p class="lede-p"><b>Each agent asks for its own context.</b> The card belongs to one agent. A child agent with slots its parent does not fill raises <b>its own</b> Context card when the run reaches it, drawn as here, ahead of its own skills question; its selection is fixed once that child agent has started. A child agent with nothing to ask draws no card.</p>
+
+  <h3 style="font-family:var(--font-sans);font-style:italic;font-weight:700;font-size:16px;color:var(--ink);margin:22px 0 8px;">XVI.1 &middot; The same card on the other hosts</h3>
+  <p class="lede-p"><b>Only the frame changes (&sect;IX).</b> The <b>chat thread</b> above and the <b>site widget</b> draw the card in its own frame. The <b>run card</b> and the <b>page gate region</b> place the same heading, sections and <b>Continue</b> in their own detail region, with <b>no second outer box</b>, as they do for the agent&rsquo;s input card (&sect;V.1). The search field stays the quiet ruled line of &sect;I on every host, because each host has its one primary field: the chat box, or the run page&rsquo;s own prompt window.</p>
+  <div class="ex" data-conformance-id="context-card-hosts"><div class="cap">Example &mdash; one Context card on the site widget, in the run card and in the page gate region</div><div class="body"><div style="display:flex;flex-direction:column;gap:22px;">
+      <div>
+        <div class="kick" style="margin-bottom:8px;">Site widget</div>
+        <div data-conformance-id="context-card-site-widget" data-state="kind:artifact" style="max-width:340px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:14px;display:grid;gap:12px;">
+          <div style="font-size:13px;line-height:1.5;color:var(--ink);">The run paused for a decision on its context.</div>
+          <div style="display:flex;flex-direction:column;gap:12px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface-strong);padding:14px;">
+            <div style="font-family:var(--font-sans);font-weight:700;font-size:15px;color:var(--ink);">Context</div>
+            <div class="ctxslot">
+              <div class="ctxhead"><span class="ctxname">Draft Context</span><span class="tag floor">Combine (accumulate)</span><span class="tag floor">up to 5</span></div>
+              <div class="kick">Personal: Dana Okafor &middot; 1 match</div>
+              <div class="ctxrow" data-action="toggle-context -> selection-changed"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ctext"><span class="ctitle">Brand voice 2027</span><span class="ckind">Brand voice</span></span></div>
+              <div class="ctxfoot"><span>1 selected / 5</span><button type="button" class="btn ghost" data-action="clear-context -> selection-cleared" style="padding:4px 10px;font-size:12px;cursor:pointer;color:var(--muted);">Clear</button></div>
+              <div class="notefield" data-action="search-context -> results-listed"><label class="nf-label" for="context-search-widget">Find or add a document</label><input class="nf-input" id="context-search-widget" type="text" placeholder="Say what to use, in your own words" style="font-family:inherit;width:100%;" /></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line);"><button type="button" data-action="continue -> selection-saved" class="btn primary" style="padding:7px 15px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+          </div>
+          <div class="composer primary"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span><span class="ph">Type a message…</span><span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="kick" style="margin-bottom:8px;">Run card &mdash; the detail column, beside the rail that Agent run &amp; review &sect;II.1 draws</div>
+        <div data-conformance-id="context-card-run-card" data-state="kind:artifact" style="max-width:600px;display:flex;flex-direction:column;gap:12px;min-width:0;">
+          <div style="font-family:var(--font-sans);font-weight:700;font-size:15px;color:var(--ink);">Context</div>
+          <div class="ctxslot">
+            <div class="ctxhead"><span class="ctxname">Draft Context</span><span class="tag floor">Combine (accumulate)</span><span class="tag floor">up to 5</span></div>
+            <div class="kick">Personal: Dana Okafor &middot; 1 match</div>
+            <div class="ctxrow" data-action="toggle-context -> selection-changed"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ctext"><span class="ctitle">Brand voice 2027</span><span class="ckind">Brand voice</span></span></div>
+            <div class="ctxfoot"><span>1 selected / 5</span><button type="button" class="btn ghost" data-action="clear-context -> selection-cleared" style="padding:4px 10px;font-size:12px;cursor:pointer;color:var(--muted);">Clear</button></div>
+            <div class="notefield" data-action="search-context -> results-listed"><label class="nf-label" for="context-search-run-card">Find or add a document</label><input class="nf-input" id="context-search-run-card" type="text" placeholder="Say what to use, in your own words" style="font-family:inherit;width:100%;" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line);"><button type="button" data-action="continue -> selection-saved" class="btn primary" style="padding:7px 15px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+        </div>
+      </div>
+      <div>
+        <div class="kick" style="margin-bottom:8px;">Page gate region &mdash; the gate&rsquo;s frame, with the card&rsquo;s regions directly in it</div>
+        <div data-conformance-id="context-card-gate-region" data-state="kind:artifact" style="max-width:600px;border:1px solid var(--line);border-radius:8px;background:var(--surface-strong);overflow:hidden;">
+          <div style="padding:11px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;"><span style="font-family:var(--font-sans);font-weight:700;font-size:15px;color:var(--ink);">Context</span><span style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.04em;color:var(--muted);">Outreach agent &middot; run rn_8f31&hellip; &middot; step 1 of 6</span></div>
+          <div style="padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0;">
+            <div class="ctxslot">
+              <div class="ctxhead"><span class="ctxname">Draft Context</span><span class="tag floor">Combine (accumulate)</span><span class="tag floor">up to 5</span></div>
+              <div class="kick">Personal: Dana Okafor &middot; 1 match</div>
+              <div class="ctxrow" data-action="toggle-context -> selection-changed"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ctext"><span class="ctitle">Brand voice 2027</span><span class="ckind">Brand voice</span></span></div>
+              <div class="ctxfoot"><span>1 selected / 5</span><button type="button" class="btn ghost" data-action="clear-context -> selection-cleared" style="padding:4px 10px;font-size:12px;cursor:pointer;color:var(--muted);">Clear</button></div>
+              <div class="notefield" data-action="search-context -> results-listed"><label class="nf-label" for="context-search-gate-region">Find or add a document</label><input class="nf-input" id="context-search-gate-region" type="text" placeholder="Say what to use, in your own words" style="font-family:inherit;width:100%;" /></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line);"><button type="button" data-action="continue -> selection-saved" class="btn primary" style="padding:7px 15px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+    </div></div></div>
+  <p class="note-line">In the page gate region the gate&rsquo;s own header line carries the heading <b>Context</b>, so the word is drawn once.</p>
+
+  <h3 style="font-family:var(--font-sans);font-style:italic;font-weight:700;font-size:16px;color:var(--ink);margin:22px 0 8px;">XVI.2 &middot; A slot with nothing that fits</h3>
+  <p class="lede-p"><b>An empty section says what follows from it.</b> Where no stored document fits, a sentence stands in the rows&rsquo; place. An <b>optional</b> slot says that the agent goes on without context, and <b>Continue</b> is live. A slot <b>with a minimum</b> says what is missing, and <b>Continue</b> stays unavailable. The search field stays in both, because it is the way to bring a document in from here.</p>
+  <div class="ex" data-conformance-id="context-card-empty" data-state="empty kind:artifact"><div class="cap">Example &mdash; nothing fits: an optional slot, and a slot with a minimum</div><div class="body"><div style="display:flex;flex-direction:column;gap:18px;max-width:600px;">
+      <div>
+        <div class="kick" style="margin-bottom:8px;">An optional slot &mdash; Continue goes on without context</div>
+        <div data-conformance-id="context-empty-optional" data-state="empty" style="display:flex;flex-direction:column;gap:12px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface-strong);padding:14px;">
+          <div style="font-family:var(--font-sans);font-weight:700;font-size:15px;color:var(--ink);">Context</div>
+          <div class="ctxslot">
+            <div class="ctxhead"><span class="ctxname">Draft Context</span><span class="tag floor">Combine (accumulate)</span><span class="tag floor">up to 5</span></div>
+            <p role="status" style="margin:0;font-size:12.5px;line-height:1.55;color:var(--muted);">No document fits this slot yet. The agent will run without context for it.</p>
+            <div class="ctxfoot"><span>0 selected / 5</span></div>
+            <div class="notefield" data-action="search-context -> results-listed"><label class="nf-label" for="context-search-empty">Find or add a document</label><input class="nf-input" id="context-search-empty" type="text" placeholder="Say what to use, in your own words" style="font-family:inherit;width:100%;" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line);"><button type="button" data-action="continue -> selection-saved" class="btn primary" style="padding:7px 15px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+        </div>
+      </div>
+      <div>
+        <div class="kick" style="margin-bottom:8px;">A slot with a minimum &mdash; Continue unavailable</div>
+        <div data-conformance-id="context-empty-required" data-state="empty" style="display:flex;flex-direction:column;gap:12px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface-strong);padding:14px;">
+          <div style="font-family:var(--font-sans);font-weight:700;font-size:15px;color:var(--ink);">Context</div>
+          <div class="ctxslot">
+            <div class="ctxhead"><span class="ctxname">Draft Context</span><span class="tag floor">Combine (accumulate)</span><span class="tag floor">up to 5</span><span class="tag floor">at least 1</span></div>
+            <p role="status" style="margin:0;font-size:12.5px;line-height:1.55;color:var(--red);">This slot needs at least 1 document, and none fits yet. Find or add one below to go on.</p>
+            <div class="ctxfoot"><span>0 selected / 5 <span style="color:var(--red);">&mdash; need at least 1</span></span></div>
+            <div class="notefield" data-action="search-context -> results-listed"><label class="nf-label" for="context-search-required">Find or add a document</label><input class="nf-input" id="context-search-required" type="text" placeholder="Say what to use, in your own words" style="font-family:inherit;width:100%;" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line);"><button type="button" class="btn primary" disabled style="padding:7px 15px;font-size:13px;display:inline-flex;align-items:center;gap:6px;opacity:0.5;cursor:default;">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+        </div>
+      </div>
+    </div></div></div>
+
+  <h3 style="font-family:var(--font-sans);font-style:italic;font-weight:700;font-size:16px;color:var(--ink);margin:22px 0 8px;">XVI.3 &middot; What the search brings back</h3>
+  <p class="lede-p"><b>The field takes plain words.</b> A person writes what the agent should use, &ldquo;add the PDF named Strategy as the marketing strategy&rdquo;, and presses <b>Enter</b>. The words go to Cinatra for <b>this slot</b>. The field carries <b>no send control of its own</b>, and a search never presses <b>Continue</b>. It finds only what the person <b>may read</b>, and lists it beneath the slot&rsquo;s other rows, in the same row shape, under <b>From your search</b>.</p>
+  <p class="lede-p"><b>A search lists; it never picks.</b> Every result arrives with its box <b>clear</b>. Only a row the slot can take has a box that works, and it reads <b>Found by search</b>. Any other row states on itself <b>why it cannot be ticked</b>: <b>Not yet selectable</b>, <b>Not accepted</b> or <b>Importing</b>. A row that becomes selectable changes in place, and is still not ticked. A row that cannot be ticked never holds back <b>Continue</b>.</p>
+  <div class="ex" data-conformance-id="context-card-search-results" data-state="loading error kind:artifact"><div class="cap">Example &mdash; after a search: found, not yet selectable, not accepted and importing, beneath the slot&rsquo;s own row</div><div class="body"><div style="max-width:600px;">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface-strong);padding:14px;">
+        <div style="font-family:var(--font-sans);font-weight:700;font-size:15px;color:var(--ink);">Context</div>
+        <div class="ctxslot">
+          <div class="ctxhead"><span class="ctxname">Draft Context</span><span class="tag floor">Combine (accumulate)</span><span class="tag floor">up to 5</span></div>
+          <div class="kick">Personal: Dana Okafor &middot; 1 match</div>
+          <div class="ctxrow" data-action="toggle-context -> selection-changed"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ctext"><span class="ctitle">Brand voice 2027</span><span class="ckind">Brand voice</span></span></div>
+          <div class="kick">From your search &middot; 4 results</div>
+          <div class="ctxrow" data-conformance-id="context-row-found" data-action="toggle-context -> selection-changed"><span class="cbx"></span><span class="ctext"><span class="ctitle" data-field="title=searchResult.title">Marketing strategy 2027</span><span class="ckind" data-field="kind=searchResult.kind">Marketing strategy</span></span><span class="tag ext">Found by search</span></div>
+          <div class="ctxrow" data-conformance-id="context-row-not-yet-selectable" data-state="error" aria-disabled="true"><span class="cbx"></span><span class="ctext"><span class="ctitle">Strategy</span><span class="ckind">PDF</span><span class="cwhy" data-field="reason=searchResult.reason">This document does not say what it is yet. Say it in the field below, for example &ldquo;use Strategy as the marketing strategy&rdquo;.</span></span><span class="tag floor">Not yet selectable</span></div>
+          <div class="ctxrow" data-conformance-id="context-row-not-accepted" data-state="error" aria-disabled="true"><span class="cbx"></span><span class="ctext"><span class="ctitle">Budget 2027</span><span class="ckind">Spreadsheet</span><span class="cwhy" data-field="reason=searchResult.reason">This slot takes a brand voice or a marketing strategy.</span></span><span class="tag floor">Not accepted</span></div>
+          <div class="ctxrow" data-conformance-id="context-row-importing" data-state="loading" aria-disabled="true"><span aria-hidden="true" style="flex:none;width:16px;height:16px;margin-top:1px;display:grid;place-items:center;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" style="width:16px;height:16px;animation:cin-spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span><span class="ctext"><span class="ctitle">Launch messaging</span><span class="ckind">From a connected source</span><span class="cwhy">It can be ticked once it is here.</span></span><span class="tag floor" role="status">Importing</span></div>
+          <div class="ctxfoot"><span>1 selected / 5</span><button type="button" class="btn ghost" data-action="clear-context -> selection-cleared" style="padding:4px 10px;font-size:12px;cursor:pointer;color:var(--muted);">Clear</button></div>
+          <div class="notefield" data-action="search-context -> results-listed"><label class="nf-label" for="context-search-results">Find or add a document</label><input class="nf-input" id="context-search-results" type="text" placeholder="Say what to use, in your own words" style="font-family:inherit;width:100%;" /></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line);"><button type="button" data-action="continue -> selection-saved" class="btn primary" style="padding:7px 15px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+      </div>
+    </div></div></div>
+  <p class="note-line">While a document is imported, the spinner stands in the box&rsquo;s place. <b>Clear</b> clears the ticks of its own section and keeps the search results.</p>
+
+  <h3 style="font-family:var(--font-sans);font-style:italic;font-weight:700;font-size:16px;color:var(--ink);margin:22px 0 8px;">XVI.4 &middot; Once the run has started</h3>
+  <p class="lede-p"><b>The card states what was picked, read-only.</b> Each section keeps its name and the rows that were <b>ticked</b>, with their boxes set. The counter, <b>Clear</b>, the search field and <b>Continue</b> are gone. The Skills row keeps its clear boxes too; this card draws <b>only what was picked</b>, because the documents that fit a slot change over time and the record holds the answer, not the list. A section answered with nothing reads <b>No context</b>.</p>
+  <p class="lede-p"><b>A picked document that can no longer be read is marked, never dropped.</b> <b>Continue</b> keeps the <b>exact version</b> that was picked for the run, and the run uses that version and no other. It can become unreadable only when an administrator removes it or when its keeping time is over. Its row then stays, reads <b>Unavailable</b> and says that the agent goes on without it. A slot&rsquo;s minimum is checked at <b>Continue</b> and is <b>not asked again</b>: the run goes on also where a slot with a minimum is left with fewer documents than it asks for, even with none.</p>
+  <div class="ex" data-conformance-id="context-card-started" data-state="empty error kind:artifact"><div class="cap">Example &mdash; the card once the run has started: two documents picked, one of them unavailable, and a section answered with nothing</div><div class="body"><div style="max-width:600px;">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface-strong);padding:14px;">
+        <div style="font-family:var(--font-sans);font-weight:700;font-size:15px;color:var(--ink);">Context</div>
+        <div class="ctxslot">
+          <div class="ctxhead"><span class="ctxname">Draft Context</span></div>
+          <div class="ctxrow" data-conformance-id="context-row-settled" aria-disabled="true"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ctext"><span class="ctitle" data-field="title=settlement.title">Brand voice 2027</span><span class="ckind">Brand voice</span></span></div>
+          <div class="ctxrow" data-conformance-id="context-row-unavailable" data-state="error" aria-disabled="true"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ctext"><span class="ctitle">Marketing strategy 2027</span><span class="ckind">Marketing strategy</span><span class="cwhy">This version can no longer be read. The agent goes on without it.</span></span><span class="tag floor">Unavailable</span></div>
+        </div>
+        <div class="ctxslot">
+          <div class="ctxhead"><span class="ctxname">Audience Context</span></div>
+          <p data-conformance-id="context-settled-empty" data-state="empty" style="margin:0;font-size:12.5px;line-height:1.55;color:var(--muted);">No context</p>
+        </div>
+      </div>
+    </div></div></div>
+  <p class="note-line">How the rail names the same answer is drawn at <a href="application-design-artifact-review.html" style="color:var(--blue);">Agent run &amp; review</a> &sect;II.1. A reader who may see the card but not act on it gets the <b>restricted</b> reading of &sect;IX: the same rows, with every box, <b>Clear</b>, the search field and <b>Continue</b> disabled and the reason on screen.</p>
   <footer>
-    <span>Cinatra · Application Design — Lifecycle cards in the conversation v0.33.0</span><!-- source-leak-allow -->
+    <span>Cinatra · Application Design — Lifecycle cards in the conversation v0.34.0</span><!-- source-leak-allow -->
     <span>Set in Archivo · Set on cream</span>
   </footer>
 </div>
