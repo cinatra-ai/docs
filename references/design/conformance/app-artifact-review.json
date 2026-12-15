@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-artifact-review.html",
-  "contentHash": "sha256:20790a2b16a45c092a8636f1739ec23bd508373e9f3260377fded6315e52b3dc",
+  "contentHash": "sha256:a22e0640d247a9355949800b0b47cd17aa86fc1c79afa99c982c685c84c6d125",
   "surfaces": [
     {
       "id": "run-surface",
