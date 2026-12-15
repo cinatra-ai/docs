@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-components.html",
-  "contentHash": "sha256:f64a5de3d8f4cec6c1feabb30e3b462b9b76b36154c5e3743c64a0bfcda05f61",
+  "contentHash": "sha256:161413c476e6eb7ce044b00f44b3f42b3bc64cab8155464467af1bdab1ad4a75",
   "surfaces": [
     {
       "id": "button",
