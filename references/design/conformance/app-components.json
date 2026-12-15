@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-components.html",
-  "contentHash": "sha256:52064f5cab16a1f6cf38f74ba18deb611435a72a144759cc609d2295de8dd874",
+  "contentHash": "sha256:6b43665e1ad7621e0c8a548a8701ac61a0606bfbf164e8cfe20681de16f366d1",
   "surfaces": [
     {
       "id": "button",
@@ -218,6 +218,38 @@
       "fields": [],
       "actions": [],
       "states": []
+    },
+    {
+      "id": "step-link-suggestion-text",
+      "fields": [],
+      "actions": [
+        {
+          "action": "pick-link",
+          "outcome": "field-value-set"
+        },
+        {
+          "action": "write-text",
+          "outcome": "field-value-set"
+        }
+      ],
+      "states": [
+        "empty",
+        "loading"
+      ]
+    },
+    {
+      "id": "step-labelled-value-pick",
+      "fields": [],
+      "actions": [
+        {
+          "action": "pick-value",
+          "outcome": "field-value-set"
+        }
+      ],
+      "states": [
+        "empty",
+        "loading"
+      ]
     },
     {
       "id": "scheduling-step",
