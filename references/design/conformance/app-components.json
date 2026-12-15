@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-components.html",
-  "contentHash": "sha256:42515b0d872054d341bc5268ef7f121820005ca0029e962657876e28b595250a",
+  "contentHash": "sha256:be155c2a6ff869999439cc1bc4bc6c23717a22754bbcc08a3d25ec02b2a47050",
   "surfaces": [
     {
       "id": "button",
@@ -233,7 +233,8 @@
         }
       ],
       "states": [
-        "empty"
+        "empty",
+        "loading"
       ]
     },
     {
@@ -246,7 +247,8 @@
         }
       ],
       "states": [
-        "empty"
+        "empty",
+        "loading"
       ]
     },
     {
@@ -259,7 +261,8 @@
         }
       ],
       "states": [
-        "empty"
+        "empty",
+        "loading"
       ]
     },
     {
