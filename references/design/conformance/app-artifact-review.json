@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-artifact-review.html",
-  "contentHash": "sha256:c4366e50ec362c3fef1984ed87c43b068900378eb2a635a454dc247a2cd88850",
+  "contentHash": "sha256:20790a2b16a45c092a8636f1739ec23bd508373e9f3260377fded6315e52b3dc",
   "surfaces": [
     {
       "id": "run-surface",
@@ -345,6 +345,77 @@
       "states": [
         "kind:skill",
         "loading"
+      ]
+    },
+    {
+      "id": "run-context-step-open",
+      "fields": [],
+      "actions": [
+        {
+          "action": "toggle-context",
+          "outcome": "selection-changed"
+        },
+        {
+          "action": "open-run-step",
+          "outcome": "step-detail"
+        },
+        {
+          "action": "clear-context",
+          "outcome": "selection-cleared"
+        },
+        {
+          "action": "search-context",
+          "outcome": "results-listed"
+        },
+        {
+          "action": "continue",
+          "outcome": "selection-saved"
+        }
+      ],
+      "states": [
+        "kind:artifact"
+      ]
+    },
+    {
+      "id": "run-context-step-settled",
+      "fields": [
+        {
+          "field": "picked",
+          "source": "settlement.titles"
+        }
+      ],
+      "actions": [
+        {
+          "action": "open-run-step",
+          "outcome": "step-detail"
+        }
+      ],
+      "states": [
+        "empty",
+        "error",
+        "kind:artifact"
+      ]
+    },
+    {
+      "id": "run-context-entry-picked",
+      "fields": [],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "run-context-entry-empty",
+      "fields": [],
+      "actions": [],
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "id": "run-context-entry-unavailable",
+      "fields": [],
+      "actions": [],
+      "states": [
+        "error"
       ]
     },
     {

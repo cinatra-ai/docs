@@ -343,6 +343,29 @@
   .skchip .cbx.on svg { width: 11px; height: 11px; color: #fff; }
   .skchip[aria-disabled="true"] { color: var(--muted); }
   .skchip[aria-disabled="true"] .cbx { opacity: 0.55; }
+
+  /* ── The Context step (§II.1) ──
+     The card's anatomy is fixed in Lifecycle cards §XVI; the same rules
+     stand here so the step's page draws the same card. The rail's settled
+     reading is the one rule of this page's own. */
+  .ctxslot { display: grid; gap: 10px; min-width: 0; }
+  .ctxhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ctxname { font-family: var(--font-sans); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ctxscope { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .ctxrow { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-strong); padding: 10px 12px; }
+  .ctxrow .cbx { flex: none; width: 16px; height: 16px; margin-top: 1px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface-muted); display: grid; place-items: center; }
+  .ctxrow .cbx.on { background: var(--blue); border-color: var(--blue); }
+  .ctxrow .cbx.on svg { width: 11px; height: 11px; color: #fff; }
+  .ctxrow[aria-disabled="true"] .cbx { opacity: 0.55; }
+  .ctxrow .ctext { flex: 1; min-width: 0; }
+  .ctxrow .ctitle { display: block; font-family: var(--font-sans); font-weight: 600; font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+  .ctxrow[aria-disabled="true"] .ctitle { color: var(--muted); }
+  .ctxrow .ckind { display: block; margin-top: 5px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; color: var(--muted); }
+  .ctxfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; font-size: 12px; color: var(--muted); }
+  .ctxsearch { display: grid; gap: 3px; }
+  .ctxsearch label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .ctxsearch input { border: 0; border-bottom: 1px dashed var(--line); border-radius: 0; background: transparent; padding: 5px 0 7px; font-family: inherit; font-size: 12px; color: var(--muted); width: 100%; }
+  .rail .step .picked { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -355,7 +378,7 @@
       <p class="lede">The <b>agent run surface</b> under <code>/agents</code> — the run's <b>steps</b> down a left rail, its <b>detail</b> on the right, and the <b>lifecycle-interception gates</b> that pause it, resolved <b>in place inside the run</b> rather than on any standalone page. Its central gate is the <b>generic artifact-review gate</b>: the type-agnostic surface on which a human <b>continues</b> with, <b>regenerates</b>, <b>comments</b> on, or — through the run's conversational prompt window — <b>requests changes to</b> an artifact the run produced. It is referenced by <b>Application Design — Artifacts</b> (§ Change review). This page specifies the <b>design</b> only — how the run engine implements the gate is specified with the engine, not here. Part of Cinatra Application Design; match it exactly.</p>
     </div>
     <div class="meta">
-      <div>Version 0.34.0</div>
+      <div>Version 0.35.0</div>
     </div>
   </div>
 
@@ -368,7 +391,7 @@
     <div class="source">/agents · left step rail · right run detail</div>
   </div>
   <p class="lede-p"><b>A run is one page, read down a rail.</b> An agent run opens at its own canonical route under <code>/agents</code>. A run started from the <b>Agents</b> tab of a scope — an organization, a team, a project or the workspace — opens at that same route under the scope's base (<code>/organizations/&lt;id&gt;</code>, <code>/teams/&lt;id&gt;</code>, <code>/projects/&lt;id&gt;</code> or <code>/workspace</code>), and a run started from the personal scope opens under <code>/agents</code> itself. A run started from an <b>organization's</b>, a <b>team's</b> or a <b>project's</b> scope <b>belongs to that scope's organization</b>, whatever organization the session has active. The surface is a <b>two-column</b> frame: a <b>step rail</b> down the left names the run's ordered steps, and the <b>run detail</b> on the right shows the selected step. Nothing about the run lives on a separate page — every step, and every <b>gate</b> that pauses the run, is reached by selecting its entry on the rail and reads in the <b>same run</b>. There is <b>no Reviews list</b> and <b>no standalone review page</b>: a review is reached from the <b>Notifications</b> page of every scope (Application Design — Notifications) and opens <b>in place</b> on its run page, as this section and §III draw.</p>
-  <p class="lede-p"><b>The step rail — merged steps and gate entries.</b> The rail lists the run's steps in order, <b>merged</b> so that a gate is not a <b>page outside the run</b> but a <b>step in the run</b>: the ordinary work steps, and — inline at the point the run reached it — a <b>gate entry</b> (a <b>Skills</b> step to answer, a list to pick one thing from, a review to decide). The step the run is <b>paused on</b> is <b>highlighted</b>; steps already passed sit above it, steps still to come below — save <b>Skills</b> (§II) and <b>Schedule</b>, which keep their places ahead of the work steps at every reading, even while one of them is still to come. A <b>resolved gate</b> stays on the rail as <b>read-only history</b> — its entry keeps its place and records how it was settled (continued, superseded by a regeneration, changes requested), so the rail is the run's whole lifecycle at a glance, not just its live tip.</p>
+  <p class="lede-p"><b>The step rail — merged steps and gate entries.</b> The rail lists the run's steps in order, <b>merged</b> so that a gate is not a <b>page outside the run</b> but a <b>step in the run</b>: the ordinary work steps, and — inline at the point the run reached it — a <b>gate entry</b> (a <b>Context</b> or <b>Skills</b> step to answer, a list to pick one thing from, a review to decide). The step the run is <b>paused on</b> is <b>highlighted</b>; steps already passed sit above it, steps still to come below — save <b>Context</b> (§II.1), <b>Skills</b> (§II) and <b>Schedule</b>, which keep their places ahead of the work steps at every reading, even while one of them is still to come. <b>Context</b> stands <b>ahead of Skills</b>, and only on a run whose agent asks for it. A <b>resolved gate</b> stays on the rail as <b>read-only history</b> — its entry keeps its place and records how it was settled (continued, superseded by a regeneration, changes requested), so the rail is the run's whole lifecycle at a glance, not just its live tip.</p>
   <p class="lede-p"><b>The run detail.</b> Selecting a step opens it on the right. A work step shows what it did; a <b>gate</b> step opens the gate's own surface <b>in place</b> — a pending review renders the review gate (§III–§VII) right here in the run detail, under the same rail, never as a standalone document. A resolved gate opens read-only: what was decided, and the <b>one</b> target it froze, kept for the run's audit trail.</p>
 
   <div class="ex" data-conformance-id="run-surface" data-state="loading error kind:agent">
@@ -1243,16 +1266,16 @@
 
   <!-- ── II. The Skills step ────────────────────────────────────── -->
   <div class="sect">
-    <h2>II. The Skills step — the first entry on the rail</h2>
+    <h2>II. The Skills step — at the head of the rail</h2>
     <div class="rule"></div>
-    <div class="source">The first rail entry · a page of its own · one pill per skill · a checkbox in front of each name and vendor · Continue beneath the list · placement only</div>
+    <div class="source">Head of the rail, after Context where there is one · a page of its own · one pill per skill · a checkbox in front of each name and vendor · Continue beneath the list · placement only</div>
   </div>
-  <p class="lede-p"><b>A run can open on its skills.</b> Where a run begins by <b>recommending the skills</b> it proposes to use, that question is the run's <b>first gate</b> — the <b>first entry on the step rail</b>, where it is named <b>Skills</b>, ahead of the work steps it would authorize. Selecting it opens <b>the Skills page</b> in the run detail, and that page carries a <b>chip-row</b>: <b>one pill per skill</b>, each carrying a <b>checkbox in front of its label</b> — the skill's <b>name</b> then <b>by</b> its <b>vendor</b> in the muted secondary colour — and <b>one Continue</b> beneath the list — the same Continue the HITL screen draws.</p>
+  <p class="lede-p"><b>A run can open on its skills.</b> Where a run begins by <b>recommending the skills</b> it proposes to use, that question is a gate at the <b>head of the step rail</b>: the <b>first entry</b>, or the one right after <b>Context</b> where the agent asks for context (§II.1). It is named <b>Skills</b> and stands ahead of the work steps it would authorize. Selecting it opens <b>the Skills page</b> in the run detail, and that page carries a <b>chip-row</b>: <b>one pill per skill</b>, each carrying a <b>checkbox in front of its label</b> — the skill's <b>name</b> then <b>by</b> its <b>vendor</b> in the muted secondary colour — and <b>one Continue</b> beneath the list — the same Continue the HITL screen draws.</p>
   <p class="lede-p"><b>The Skills page and the schedule page are two pages.</b> <b>One page per gate</b> (§I): the <b>Skills</b> step is a page of its own, and the <b>schedule</b> step is a page of its own — each opened by selecting <b>its own</b> entry on the rail. The Skills row is never drawn on the schedule page, the scheduling form is never drawn on the Skills page, and neither step is a region of one screen the two share.</p>
   <p class="lede-p"><b>Placement here; the card's anatomy on the lifecycle page.</b> This section fixes <b>where</b> the row lives — the <b>Skills</b> entry at the <b>head of the rail</b>, in the same two-column run frame as every other gate, its pills and their Continue <b>filling the run detail</b> while the rail carries the run's steps beside it. What a <b>checked</b> box means, what <b>Continue</b> keeps, and how the row reads before and after the run starts are fixed <b>once</b> in <a href="application-design-lifecycle-cards.html" style="color:var(--blue);">Lifecycle cards</a> §V — the single anatomy every host reuses; this page <b>places</b> it and matches its layout.</p>
 
   <div class="ex" data-conformance-id="run-chip-row" data-state="loading kind:skill" data-action="toggle-skill -> selection-changed">
-    <div class="cap">Example — the Skills step, the first entry on the rail (placement &amp; layout; the anatomy is fixed in Lifecycle cards §V)</div>
+    <div class="cap">Example — the Skills step on a run that asks for no context, the first entry on the rail (placement &amp; layout; the anatomy is fixed in Lifecycle cards §V)</div>
     <div class="body">
       <div class="runframe">
         <div class="rail">
@@ -1273,6 +1296,90 @@
       </div>
     </div>
   </div>
+
+  <h3 style="font-family:var(--font-sans);font-style:italic;font-weight:700;font-size:16px;color:var(--ink);margin:22px 0 8px;">II.1 &middot; The Context step &mdash; ahead of Skills</h3>
+  <div style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;">A rail entry of its own &middot; a page of its own &middot; one Continue &middot; the answer named on the rail</div>
+  <p class="lede-p"><b>Context is asked first.</b> Where the agent asks which stored material it works from, the rail carries an entry named <b>Context</b> directly <b>ahead of Skills</b>. It is a step of its own: selecting it opens the <b>Context card</b> in the run detail, and <b>Continue</b> on it leads to <b>Skills</b>. The two are never drawn on one page (&sect;I). Where the agent asks for no context, the rail has no <b>Context</b> entry. The card&rsquo;s sections, rows, search field and states are fixed <b>once</b> in <a href="application-design-lifecycle-cards.html" style="color:var(--blue);">Lifecycle cards</a> &sect;XVI; this section places it.</p>
+  <p class="lede-p"><b>The entry and its page are the application&rsquo;s own.</b> The Context step is a <b>lifecycle step</b>, like Skills and Schedule. It is <b>never drawn from step data</b>: no step of an agent&rsquo;s flow draws this entry or this page, or takes their place.</p>
+
+  <div class="ex" data-conformance-id="run-context-step-open" data-state="kind:artifact" data-action="toggle-context -> selection-changed">
+    <div class="cap">Example &mdash; the Context step open, ahead of Skills (placement &amp; layout; the anatomy is fixed in Lifecycle cards &sect;XVI)</div>
+    <div class="body">
+      <div class="runframe">
+        <div class="rail" data-action="open-run-step -> step-detail">
+          <div class="step active"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><span>Context</span></div>
+          <div class="sep"></div>
+          <div class="step upcoming"><span class="glyph">2</span><span>Skills</span></div>
+          <div class="sep"></div>
+          <div class="step upcoming"><span class="glyph">3</span><span>Fetch cohort</span></div>
+          <div class="sep"></div>
+          <div class="step upcoming"><span class="glyph">4</span><span>Draft email</span></div>
+        </div>
+        <div class="rundetail" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="font-family:var(--font-sans);font-weight:700;font-size:15px;color:var(--ink);">Context</div>
+          <div class="ctxslot">
+            <div class="ctxhead"><span class="ctxname">Draft Context</span><span class="tag floor">Combine (accumulate)</span><span class="tag floor">up to 5</span></div>
+            <div class="ctxscope">Personal: Dana Okafor &middot; 1 match</div>
+            <div class="ctxrow"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ctext"><span class="ctitle">Brand voice 2027</span><span class="ckind">Brand voice</span></span></div>
+            <div class="ctxscope">Team: Growth &middot; 2 matches</div>
+            <div class="ctxrow"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="ctext"><span class="ctitle">Marketing strategy 2027</span><span class="ckind">Marketing strategy</span></span></div>
+            <div class="ctxrow"><span class="cbx"></span><span class="ctext"><span class="ctitle">Tone for product launches</span><span class="ckind">Brand voice</span></span></div>
+            <div class="ctxfoot"><span>2 selected / 5</span><button type="button" class="btn ghost" data-action="clear-context -> selection-cleared" style="padding:4px 10px;font-size:12px;cursor:pointer;color:var(--muted);">Clear</button></div>
+            <div class="ctxsearch" data-action="search-context -> results-listed"><label for="run-context-search">Find or add a document</label><input id="run-context-search" type="text" placeholder="Say what to use, in your own words" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--line);"><button type="button" data-action="continue -> selection-saved" class="btn primary" style="padding:7px 15px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="lede-p" style="margin-top:22px;"><b>Once answered, the entry says what was picked.</b> The entry keeps its place and names, beneath <b>Context</b>, the <b>titles of the picked documents</b>, one to a line: at most three, then how many more there are. Where nothing was picked it reads <b>No context</b>. Where a picked document can no longer be read, its line adds <b>unavailable</b>. Skills names nothing on its entry, because its pills are a short list the step&rsquo;s page shows at once; the context titles stand on the rail because they say what the agent <b>works from</b> for the rest of the run.</p>
+
+  <div class="ex" data-conformance-id="run-context-step-settled" data-state="empty error kind:artifact" data-field="picked=settlement.titles">
+    <div class="cap">Example &mdash; the settled Context entry: the titles with Skills open beside them, then the two other readings of the entry</div>
+    <div class="body">
+      <div style="margin-bottom:22px;">
+        <div class="ctxscope" style="margin-bottom:8px;">Two documents picked &mdash; the run waits at Skills</div>
+        <div class="runframe">
+          <div class="rail" data-action="open-run-step -> step-detail">
+            <div class="step" data-conformance-id="run-context-entry-picked" style="align-items:flex-start;"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M20 6 9 17l-5-5"/></svg></span><span style="padding-top:4px;">Context<span class="picked">Brand voice 2027</span><span class="picked">Marketing strategy 2027</span></span></div>
+            <div class="sep"></div>
+            <div class="step active"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><span>Skills</span></div>
+            <div class="sep"></div>
+            <div class="step upcoming"><span class="glyph">3</span><span>Fetch cohort</span></div>
+            <div class="sep"></div>
+            <div class="step upcoming"><span class="glyph">4</span><span>Draft email</span></div>
+          </div>
+          <div class="rundetail">
+            <div class="chiprow">
+              <span class="skchip"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span style="font-family:var(--font-sans);font-weight:600;">Enrich contacts <span style="font-weight:500;color:var(--muted);">by Northstar</span></span></span>
+              <span class="skchip"><span class="cbx on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span style="font-family:var(--font-sans);font-weight:600;">Draft email <span style="font-weight:500;color:var(--muted);">by Cinatra</span></span></span>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);"><button type="button" class="btn primary" style="padding:7px 15px;font-size:13px;display:inline-flex;align-items:center;gap:6px;">Continue<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:22px;">
+        <div style="flex:0 1 220px;">
+          <div class="ctxscope" style="margin-bottom:8px;">Nothing picked</div>
+          <div class="rail">
+            <div class="step" data-conformance-id="run-context-entry-empty" data-state="empty" style="align-items:flex-start;"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M20 6 9 17l-5-5"/></svg></span><span style="padding-top:4px;">Context<span class="picked">No context</span></span></div>
+            <div class="sep"></div>
+            <div class="step"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M20 6 9 17l-5-5"/></svg></span><span>Skills</span></div>
+          </div>
+        </div>
+        <div style="flex:0 1 220px;">
+          <div class="ctxscope" style="margin-bottom:8px;">One picked document no longer readable</div>
+          <div class="rail">
+            <div class="step" data-conformance-id="run-context-entry-unavailable" data-state="error" style="align-items:flex-start;"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M20 6 9 17l-5-5"/></svg></span><span style="padding-top:4px;">Context<span class="picked">Brand voice 2027</span><span class="picked">Marketing strategy 2027 &middot; unavailable</span></span></div>
+            <div class="sep"></div>
+            <div class="step"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M20 6 9 17l-5-5"/></svg></span><span>Skills</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="lede-p" style="margin-top:22px;"><b>Opened again, it reads as the Skills step does.</b> Opened <b>before the run starts</b>, the page carries the same card, still able to take a change, with <b>Continue</b> beneath it. Opened <b>once the run has started</b>, it carries what was picked, <b>read-only</b>, with no <b>Continue</b> (Lifecycle cards &sect;XVI.4). A <b>child agent</b> that asks for its own context has its own <b>Context</b> entry, at the point of the rail where the run reached that agent.</p>
 
   <!-- ── III. The in-run review gate ──────────────────────────── -->
   <div class="sect">
@@ -1879,7 +1986,7 @@ Are you open to a short call next week?</textarea></div></div><div><button class
 The Team plan moves to 39 per seat; Starter and Scale stay as they are.</pre></div><div style="display:flex;flex-direction:column;gap:3px;min-width:0;"><div style="display:flex;align-items:baseline;gap:8px;min-width:0;"><span style="font-family:var(--font-sans);font-size:12px;font-weight:600;color:var(--ink);">Status</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="post.status">post.status</span></div><span style="font-family:var(--font-sans);font-size:13px;color:var(--ink);word-break:break-word;">draft</span></div></div></div></div></div></div></div></div></div>
 
   <footer>
-    <span>Cinatra · Application Design — Agent run &amp; review v0.34.0</span><!-- source-leak-allow -->
+    <span>Cinatra · Application Design — Agent run &amp; review v0.35.0</span><!-- source-leak-allow -->
     <span>Set in Archivo · Set on cream</span>
   </footer>
 </div>

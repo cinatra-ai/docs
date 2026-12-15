@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-lifecycle-cards.html",
-  "contentHash": "sha256:e0897cef222828a55a88ec34149ab79878bb6647f83ed5159e87a459afbb0fb4",
+  "contentHash": "sha256:fa0e5e230e1d434fa44fbb48cf039c038290db0cadce6cfa5d50069ea49082f9",
   "surfaces": [
     {
       "id": "chat-thread",
@@ -1489,6 +1489,323 @@
       "fields": [],
       "actions": [],
       "states": []
+    },
+    {
+      "id": "context-card",
+      "fields": [],
+      "actions": [
+        {
+          "action": "continue",
+          "outcome": "selection-saved"
+        }
+      ],
+      "states": [
+        "kind:artifact"
+      ]
+    },
+    {
+      "id": "context-slot",
+      "fields": [
+        {
+          "field": "slot-name",
+          "source": "slot.name"
+        },
+        {
+          "field": "mode",
+          "source": "slot.resolution-mode"
+        },
+        {
+          "field": "maximum",
+          "source": "slot.max-items"
+        }
+      ],
+      "actions": [
+        {
+          "action": "clear-context",
+          "outcome": "selection-cleared"
+        }
+      ],
+      "states": []
+    },
+    {
+      "id": "context-row",
+      "fields": [
+        {
+          "field": "title",
+          "source": "artifact.displayTitle"
+        },
+        {
+          "field": "kind",
+          "source": "artifact.kind"
+        }
+      ],
+      "actions": [
+        {
+          "action": "toggle-context",
+          "outcome": "selection-changed"
+        }
+      ],
+      "states": []
+    },
+    {
+      "id": "context-counter",
+      "fields": [
+        {
+          "field": "selected",
+          "source": "selection.count"
+        }
+      ],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "context-search",
+      "fields": [],
+      "actions": [
+        {
+          "action": "search-context",
+          "outcome": "results-listed"
+        }
+      ],
+      "states": []
+    },
+    {
+      "id": "context-card-hosts",
+      "fields": [],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "context-card-site-widget",
+      "fields": [],
+      "actions": [
+        {
+          "action": "toggle-context",
+          "outcome": "selection-changed"
+        },
+        {
+          "action": "clear-context",
+          "outcome": "selection-cleared"
+        },
+        {
+          "action": "search-context",
+          "outcome": "results-listed"
+        },
+        {
+          "action": "continue",
+          "outcome": "selection-saved"
+        }
+      ],
+      "states": [
+        "kind:artifact"
+      ]
+    },
+    {
+      "id": "context-card-run-card",
+      "fields": [],
+      "actions": [
+        {
+          "action": "toggle-context",
+          "outcome": "selection-changed"
+        },
+        {
+          "action": "clear-context",
+          "outcome": "selection-cleared"
+        },
+        {
+          "action": "search-context",
+          "outcome": "results-listed"
+        },
+        {
+          "action": "continue",
+          "outcome": "selection-saved"
+        }
+      ],
+      "states": [
+        "kind:artifact"
+      ]
+    },
+    {
+      "id": "context-card-gate-region",
+      "fields": [],
+      "actions": [
+        {
+          "action": "toggle-context",
+          "outcome": "selection-changed"
+        },
+        {
+          "action": "clear-context",
+          "outcome": "selection-cleared"
+        },
+        {
+          "action": "search-context",
+          "outcome": "results-listed"
+        },
+        {
+          "action": "continue",
+          "outcome": "selection-saved"
+        }
+      ],
+      "states": [
+        "kind:artifact"
+      ]
+    },
+    {
+      "id": "context-card-empty",
+      "fields": [],
+      "actions": [],
+      "states": [
+        "empty",
+        "kind:artifact"
+      ]
+    },
+    {
+      "id": "context-empty-optional",
+      "fields": [],
+      "actions": [
+        {
+          "action": "search-context",
+          "outcome": "results-listed"
+        },
+        {
+          "action": "continue",
+          "outcome": "selection-saved"
+        }
+      ],
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "id": "context-empty-required",
+      "fields": [],
+      "actions": [
+        {
+          "action": "search-context",
+          "outcome": "results-listed"
+        }
+      ],
+      "states": [
+        "empty"
+      ]
+    },
+    {
+      "id": "context-card-search-results",
+      "fields": [],
+      "actions": [
+        {
+          "action": "toggle-context",
+          "outcome": "selection-changed"
+        },
+        {
+          "action": "clear-context",
+          "outcome": "selection-cleared"
+        },
+        {
+          "action": "search-context",
+          "outcome": "results-listed"
+        },
+        {
+          "action": "continue",
+          "outcome": "selection-saved"
+        }
+      ],
+      "states": [
+        "error",
+        "kind:artifact",
+        "loading"
+      ]
+    },
+    {
+      "id": "context-row-found",
+      "fields": [
+        {
+          "field": "title",
+          "source": "searchResult.title"
+        },
+        {
+          "field": "kind",
+          "source": "searchResult.kind"
+        }
+      ],
+      "actions": [
+        {
+          "action": "toggle-context",
+          "outcome": "selection-changed"
+        }
+      ],
+      "states": []
+    },
+    {
+      "id": "context-row-not-yet-selectable",
+      "fields": [
+        {
+          "field": "reason",
+          "source": "searchResult.reason"
+        }
+      ],
+      "actions": [],
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "id": "context-row-not-accepted",
+      "fields": [
+        {
+          "field": "reason",
+          "source": "searchResult.reason"
+        }
+      ],
+      "actions": [],
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "id": "context-row-importing",
+      "fields": [],
+      "actions": [],
+      "states": [
+        "loading"
+      ]
+    },
+    {
+      "id": "context-card-started",
+      "fields": [],
+      "actions": [],
+      "states": [
+        "empty",
+        "error",
+        "kind:artifact"
+      ]
+    },
+    {
+      "id": "context-row-settled",
+      "fields": [
+        {
+          "field": "title",
+          "source": "settlement.title"
+        }
+      ],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "context-row-unavailable",
+      "fields": [],
+      "actions": [],
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "id": "context-settled-empty",
+      "fields": [],
+      "actions": [],
+      "states": [
+        "empty"
+      ]
     }
   ]
 }
