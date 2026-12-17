@@ -171,6 +171,8 @@ All WayFlow LLM execution goes through `/api/llm-bridge`. The old `/api/internal
 
 Skill IDs and custom skill content are resolved server-side from `agent_id` — callers never pass raw skill lists.
 
+Which tools of the platform MCP server a step offers the model, such as the tool of a connector, is declared on the step in the flow file: see [Tools of a model step](agent-spec.md#tools-of-a-model-step).
+
 **`max_steps` cap:** Server clamps to `Math.min(body.max_steps ?? 6, 20)` regardless of what the caller sends. Default is 6.
 
 **Response:** `{ "output": "final text" }` — empty string if LLM returned null.
