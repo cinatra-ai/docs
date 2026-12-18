@@ -27,6 +27,7 @@ The administration surface at `/configuration` groups the platform-level control
 - [Setup and first run](setup-and-first-run.md) — what to configure when you first take ownership of an instance
 - [Managing the marketplace](marketplace.md) — install, update, archive, restore; private vs public; promotion to public
 - [Permissions](permissions.md) — roles, capability grants, per-resource access, and the admin tier
+- [Appearance](appearance.md) — the theme pack for everyone, overrides with contrast checks, the brand builder, product name and marks
 - [LLM providers](llm-providers.md) — provider credentials, per-provider model selection, and how routing applies platform-wide
 - [Cost and usage](cost-and-usage.md) — per-provider, per-agent, and per-skill spend, plus budgets
 - [Telemetry and logging](telemetry-and-logging.md) — what the instance records, where to watch it, and audit trails
