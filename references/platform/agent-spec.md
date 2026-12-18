@@ -304,7 +304,9 @@ A language-model step is an `ApiNode` whose `url` is
 - **The tools** — `data.toolbox_ids` lists the toolboxes the step may use. The
   id `cinatra-mcp` is the platform MCP server, and other ids name registered
   external MCP servers. `web_search` is a built-in tool of the model provider.
-  When `toolbox_ids` is absent, the step gets `["cinatra-mcp"]`.
+  When `toolbox_ids` is absent, the step gets `["cinatra-mcp"]`. To offer the
+  step only some tools of the platform MCP server, such as the tool of a
+  connector, see [Tools of a model step](#tools-of-a-model-step).
 - **A flow-wide list** — when the flow declares `metadata.cinatra.toolboxes`,
   every bridge `ApiNode` must carry `data.toolbox_ids` in the flow file. The
   validator reports a bridge `ApiNode` that does not.
@@ -313,6 +315,72 @@ These rules are tested in `packages/agents/src/__tests__/scan-oas-llm-bridge-wir
 `packages/agents/src/__tests__/oas-compiler-toolboxes.test.ts`,
 `src/app/api/llm-bridge/__tests__/toolboxes-routing.test.ts` and
 `src/app/api/llm-bridge/__tests__/skill-auto-discovery-multivendor.test.ts`.
+
+### Tools of a model step
+
+A model step can let the model call a tool that a connector registers. The
+author names the tool on the step, the platform offers it to the model, and the
+tool's result goes back to the model.
+
+- **Declare the tool.** A connector registers a tool with `ctx.mcp.registerTool`
+  (see [the `register(ctx)` server entry](extension-kinds/authoring-connector-extensions.md#the-registerctx-server-entry)).
+  The agent author writes the tool's name in `metadata.cinatra.tools` of the
+  model step, which is the `ApiNode` that posts to `/api/llm-bridge`:
+
+  ```json
+  "metadata": { "cinatra": { "tools": ["summarize_page"] } }
+  ```
+
+  The value is a list of tool names. Each name is in lower case, is not empty,
+  has no whitespace and appears once. The check of the flow file refuses a list
+  of another form, the key on a node that is not a model step, and two model
+  steps that share an `id` when one of them declares tools. The platform reads a
+  step's declaration by the step's `id`.
+- **What the model is offered.** The platform reads the declaration from the
+  flow file that the run executes, and not from the request of the step. A step
+  without the key keeps the offer of its `toolbox_ids`. A step with the key is
+  offered only the tools its list names, and an empty list means no tool at all.
+  - The platform MCP server is offered only when `toolbox_ids` holds
+    `cinatra-mcp`, which it does when `toolbox_ids` is absent. It is offered
+    with the declared names that it serves to this run.
+  - `web_search` stays only when the list names `web_search`. The skill tool
+    stays only when the list names `shell`.
+  - An outside MCP server of `toolbox_ids` stays only when it lists a declared
+    name, and then only with that name.
+  - A model provider without native MCP support is not offered the platform MCP
+    server.
+- **The call.** The offer carries a token that belongs to the run. The model's
+  call reaches the platform MCP server with that token, and is made as the
+  person who started the run, in the run's organization and within the agent's
+  scope. The server checks it as it checks any other call, and refuses a tool
+  that the list does not name. No person approves each call: a model step is an
+  `ApiNode`, which the runtime calls without the approval policy, and the
+  platform MCP server is offered with automatic execution. A tool that sends a
+  message or publishes is the exception. Its connector declares `outward` in the
+  registration, and the platform serves a call of that tool only with the
+  decision that a person recorded for the step, which the call uses up. The step
+  is the one that declares `metadata.cinatra.publishes: true`, or sits inside a
+  top-level step that does. A call without that decision is refused. To have a
+  person decide before another model step runs, put an `InputMessageNode` gate
+  before it.
+- **The result.** The server answers the call with the connector's result as an
+  MCP tool result. The result is JSON text, and it also comes in structured
+  form: an object as it is, a list as `{ "items": [...] }`, and any other value
+  as `{ "result": value }`. The provider gives the result to the model, and the
+  model's final answer is the answer of the step. The bridge returns that answer
+  to the flow as the step's response: `{ "output": "<text>" }`, or the JSON
+  value itself when the answer is JSON.
+
+The core test `made-up-extension-border-proof.test.ts`, points
+`agent.model-step-calls-connector-tool` and
+`agent.model-step-tool-answer-is-stored-with-the-run`, shows for an agent and a
+connector that no product code names that the declared tool is offered to the
+model, that the model's call reaches the connector's handler, and that the
+model's answer is stored with the finished run. It does not run the bridge
+route, the HTTP call to the platform MCP server or the flow runtime: the model
+provider is scripted and the call goes over an in-memory transport. The route's
+answer and the flow runtime's carry of that answer to a later step are run by
+`declared-step-failure.test.ts` and `test_bridge_declared_failure_no_retry.py`.
 
 ### Object type annotations
 
