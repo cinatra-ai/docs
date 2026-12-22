@@ -355,7 +355,7 @@
       <p class="lede">The <b>agent run surface</b> under <code>/agents</code> — the run's <b>steps</b> down a left rail, its <b>detail</b> on the right, and the <b>lifecycle-interception gates</b> that pause it, resolved <b>in place inside the run</b> rather than on any standalone page. Its central gate is the <b>generic artifact-review gate</b>: the type-agnostic surface on which a human <b>continues</b> with, <b>regenerates</b>, <b>comments</b> on, or — through the run's conversational prompt window — <b>requests changes to</b> an artifact the run produced. It is referenced by <b>Application Design — Artifacts</b> (§ Change review). This page specifies the <b>design</b> only — how the run engine implements the gate is specified with the engine, not here. Part of Cinatra Application Design; match it exactly.</p>
     </div>
     <div class="meta">
-      <div>Version 0.35.0</div>
+      <div>Version 0.36.0</div>
     </div>
   </div>
 
@@ -413,6 +413,35 @@
       </div>
     </div>
   </div>
+  <p class="lede-p"><b>A step that failed and was skipped (new, 2026-12-22).</b> An agent can declare that one of its steps may fail without stopping the run. When such a step fails, the run goes on, and the rail keeps the step in its place as a <b>terminal row</b>: the step glyph in the failed colour, the step title, the existing <b>failed</b> pill with the word <b>Skipped</b>, and beneath the title one plain sentence that says why, then a short error code in muted type. The row is <b>read-only history</b>, like a passed step: selecting it opens its step detail, which repeats the pill, the sentence and the code. The steps after it run as usual. A step that may not fail still fails the run (the failed run, below).</p>
+
+  <div class="ex" data-conformance-id="run-step-failed-skipped" data-state="error" data-action="open-run-step -> step-detail">
+    <div class="cap">Example — the rail with a step that failed and was skipped (new, 2026-12-22)</div>
+    <div class="body">
+      <div class="runframe">
+        <div class="rail">
+          <div class="step"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M20 6 9 17l-5-5"/></svg></span><span>Fetched Q3 cohort</span></div>
+          <div class="sep"></div>
+          <div class="step active" style="align-items:flex-start;"><span class="glyph" style="background:var(--red);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span><span style="display:grid;gap:4px;padding-top:4px;"><span>Enriched contacts</span><span class="pill failed" style="font-size:11px;justify-self:start;"><span class="dot"></span>Skipped</span><span style="font-size:12px;font-weight:400;line-height:1.4;color:var(--muted);">The enrichment service did not answer, so the run went on without it.</span><span style="font-family:var(--font-mono);font-size:11px;font-weight:400;color:var(--muted);">ENRICH_TIMEOUT</span></span></div>
+          <div class="sep"></div>
+          <div class="step"><span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;"><path d="M20 6 9 17l-5-5"/></svg></span><span>Drafted re-engagement email</span></div>
+          <div class="sep"></div>
+          <div class="step upcoming"><span class="glyph">4</span><span>Send sequence</span></div>
+        </div>
+        <div class="rundetail">
+          <div class="runcard">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px;">
+              <span style="font-family:var(--font-sans);font-weight:700;font-size:14px;color:var(--ink);">Enriched contacts</span>
+              <span class="pill failed" style="font-size:11px;"><span class="dot"></span>Skipped</span>
+            </div>
+            <p style="margin:0 0 6px;font-size:12px;color:var(--ink);line-height:1.5;">The enrichment service did not answer, so the run went on without it.</p>
+            <p style="margin:0;font-family:var(--font-mono);font-size:11px;color:var(--muted);">ENRICH_TIMEOUT</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <p class="lede-p"><b>Runs this run started.</b> When a run starts other agents, one short list beneath its rail-and-detail frame names each started run by the <b>agent's display name</b>, its own <b>state</b> and a link to <b>its own run page</b>, under that run's own scope. The example's names and addresses are placeholders; the page takes them from the started runs. The rail, detail and their controls stay where they are. A run that started nothing draws neither the heading nor an empty list. A started run remains independent and appears in the runs list as usual. Its own failures stay in the curator's failures list; opening its link never redirects to the run that started it. This started-by relationship is separate from an orchestrator's parent relationship.</p>
 
   <div class="callout info" data-conformance-id="run-gate-notification" data-state="empty">
@@ -1874,7 +1903,7 @@ with its <span style="color:var(--ink);font-weight:700;">**upgrade path**</span>
 The Team plan moves to 39 per seat; Starter and Scale stay as they are.</pre></div><div style="display:flex;flex-direction:column;gap:3px;min-width:0;"><div style="display:flex;align-items:baseline;gap:8px;min-width:0;"><span style="font-family:var(--font-sans);font-size:12px;font-weight:600;color:var(--ink);">Status</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="post.status">post.status</span></div><span style="font-family:var(--font-sans);font-size:13px;color:var(--ink);word-break:break-word;">draft</span></div></div></div></div></div></div></div></div></div>
 
   <footer>
-    <span>Cinatra · Application Design — Agent run &amp; review v0.35.0</span><!-- source-leak-allow -->
+    <span>Cinatra · Application Design — Agent run &amp; review v0.36.0</span><!-- source-leak-allow -->
     <span>Set in Archivo · Set on cream</span>
   </footer>
 </div>
