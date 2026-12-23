@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-notifications.html",
-  "contentHash": "sha256:18fadbad13145bfa54d09692c5405d7eee6c1a433f87aefe63d0ab699893c84a",
+  "contentHash": "sha256:420bb1a62b570ee5e4ff33b8ee8a2baa84d90538ea990eaf636a27e140326941",
   "surfaces": [
     {
       "id": "notifications-list",

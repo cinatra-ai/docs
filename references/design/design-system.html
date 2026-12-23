@@ -71,7 +71,7 @@
     --burgundy:       #7a2e3a;
     --red:            #a6384f;
     --green:          #3f6e6b;
-    --rust:           #b0613a;
+    --rust:           #5a6477;
     --olive:          #5a6477;
     --plum:           #574a68;
     --clay:           #a2666d;
@@ -424,7 +424,7 @@
       <div class="info">
         <div class="role">Navy ink</div>
         <div class="token">--ink · --foreground</div>
-        <div class="use">All primary text. Section rules, hairline border-strong, and table-head underlines all use this navy. White-on-navy is the inverted pairing for dark grounds like tooltips and the web-shell utility bar — never the "failed" pill, which is red. (The app icon itself is mustard-on-navy: a sanctioned icon-ground exception owned by the brand guidelines.)</div>
+        <div class="use">All primary text. Section rules, hairline border-strong, and table-head underlines all use this navy. White-on-navy is the inverted pairing for dark grounds like tooltips and the web-shell utility bar — never the "failed" pill, which is red. (The app icon itself is ink on a white ground, as the brand guidelines say.)</div>
       </div>
     </div>
     <div class="swatch" style="--swatch: var(--blue);">
@@ -470,11 +470,11 @@
 
   <div class="grid">
     <div class="swatch" style="--swatch: var(--logo);">
-      <div class="chip"><span class="hex" style="--label-color: var(--ink)">#15213A</span></div>
+      <div class="chip"><span class="hex" style="--label-color: #f1f1ed">#15213A</span></div>
       <div class="info">
-        <div class="role">Mustard</div>
+        <div class="role">Logo ink</div>
         <div class="token">--logo · --warning · brand mark · "needs you"</div>
-        <div class="use">Logo + wordmark. "On hold" / "needs your attention" cue throughout the app. Marquee bulbs. Use sparingly — it's the page's pinpoint of warmth.</div>
+        <div class="use">Logo + wordmark. "On hold" / "needs your attention" cue throughout the app. Marquee bulbs. The logo is ink only, and the theme has no gold.</div>
       </div>
     </div>
     <div class="swatch" style="--swatch: var(--burgundy);">
@@ -502,19 +502,19 @@
       </div>
     </div>
     <div class="swatch" style="--swatch: var(--rust);">
-      <div class="chip"><span class="hex" style="--label-color: #f1f1ed">#B0613A</span></div>
+      <div class="chip"><span class="hex" style="--label-color: #f1f1ed">#5A6477</span></div>
       <div class="info">
-        <div class="role">Rust</div>
+        <div class="role">Connector slate</div>
         <div class="token">--rust · categorical</div>
-        <div class="use">Burnt-orange tweed. Categorical only — extension grounds, avatar grounds, a second chart series. Never a status; it sits between mustard and red without taking either's meaning.</div>
+        <div class="use">The muted ink as a ground: the theme has no rust. Categorical only — extension grounds, avatar grounds, a second chart series. Never a status; it takes no status meaning.</div>
       </div>
     </div>
     <div class="swatch" style="--swatch: var(--olive);">
       <div class="chip"><span class="hex" style="--label-color: #f1f1ed">#5A6477</span></div>
       <div class="info">
-        <div class="role">Loden olive</div>
+        <div class="role">Skill slate</div>
         <div class="token">--olive · categorical</div>
-        <div class="use">Muted field-green, yellower than the sea-green so the two never read alike. Categorical only — extension grounds, tags, a tertiary chart series.</div>
+        <div class="use">The muted ink as a ground: the theme has no olive. Categorical only — extension grounds, tags, a tertiary chart series.</div>
       </div>
     </div>
     <div class="swatch" style="--swatch: var(--plum);">
@@ -580,12 +580,12 @@
           <td class="note">Captions and metadata. Passes AA for body text.</td>
         </tr>
         <tr>
-          <td><span class="pair"><span class="a" style="background:var(--logo)"></span><span></span>Mustard</span></td>
+          <td><span class="pair"><span class="a" style="background:var(--logo)"></span><span></span>Logo ink</span></td>
           <td><code>#F7F7F3</code> surface</td>
-          <td class="ratio">3.9 : 1</td>
-          <td><span class="verdict v-large">LARGE ONLY</span></td>
+          <td class="ratio">14.9 : 1</td>
+          <td><span class="verdict v-aaa">AAA</span></td>
           <td><span class="preview" style="background:var(--paper);color:var(--logo);font-size:22px;font-weight:800;font-style:italic;">Cinatra</span></td>
-          <td class="note">Display-only. Reserve for the wordmark and the hold pill chip background. Never use for body or buttons.</td>
+          <td class="note">The wordmark and the hold pill draw in the ink. The logo is ink only.</td>
         </tr>
         <tr>
           <td><span class="pair"><span class="a" style="background:var(--burgundy)"></span><span></span>Burgundy</span></td>
@@ -625,7 +625,7 @@
           <td class="ratio">4.5 : 1</td>
           <td><span class="verdict v-aa">AA</span></td>
           <td><span class="preview" style="background:var(--clay);color:#fff">Extension name</span></td>
-          <td class="note">The categorical grounds carry paper-white body text — an extension card puts both its name and its byline on one. Clay is the tightest of the seven, so its value is not a preference: it is the lightest clay that still reaches 4.5:1, hue and chroma held. The other six clear the floor at their own values (rust 4.6, olive 5.6, sea-green 5.7, red 6.4, aubergine 8.1, burgundy 9.2).</td>
+          <td class="note">The categorical grounds carry paper-white body text — an extension card puts both its name and its byline on one. Clay is the tightest of the seven, so its value is not a preference: it is the lightest clay that still reaches 4.5:1, hue and chroma held. The other six clear the floor at their own values (slate 6.0 for the connector and skill grounds, sea-green 5.7, red 6.4, aubergine 8.1, burgundy 9.2).</td>
         </tr>
         <tr>
           <td><span class="pair"><span class="a" style="background:#ffffff"></span><span></span>White</span></td>
@@ -770,8 +770,8 @@
     </div>
     <div class="swatch" style="grid-template-rows: auto;">
       <div class="info" style="padding: 16px 18px;">
-        <div class="role">3. Mustard is for the brand and "needs you"</div>
-        <div class="use">The wordmark, the marquee bulbs, the On-hold chip, a "needs you" badge, warning intent (callouts, alerts, toasts), and the Context "Updating" spinner are the only places mustard appears. It is the brand colour, so it is never an extension-type ground, a body colour, or a regular button.</div>
+        <div class="role">3. The brand and "needs you" are ink</div>
+        <div class="use">The wordmark, the marquee bulbs, the On-hold chip, a "needs you" badge, warning intent (callouts, alerts, toasts), and the Context "Updating" spinner draw in ink. The theme has no gold: the brand colour is the ink, and it is never an extension-type ground or a regular button.</div>
       </div>
     </div>
     <div class="swatch" style="grid-template-rows: auto;">
@@ -795,7 +795,7 @@
     <div class="swatch" style="grid-template-rows: auto;">
       <div class="info" style="padding: 16px 18px;">
         <div class="role">7. Emblems identify, colour adds variety</div>
-        <div class="use">Each extension carries a fixed emblem (type icon, or vendor logo for Connectors) and a live indicator on the right. The background ground is drawn at random from the <em>seven</em> categorical accents — burgundy, red, sea-green, rust, olive, aubergine and clay — at creation. Mustard is never used: it is the brand colour. Indigo and navy stay out too (action and text). Two Agents will rarely share a colour. Brand logos and status indicators always sit in a white pill — never a black or navy badge — so they read against any coloured ground.</div>
+        <div class="use">Each extension carries a fixed emblem (type icon, or vendor logo for Connectors) and a live indicator on the right. The background ground is drawn at random from the <em>seven</em> categorical accents — burgundy, red, sea-green, slate (for the old rust and olive), aubergine and clay — at creation. The logo ink is never used: it is the brand colour. Indigo and navy stay out too (action and text). Two Agents will rarely share a colour. Brand logos and status indicators always sit in a white pill — never a black or navy badge — so they read against any coloured ground.</div>
       </div>
     </div>
     <div class="swatch" style="grid-template-rows: auto;">

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-lifecycle-cards.html",
-  "contentHash": "sha256:63fe38e5d835af5fd97673b65015570848c543a57a77fc7c7434308838d53c07",
+  "contentHash": "sha256:d969d672b475a3b638430cf94cc527009944e118c2886571d49f2874f776ca88",
   "surfaces": [
     {
       "id": "chat-thread",

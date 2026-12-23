@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-artifacts.html",
-  "contentHash": "sha256:0c72a769323a142b6ec482c5355befb0a6872bd007e2bb8a53b973e6ede6bb3d",
+  "contentHash": "sha256:0317b567af1c8e64b0ea5f071979c766a20893df3666d7dabc10998c4d75a69f",
   "surfaces": [
     {
       "id": "artifacts-facet",
