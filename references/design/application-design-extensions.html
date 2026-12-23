@@ -579,6 +579,47 @@
     </div>
   </div>
 
+  <h3 style="font-family: var(--font-sans); font-style: italic; font-weight: 700; font-size: 16px; color: var(--ink); margin: 22px 0 8px;">I.2 &middot; A card without a logo (new)</h3>
+  <p style="max-width: 66ch; font-family: var(--font-body); font-weight: 400; font-size: 13.5px; line-height: 1.55; color: var(--muted); margin: 0 0 12px;"><b style="color:var(--ink);font-weight:600;">New: an extension without a logo keeps its logo tile and shows the first letter of its name.</b> The rule holds for every kind: agent, skill, connector and artifact. When the manifest declares no logo, the tile shows the first letter of the extension&rsquo;s name as a capital letter, and the kind glyph of the core no longer stands in for the logo. Everything else about the tile stays as it is: the 46&nbsp;px size, the radius, the ground, the shadow and the colour that the glyph takes. The letter takes the type of the avatar tile on this page (<code>.sq .avatar</code>): the same face, style and weight, with the size scaled by 46/56 from its 56&nbsp;px tile to this 46&nbsp;px tile. No drawing gave a letter size for the 46&nbsp;px tile, so this size is new. The rule applies on every surface that carries the logo tile, for example the ListingCard here, the installed card of &sect;III and the agent card of &sect;IV.</p>
+  <div class="ex">
+    <div class="cap">Example (new): the installed card of &sect;I for an extension that declares no logo (the tile shows <em>P</em> for <em>PDF Extractor</em>)</div>
+    <div class="body">
+      <div style="max-width: 300px;">
+        <div data-conformance-id="extension-listing-card-no-logo" data-field="name=manifest.displayName" data-state="kind:skill" style="background: var(--surface-strong); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(21,33,58,0.06); display: flex; flex-direction: column; flex: 1 1 auto;">
+          <div style="background: var(--green); padding: 14px; display: flex; align-items: center; gap: 12px; min-height: 88px;">
+            <span style="flex: none; width: 46px; height: 46px; border-radius: 11px; background: var(--surface-strong); display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.22); color: var(--green); font-family: var(--font-sans); font-style: italic; font-weight: 800; font-size: 21px;">P</span>
+            <div style="min-width: 0; display: flex; flex-direction: column; gap: 5px;">
+              <div style="font-family: var(--font-sans); font-style: italic; font-weight: 800; font-size: 18px; line-height: 1.12; letter-spacing: -0.012em; color: var(--surface-strong); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0;" title="PDF Extractor">PDF Extractor</div>
+              <div style="display: flex; align-items: center; gap: 5px; font-size: 11px; line-height: 1.2; color: var(--surface-strong); min-width: 0; overflow: hidden; white-space: nowrap;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;flex-shrink:0;color:var(--surface-strong);"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg><span style="overflow: hidden; text-overflow: ellipsis;" title="Skills by Foundry"><span style="color: var(--surface-strong);">Skills</span> by <a href="#" style="color: var(--surface-strong); text-decoration: none; font-weight: 600;">Foundry</a></span></div>
+            </div>
+          </div>
+          <div style="padding: 12px 14px; flex: 1 1 auto; display: flex; flex-direction: column;">
+            <div style="min-height: 62px;">
+              <p style="font-size: 14px; line-height: 1.45; color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">Pulls structured tables, key/value fields and line items out of any PDF, scanned document or image — ready to map straight into your team's workflow.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 9px; margin-top: 11px;">
+              <div style="font-family: var(--font-sans); font-weight: 700; font-size: 16px; color: var(--ink); text-align: center;">Free</div>
+              <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn secondary" disabled style="opacity: 0.9; cursor: default;">Installed</button>
+                <a href="#" class="btn link">More details</a>
+              </div>
+            </div>
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-top: 14px;">
+              <div style="display: grid; gap: 5px;">
+                <span style="display: flex; align-items: center; gap: 6px; white-space: nowrap;"><span style="display: flex; gap: 1px;"><svg viewBox="0 0 24 24" fill="#f5a623" style="width:12px;height:12px;"><path d="m12 2 3 6.5 7 .9-5 4.8 1.3 7L12 18l-6.6 3.2L6.7 14l-5-4.8 7-.9Z"/></svg><svg viewBox="0 0 24 24" fill="#f5a623" style="width:12px;height:12px;"><path d="m12 2 3 6.5 7 .9-5 4.8 1.3 7L12 18l-6.6 3.2L6.7 14l-5-4.8 7-.9Z"/></svg><svg viewBox="0 0 24 24" fill="#f5a623" style="width:12px;height:12px;"><path d="m12 2 3 6.5 7 .9-5 4.8 1.3 7L12 18l-6.6 3.2L6.7 14l-5-4.8 7-.9Z"/></svg><svg viewBox="0 0 24 24" fill="#f5a623" style="width:12px;height:12px;"><path d="m12 2 3 6.5 7 .9-5 4.8 1.3 7L12 18l-6.6 3.2L6.7 14l-5-4.8 7-.9Z"/></svg><svg viewBox="0 0 24 24" fill="#d0cbbd" style="width:12px;height:12px;"><path d="m12 2 3 6.5 7 .9-5 4.8 1.3 7L12 18l-6.6 3.2L6.7 14l-5-4.8 7-.9Z"/></svg></span><span style="font-family: var(--font-mono); font-size: 10px; color: var(--ink); font-weight: 700;">4.6</span><span style="font-family: var(--font-mono); font-size: 10px; color: var(--muted);">(124)</span></span>
+                <span style="font-family: var(--font-mono); font-size: 10px; color: var(--muted); white-space: nowrap;">880 installations</span>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none;">
+                <span style="display: flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 10px; color: var(--ink); white-space: nowrap;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:11px;height:11px;"><path d="M20 6 9 17l-5-5"/></svg>Compatible</span>
+                <span style="font-family: var(--font-mono); font-size: 10px; color: var(--muted); white-space: nowrap;">Updated 5 days ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ── Extension detail (modal) ─────────────────────────────── -->
   <div class="sect">
     <h2>II. Extension detail (modal)</h2>
