@@ -108,13 +108,13 @@
   <text x="362" y="245" font-family="ui-sans-serif,system-ui,sans-serif" font-size="8" fill="#30363d">optional</text>
 
   <!-- blog-post-idea  (category: idea) -->
-  <rect x="257" y="252" width="192" height="56" rx="6" fill="#1a1207" stroke="#e3b341" stroke-width="1.5"/>
+  <rect x="257" y="252" width="192" height="56" rx="6" fill="#161b22" stroke="#e6edf3" stroke-width="1.5"/>
   <text x="265" y="269" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="8" font-weight="600" fill="#d29922" letter-spacing="1">OBJECT TYPE</text>
+        font-size="8" font-weight="600" fill="#8b949e" letter-spacing="1">OBJECT TYPE</text>
   <text x="353" y="287" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="14" font-weight="700" fill="#e3b341">blog-post-idea</text>
+        font-size="14" font-weight="700" fill="#e6edf3">blog-post-idea</text>
   <text x="353" y="302" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace"
-        font-size="8" fill="#d29922">asset-blog:blog-post-idea</text>
+        font-size="8" fill="#8b949e">asset-blog:blog-post-idea</text>
 
   <!-- arrow → blog-post  (optional, dashed) -->
   <line x1="353" y1="308" x2="353" y2="326" stroke="#30363d" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-opt)"/>
@@ -161,40 +161,40 @@
         font-size="8" fill="#a371f7">agent-builder:agent-template</text>
 
   <!-- scrape-result  (report) -->
-  <rect x="522" y="192" width="158" height="56" rx="6" fill="#1a1207" stroke="#e3b341" stroke-width="1.5"/>
+  <rect x="522" y="192" width="158" height="56" rx="6" fill="#161b22" stroke="#e6edf3" stroke-width="1.5"/>
   <text x="530" y="209" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="8" font-weight="600" fill="#d29922" letter-spacing="1">OBJECT TYPE</text>
+        font-size="8" font-weight="600" fill="#8b949e" letter-spacing="1">OBJECT TYPE</text>
   <text x="601" y="227" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="13" font-weight="700" fill="#e3b341">scrape-result</text>
+        font-size="13" font-weight="700" fill="#e6edf3">scrape-result</text>
   <text x="601" y="242" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace"
-        font-size="8" fill="#d29922">agent-scrape:scrape-result</text>
+        font-size="8" fill="#8b949e">agent-scrape:scrape-result</text>
 
   <!-- research-result  (report) -->
-  <rect x="692" y="192" width="162" height="56" rx="6" fill="#1a1207" stroke="#e3b341" stroke-width="1.5"/>
+  <rect x="692" y="192" width="162" height="56" rx="6" fill="#161b22" stroke="#e6edf3" stroke-width="1.5"/>
   <text x="700" y="209" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="8" font-weight="600" fill="#d29922" letter-spacing="1">OBJECT TYPE</text>
+        font-size="8" font-weight="600" fill="#8b949e" letter-spacing="1">OBJECT TYPE</text>
   <text x="773" y="227" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="13" font-weight="700" fill="#e3b341">research-result</text>
+        font-size="13" font-weight="700" fill="#e6edf3">research-result</text>
   <text x="773" y="242" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace"
-        font-size="8" fill="#d29922">agent-research:research-result</text>
+        font-size="8" fill="#8b949e">agent-research:research-result</text>
 
   <!-- enrichment-result  (report) -->
-  <rect x="522" y="284" width="158" height="56" rx="6" fill="#1a1207" stroke="#e3b341" stroke-width="1.5"/>
+  <rect x="522" y="284" width="158" height="56" rx="6" fill="#161b22" stroke="#e6edf3" stroke-width="1.5"/>
   <text x="530" y="301" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="8" font-weight="600" fill="#d29922" letter-spacing="1">OBJECT TYPE</text>
+        font-size="8" font-weight="600" fill="#8b949e" letter-spacing="1">OBJECT TYPE</text>
   <text x="601" y="319" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="12" font-weight="700" fill="#e3b341">enrichment-result</text>
+        font-size="12" font-weight="700" fill="#e6edf3">enrichment-result</text>
   <text x="601" y="334" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace"
-        font-size="8" fill="#d29922">agent-enrichment:enrichment-result</text>
+        font-size="8" fill="#8b949e">agent-enrichment:enrichment-result</text>
 
   <!-- ross-run  (report) -->
-  <rect x="692" y="284" width="162" height="56" rx="6" fill="#1a1207" stroke="#e3b341" stroke-width="1.5"/>
+  <rect x="692" y="284" width="162" height="56" rx="6" fill="#161b22" stroke="#e6edf3" stroke-width="1.5"/>
   <text x="700" y="301" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="8" font-weight="600" fill="#d29922" letter-spacing="1">OBJECT TYPE</text>
+        font-size="8" font-weight="600" fill="#8b949e" letter-spacing="1">OBJECT TYPE</text>
   <text x="773" y="319" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="14" font-weight="700" fill="#e3b341">ross-run</text>
+        font-size="14" font-weight="700" fill="#e6edf3">ross-run</text>
   <text x="773" y="334" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace"
-        font-size="8" fill="#d29922">agent-ross-index:ross-run</text>
+        font-size="8" fill="#8b949e">agent-ross-index:ross-run</text>
 
   <!-- ── Legend ───────────────────────────────────────────────── -->
   <rect x="518" y="380" width="346" height="94" rx="6" fill="#161b22" stroke="#21262d" stroke-width="1"/>
@@ -208,13 +208,13 @@
   <rect x="534" y="422" width="10" height="10" rx="2" fill="#a371f7"/>
   <text x="550" y="432" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#8b949e">project</text>
   <!-- idea -->
-  <rect x="534" y="438" width="10" height="10" rx="2" fill="#d29922"/>
+  <rect x="534" y="438" width="10" height="10" rx="2" fill="#8b949e"/>
   <text x="550" y="448" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#8b949e">idea</text>
   <!-- content -->
   <rect x="630" y="406" width="10" height="10" rx="2" fill="#3fb950"/>
   <text x="646" y="416" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#8b949e">content</text>
   <!-- report -->
-  <rect x="630" y="422" width="10" height="10" rx="2" fill="#e3b341"/>
+  <rect x="630" y="422" width="10" height="10" rx="2" fill="#e6edf3"/>
   <text x="646" y="432" font-family="ui-sans-serif,system-ui,sans-serif" font-size="9" fill="#8b949e">report</text>
 
   <line x1="534" y1="456" x2="855" y2="456" stroke="#21262d" stroke-width="1"/>
