@@ -43,18 +43,16 @@ The runtime collects pre-run user input by emitting one AG-UI `INTERRUPT` event 
 **Rule 4 — human-in-the-loop (HITL) gates belong in `approvalPolicy.steps`, not only in taskSpec prose.**
 Declaring a human-in-the-loop gate only in the taskSpec text is not enforceable at runtime. All gates that pause execution for user approval must be registered in `approvalPolicy.steps` with a `riskClass` value. The taskSpec may describe the gate, but the `approvalPolicy` entry is authoritative.
 
-**Rule 5 — `hitlScreens` lists the x-renderer IDs this agent may produce.**
-When the agent emits a HITL state with a custom renderer, the `hitlScreens` array in the agent template must declare that renderer ID. This is how the UI knows which review screens to load. Both pre-run setup-field interrupts (Rule 3a) and mid-run HITL interrupts resolve through the same `fieldRendererRegistry`, so a single `hitlScreens` list covers both surfaces.
+**Rule 5 — A step that asks a person is declared, and core draws it.**
+Declare what the step asks on its `InputMessageNode`: a review, a choice or a form. Core draws it with its own components, a choice and a decision form through agent-to-UI (A2UI). Do not write a custom renderer for a step and do not list one in `hitlScreens`. The extension checks report a step screen component that an extension declares in `cinatra.fieldRenderers` (`scripts/extensions/lib/conformance-rules.mjs`). See "Steps That Ask a Person" below.
 
 ---
 
 ## Collecting User Inputs — AG-UI INTERRUPT Pattern
 
-Cinatra collects pre-run input from users via the AG-UI
-`INTERRUPT` protocol — the same mechanism that handles mid-run HITL approvals. A
-single code path serves both surfaces: the workspace `AgenticRunPanel` and the
-The retired chat panel also consumed the same INTERRUPT event stream
-via `fieldRendererRegistry.resolve("hitl-field", schema, context)`.
+Cinatra collects the missing required inputs of an agent before its flow starts.
+It uses the AG-UI `INTERRUPT` event, the same event that a paused step uses, and
+draws each input with core's generic schema form.
 
 ### Rule I.1: Define `inputSchema.required` for fields the user must supply
 
@@ -87,30 +85,14 @@ agent's main task.
 At execution start, the runtime emits INTERRUPT for `company_website` first,
 then (after approval) for `outreach_goal`, then dispatches to the agent worker.
 
-### Rule I.2: Use `x-renderer` only when a custom UI is required
+### Rule I.2: Declare the input, not its screen
 
-Most fields (string, number, boolean, enum, URL, email) render with the default
-`SchemaFieldRenderer` — a generic shadcn-based form widget. No custom code
-needed.
+The generic schema form draws an input from its schema. String, number, boolean,
+enum, URL and email fields need no code. Give the input a `title` and a
+`description`, and `"format": "multiline"` for a long text.
 
-When a field requires a specialized UI (e.g. a Gmail sender picker, a
-contact-source selector), add `"x-renderer": "<renderer-id>"` to the sub-schema.
-The renderer must be registered in
-`packages/agents/src/register-default-renderers.ts`:
-
-```json
-{
-  "sender": {
-    "type": "object",
-    "x-renderer": "@cinatra-agents/email-outreach:gmail-sender"
-  }
-}
-```
-
-The renderer id format is `@<package>:<kebab-name>`. Priority 80-100 for custom
-renderers (100 is highest). The built-in fallback
-`@cinatra-ai/agent-builder:schema-field-fallback` sits at priority 1 and activates
-only when no custom renderer matches.
+Do not write a renderer for an input and do not set `x-renderer` on it, also not
+to group the inputs in one form.
 
 ### Rule I.3: Use `x-hidden: true` for fields the user never sees
 
@@ -151,22 +133,16 @@ migrating older templates can recognise unsupported vocabulary:
 
 The runtime emission is in `packages/agents/src/execution.ts` (the
 setup interrupt loop, inserted after `assertOrchestratorReady(template)` and
-before the LangGraph/orchestrator/agentic/deterministic dispatch branches).
+before the run is dispatched).
 The value persistence is in
 `packages/agents/src/review-task-actions.ts`
 (`approveReviewTaskInternal` — merges `values` into
 `agent_runs.inputParams[fieldName]` when
 `planned_action.provenance.kind === "setup_field"`). The setup-branch resume
-dispatcher sits in `packages/agents/src/resume.ts`; it compare-and-swaps
+dispatcher sits in `packages/agents/src/resume-run-from-setup-approval.ts`; it compare-and-swaps
 the run status from `pending_approval` back to `queued` and re-enters
 `runAgentBuilderExecutionJob` so the setup loop runs again against the updated
 `run.inputParams`.
-
-The renderer registry lives in
-`packages/agents/src/field-renderer-registry.ts` and the default
-entries — including the `@cinatra/agent-builder:schema-field-fallback` entry —
-are declared in
-`packages/agents/src/register-default-renderers.ts`.
 
 ---
 
@@ -232,107 +208,61 @@ binding is the one thing that legitimately differs.)
 
 ---
 
-## Mid-Run HITL Pattern
+## Steps That Ask a Person
 
-Use mid-run HITL gates when your orchestrator needs sequential human approval checkpoints between deterministic stages (e.g. approve recipients before generating drafts, approve drafts before sending). Each gate pauses the LangGraph run, emits an AG-UI INTERRUPT, and waits for the user to approve or reject.
+Use a step that asks a person when the flow needs an answer before it goes on: a review of an artifact, a pick from a list, or a few fields to fill. The step is an `InputMessageNode` in the root flow of `cinatra/oas.json`. The run pauses there, core draws the step, and the person's answer is the output of the node.
 
 ### When to use
 
-- Your orchestrator chains 2+ stages where stage N+1 should only run after a human reviews stage N's output.
-- The operation at stage N+1 has a meaningful risk class (`draft_create`, `send_external_message`).
-- You need reject short-circuit: a rejection at any gate should stop the run cleanly.
+- Stage N+1 must run only after a person has reviewed the output of stage N.
+- The flow needs a pick or a value that no earlier step can supply.
 
-### Node topology: one interrupt per LangGraph node
+### Declare what the step asks
 
-> **Constraint (LangGraph Issue #6208):** A single LangGraph node can only emit one interrupt per execution step. Never put two `interrupt()` calls in the same node.
+Set `requiresApproval: true` and one declaration under the node's `metadata.cinatra`:
 
-Each HITL gate is a dedicated node produced by `build_hitl_gate` from `cinatra_sdk.hitl`:
+| The step asks for | Declaration | What core draws |
+|---|---|---|
+| A review of artifacts | `artifactReview.targetsInput`, the name of the run input that holds the artifacts | Core's review card |
+| A choice from a list | `choice`, with `surfaceGateInputs: true` | An A2UI choice surface |
+| A form | `inputMessageSchema`, a JSON Schema object with one property per field | An A2UI form surface when the form asks a decision, otherwise the generic schema form |
 
-```
-stage_0 → hitl_recipients_review → stage_2_generate_drafts → hitl_drafts_review → stage_3_ai_review → hitl_send_confirmation → stage_4_send → terminal_node
-```
-
-### Interrupt payload shape
-
-Every gate emits a payload with this shape:
+A choice step looks like this:
 
 ```json
 {
-  "xRenderer": "@cinatra-agents/email-recipients:output",
-  "schema": {
-    "type": "object",
-    "properties": { "approved": { "type": "boolean" } },
-    "required": ["approved"]
-  },
-  "values": { "campaignId": "<uuid>", "recipients": [...] }
-}
-```
-
-The `schema` is always `{approved: boolean}` — it drives the approve/reject buttons. The `values` dict carries the domain data the reviewer needs to see (recipients list, drafts list, send summary). `bearer_token` MUST NOT appear in `values`.
-
-### approvalPolicy.steps mapping
-
-Each gate corresponds to an entry in the agent template's `approvalPolicy.steps` array:
-
-```json
-{
-  "approvalPolicy": {
-    "steps": [
-      { "stepNumber": 2, "riskClass": "read_only",             "requiresApproval": true },
-      { "stepNumber": 3, "riskClass": "draft_create",          "requiresApproval": true },
-      { "stepNumber": 5, "riskClass": "send_external_message", "requiresApproval": true }
-    ]
+  "component_type": "InputMessageNode",
+  "id": "pick-topic",
+  "name": "pick-topic",
+  "inputs": [{ "title": "candidates", "type": "array", "items": { "type": "object" } }],
+  "outputs": [{ "title": "picked", "type": "string" }],
+  "branches": ["next"],
+  "metadata": {
+    "cinatra": {
+      "requiresApproval": true,
+      "surfaceGateInputs": true,
+      "choice": {
+        "rowsFrom": "candidates",
+        "selection": "one",
+        "minSelected": 1,
+        "question": "Which topic?",
+        "submitLabel": "Use it",
+        "emptyText": "There is no topic to choose from.",
+        "errorText": "The topics cannot be read."
+      }
+    }
   }
 }
 ```
 
-The Python `build_hitl_gate(step_number=N, ...)` checks `approval_policy["steps"]` at runtime and **skips the interrupt entirely** when `requiresApproval` is false or the step entry is absent. This is how you disable a gate without deleting the node.
+The node names no renderer. Core builds the surface from the declaration with the components of its catalogue: `Column`, `Text`, `ChoicePicker`, `Button`, `CheckBox`, `TextField` and `DateTimeInput`.
 
-### Resume value contract
+### Two limits of a form
 
-When the user approves: `{ "approved": true, "approvedAt": "<ISO>" }` — orchestrator continues to the next stage node.
+- A yes/no field is part of a form surface only when the step gives it a value. Without one, the generic schema form draws the whole step.
+- A form that asks no decision is drawn by the generic schema form. A decision is a required string field with `"x-required": true` and its answers as `oneOf`, each exactly `{ "const", "title" }`.
 
-When the user rejects: `{ "approved": false }` — `build_hitl_gate` writes `state["rejected_at"] = <ISO>` and returns `{}`, which short-circuits all subsequent stage nodes (each checks `if state.get("rejected_at")`). The terminal node emits `{"status": "rejected"}` and the TS runner maps this to `updateAgentRunStatus(runId, "stopped")`.
-
-### TS graphInput enrichment
-
-> **Override-immunity rule:** Authoritative fields (`bearer_token`, `approval_policy`) MUST be placed AFTER the `...run.inputParams` spread in the graphInput literal so user-supplied inputParams cannot override them. JavaScript last-key-wins ensures the server-authoritative value always prevails.
-
-> LangGraph → Cinatra MCP calls no longer mint an OAuth Bearer.
-> The MCP server's `isLocalhostRequest()` (at `packages/mcp-server/src/index.tsx:255`)
-> treats `host.docker.internal`, `localhost`, `127.0.0.1`, and `::1` as loopback and
-> bypasses OAuth verification. `graphInput.bearer_token` is now always
-> the empty string `""` — the key is preserved because `llm_step.py` / `child_agent.py`
-> / `subgraph.py` read `state["bearer_token"]` and raise `ValueError` on a missing
-> key. The agent-to-agent (A2A) protocol path (`a2a_bearer_token`, scope `a2a:connect`) and the external-LLM
-> path (`buildLlmMcpServerTool`, configured public base URL → `/api/mcp`) still
-> require real Bearer tokens — those are NOT affected.
-
-```typescript
-const graphInput = {
-  prompt,
-  task_spec: template.taskSpec ?? "",
-  // ... other non-authoritative fields ...
-  ...(run.inputParams as Record<string, unknown>),  // user params FIRST
-  // --- AUTHORITATIVE (MUST come AFTER the spread) ---
-  bearer_token: "",                                  // localhost bypass — see note above
-  approval_policy: template.metadata?.cinatra?.approvalPolicy ?? null,  // REQ-114-APPROVAL-POLICY-READ
-};
-```
-
-### Common pitfalls
-
-- **P1: Two interrupts in one node** — LangGraph only surfaces the first. Use one `build_hitl_gate` node per gate. (See LangGraph Issue #6208.)
-- **P2: bearer_token in interrupt payload** — never include it in `values`. The token is for Python→MCP calls only; it never crosses to the browser.
-- **P5: authoritative fields before spread** — if `bearer_token` or `approval_policy` appear before `...run.inputParams` in graphInput, user-supplied keys silently override them. Always place them after.
-- **P6: status=rejected not mapped to stopped** — the terminal node emits `{status: "rejected"}`; the TS runner must map this to `updateAgentRunStatus(runId, "stopped")` or the run stays `running` forever.
-- **P8: OrchestratorState missing required fields** — TypedDict must declare `approval_policy`, `bearer_token`, `rejected_at`, `status`, and all stage-output fields used in routing conditions.
-
-### Reference implementation
-
-- `agents/email-outreach/SKILL.md` — interrupt payload shapes per stage
-- `packages/langgraph-agents/graphs/orchestrator_v1.py` — 10-node StateGraph with `build_hitl_gate`
-- `packages/agent-ui-protocol/src/a2ui-translator.ts` — agent-to-UI (A2UI) protocol translators for the 3 mid-run surfaces
+See [A2UI usage in Cinatra](../../references/platform/a2ui-usage.md) for every key of the three declarations, the fields of a form and the catalogue.
 
 ---
 
