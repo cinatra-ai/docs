@@ -1,222 +1,165 @@
-# A2UI v0.9 Usage in Cinatra
+# A2UI Usage in Cinatra
 
 ## Overview
 
-agent-to-UI (A2UI) protocol is a declarative UI payload format carried **inside** Agent-User Interaction Protocol (AG-UI) `STATE_SNAPSHOT` events. It is distinct from AG-UI itself:
+Agent-to-UI (A2UI) is a declarative format for user interface surfaces. Cinatra uses it to draw the steps in which an agent asks a person for input. The agent declares what a step asks, core builds the surface from that declaration, and core's own components draw it. An agent ships no screen component and names no renderer for a step.
 
-| Layer | Role | Transport |
-|-------|------|-----------|
-| **AG-UI** | Streaming lifecycle transport | server-sent events (SSE) / WebSocket |
-| **A2UI** | Declarative UI surface description | Payload inside `STATE_SNAPSHOT` |
+| Layer | Role |
+|-------|------|
+| **Agent-User Interaction Protocol (AG-UI)** | The events of a run, among them the `INTERRUPT` of a paused step |
+| **A2UI** | The surface of a paused step: its components and its data |
 
-A2UI v0.9 is implemented by the spec at `packages/agent-ui-protocol/src/a2ui-spec.ts`.
-
----
-
-## Architecture
-
-```
-Execution worker
-  └─ AgUiAdapter          (AG-UI lifecycle calls)
-  └─ A2UiAdapter          (A2UI surface creation/deletion)
-       └─ publishA2UiEvent → Redis Streams → client STATE_SNAPSHOT
-```
-
-`A2UiAdapter` is wired alongside the AG-UI adapter via `DualAdapterDispatch`
-at the interrupt-emission sites in `packages/agents/src/execution.ts` (the
-per-execution-path files it used to be wired in — agentic execution, LangGraph
-execution, agentic resume — were deleted along with those execution paths).
-Run lifecycle events such as `RUN_STARTED` remain AG-UI-only.
+Core uses the A2UI 1.0 message format (`packages/agent-ui-protocol/src/a2ui-messages.ts`).
 
 ---
 
-## Grouped Setup Form — Email Outreach
+## How a step reaches the screen
 
-The first concrete A2UI use case collapses sequential per-field human-in-the-loop (HITL) setup interrupts into a single grouped form.
+```
+The run pauses at a step
+  └─ the pause handler reads the step's declaration
+       ├─ AgUiAdapter → INTERRUPT event
+       └─ A2UiAdapter → createSurface, updateComponents, updateDataModel
+             └─ the run's event stream → surface reader → surface renderer
+```
 
-### How it activates
+- The pause handler is `handleWayflowTaskState` in `packages/agents/src/execution.ts`. It gives the pause to both adapters through `DualAdapterDispatch`.
+- The adapter is `A2UiAdapter` in `packages/agent-ui-protocol/src/a2ui-adapter.ts`. It publishes the messages of a surface in order.
+- The browser receives the messages on the run's stream as the server-sent event `a2ui`.
+- The surface reader, `readA2UiSurface` in `packages/agent-ui-protocol/src/a2ui-surface-reader.ts`, checks the messages. It accepts only the components of the catalogue. A surface with anything else is not drawn in part: the person sees one line that says the view could not be rendered.
+- The surface renderer, `packages/agents/src/a2ui-surface-renderer.tsx`, draws the accepted components.
 
-1. Add `"x-renderer": "@cinatra-ai/agent-builder:grouped-setup-form"` to **any one** of the agent's setup fields in `agent.json`.
-2. `execution.ts` checks `agentOptsIntoGrouped = pendingFields.some(f => properties[f]?.["x-renderer"] === GROUPED_SETUP_FORM_RENDERER_ID)`.
-3. When `pendingFields.length >= 2` **and** `agentOptsIntoGrouped` is true → grouped path. Otherwise → per-field path.
+A review step does not take this road. See [Review](#review).
 
-### Agent JSON example
+---
+
+## The three declarations
+
+A step that asks a person is an `InputMessageNode` in the root flow of `cinatra/oas.json`. It carries `requiresApproval: true` and one of these declarations under `metadata.cinatra`:
+
+| The step asks for | Declaration | What core draws |
+|---|---|---|
+| A review of artifacts | `artifactReview.targetsInput` | Core's review card |
+| A choice from a list | `choice`, with `surfaceGateInputs: true` | A choice surface |
+| A form | `inputMessageSchema` | A form surface when the form asks a decision, otherwise the generic schema form |
+
+### Review
+
+`targetsInput` names the run input that holds the artifacts to review. Its value is a list of objects with an `artifactId` and a `representationRevisionId`.
 
 ```json
 {
-  "inputSchema": {
-    "properties": {
-      "offeringCompanyWebsite": {
-        "type": "string",
-        "format": "uri",
-        "title": "Company website",
-        "x-renderer": "@cinatra-ai/agent-builder:grouped-setup-form"
-      }
-    }
+  "requiresApproval": true,
+  "artifactReview": { "targetsInput": "review_targets" }
+}
+```
+
+The pause raises the review and hands on a reference to it. Core's review card draws the artifact and the decision. The step publishes no A2UI surface.
+
+### Choice
+
+```json
+{
+  "requiresApproval": true,
+  "surfaceGateInputs": true,
+  "choice": {
+    "rowsFrom": "candidates",
+    "selection": "one",
+    "minSelected": 1,
+    "question": "Which one?",
+    "submitLabel": "Use it",
+    "emptyText": "There is nothing to choose from.",
+    "errorText": "The list cannot be read."
   }
 }
 ```
 
-Only **one field** needs the annotation — it is the opt-in signal, not a per-field decoration.
+| Key | Meaning |
+|---|---|
+| `rowsFrom` | The input of the step that holds the rows. Each row is `{ "id", "title", "detail" }`. `detail` is optional. Each `id` occurs once. |
+| `selection` | `one` or `several`. |
+| `minSelected` | The fewest rows the person must pick. At most 1 when `selection` is `one`. |
+| `question` | The text above the rows. |
+| `submitLabel` | The label of the surface's submit button. The step card on the run page draws its own **Continue** in place of that button. |
+| `emptyText` | The text for an empty list. |
+| `errorText` | The text for a value that is not a list of rows, and for a list with fewer rows than `minSelected`. |
+| `retryValue` | Optional. The answer that asks the flow to read the list again. With it, a list that cannot be read offers **Try again**. The compiler checks that the flow leads that answer back to the step. |
 
-### What the renderer does
+The compiler refuses any other key. It also refuses a choice on a step that is not in the root flow's own `nodes`, on a step without `surfaceGateInputs: true`, and on a step that declares a review.
 
-`GroupedSetupFormRenderer` (priority 50 in `register-default-renderers.ts`):
+### Form
 
-- Iterates `schema.properties` in order: required fields first, then optional.
-- Delegates each field to `fieldRendererRegistry.resolve()` (same resolver as `AgenticRunPanel`) or falls back to `SchemaFieldRenderer`.
-- Wraps each sub-renderer in a react-hook-form `<Controller>` so sub-renderer `onChange` buffers into form state — it does **not** call the outer `onChange` per keystroke.
-- Strips `x-renderer === grouped-setup-form` from the marker field's schema before sub-renderer resolution to prevent recursive matching.
-- A single **"Save & start run"** button at the bottom submits the whole form via `form.handleSubmit → onChange(mergedValues)`.
-- Uses `useEffect(() => form.reset(value ?? {}), [form, value])` to keep react-hook-form `defaultValues` in sync with upstream prop changes after mount.
-- Uses `useWatch({ control: form.control })` (not `form.watch()`) to build `subContext.allFieldValues` without broad re-render churn.
+`inputMessageSchema` is a JSON Schema object with one property per field.
 
-### `hideSubmit` prop
+```json
+{
+  "requiresApproval": true,
+  "inputMessageSchema": {
+    "type": "object",
+    "title": "Publish",
+    "properties": {
+      "when": {
+        "type": "string",
+        "title": "When?",
+        "x-required": true,
+        "oneOf": [
+          { "const": "now", "title": "Now" },
+          { "const": "later", "title": "Later" }
+        ]
+      },
+      "note": { "type": "string", "title": "Note", "format": "multiline" }
+    },
+    "required": ["when"]
+  }
+}
+```
 
-Sub-renderers receive `hideSubmit={true}`. `SchemaFieldRenderer` and `FollowUpCadenceFieldRenderer` honour this by suppressing their internal Continue button. Custom renderers (`gmail-sender`, `cta`, `contact-source-selector`) are assumed safe in grouped mode — they expose their value via controlled `value + onChange` and have no standalone submit action.
+A form surface can hold these fields:
+
+| Field | Declaration |
+|---|---|
+| Short text | `"type": "string"` |
+| Long text | `"type": "string"` with `"format": "multiline"` |
+| Yes or no | `"type": "boolean"`, when the step gives the field a value |
+| Read-only fact | `"type": "string"` with `"readOnly": true`; it shows the text the step gives it |
+| Decision | `"type": "string"` with `"x-required": true`, listed in `required`, and its answers as `oneOf`, each exactly `{ "const", "title" }`; at most one per form |
+
+Two limits decide which form the person sees:
+
+- **A yes/no field needs a value.** When the step gives a `boolean` field neither `true` nor `false`, core builds no form surface. The generic schema form draws the whole step.
+- **The form surface takes over only for a decision.** A form that asks no decision is drawn by the generic schema form.
+
+A field outside the table, for example a number, also leaves the whole step to the generic schema form. The rule is `readSchemaFieldGateForm` in `packages/agents/src/hitl-gate-submit.ts`.
 
 ---
 
-## Idempotency contract
+## The component catalogue
 
-`createSurface` with the same `surfaceId` emitted more than once (e.g., on resume/retry) must be treated as a **no-op** by consumers. The current Redis Streams TTL provides cleanup for stale surfaces.
+`A2UI_SURFACE_CATALOGUE` in `packages/agent-ui-protocol/src/a2ui-surface-reader.ts` declares the components a surface can use. Its default part has seven:
 
----
+| Component | Use |
+|---|---|
+| `Column` | Places its children one below the other |
+| `Text` | A text, as `body` or `caption` |
+| `ChoicePicker` | One pick or several picks from a list |
+| `Button` | Sends the answer |
+| `CheckBox` | A yes/no field |
+| `TextField` | Short text, long text or a number |
+| `DateTimeInput` | A date |
 
-## Future adoption candidates
-
-The following agents and workflows could adopt grouped setup via the same `x-renderer` annotation mechanism, requiring no backend changes:
-
-| Agent / Workflow | Setup fields today | Grouped benefit |
-|-----------------|-------------------|-----------------|
-| `email-drafts` | 2–3 fields | Minor friction reduction |
-| `email-recipients` | 2 fields | Small win |
-| Future onboarding wizard | 4–6 fields | High value — multi-step replaced by one form |
-| Any agent with ≥ 3 required setup fields | ≥ 3 | Standard pattern to adopt |
-
-To adopt: add `"x-renderer": "@cinatra-ai/agent-builder:grouped-setup-form"` to one field in the agent's `inputSchema`, bump `packageVersion` in `agent.json`.
+Its `custom` part is empty. An agent does not name these components: core chooses them from the declaration. Core's choice and form surfaces use all of them except `DateTimeInput`.
 
 ---
 
-## Mid-Run HITL Surfaces
+## Surface lifecycle
 
-Four mid-run review screens use the A2UI layer. Unlike the grouped setup form (which fires before the run starts), these surfaces fire during an already-running agent execution when the runtime emits a mid-run interrupt.
-
-### Overview
-
-A2UI v0.9 has no DataTable primitive. Mid-run review screens use: `Column` wrapping a title `Text`, a `List` with a row template (or a `Card` for summary views), and a `Row` of Approve + Reject `Button` components.
-
-The four translator functions in `packages/agent-ui-protocol/src/a2ui-translator.ts` build these trees and are keyed in `MID_RUN_TRANSLATORS` (`packages/agent-ui-protocol/src/a2ui-adapter.ts`) by xRenderer ID. Three of them are also re-exported via `server.ts`; the follow-ups translator is consumed only through the adapter's dispatch table.
-
-### Recipe 1: Row-table — Recipients Review
-
-xRenderer: `@cinatra-ai/email-recipient-selection-agent:output`
-Translator: `translateRecipientsOutputToA2Ui`
-
-```typescript
-// Abbreviated component tree
-Column([
-  Text("Review Recipients", { variant: "heading" }),
-  List({
-    items: recipients.map(r => ({
-      id: r.email,
-      cells: [Text(r.name), Text(r.email), Text(r.company ?? "—")],
-    })),
-    rowTemplate: "three-column",
-  }),
-  Row([
-    Button("Approve", { action: { event: { name: "approve_review_task",
-      context: { reviewTaskId: { literal: reviewTaskId }, values: { literal: { approved: true } } } } } }),
-    Button("Reject",  { action: { event: { name: "reject_review_task",
-      context: { reviewTaskId: { literal: reviewTaskId }, values: { literal: { approved: false } } } } } }),
-  ]),
-])
-```
-
-### Recipe 2: Card-list — Drafts Review
-
-xRenderer: `@cinatra-ai/email-drafting-agent:output`
-Translator: `translateDraftsOutputToA2Ui`
-
-```typescript
-Column([
-  Text("Review Email Drafts", { variant: "heading" }),
-  List({
-    items: drafts.map(d => ({
-      id: d.id,
-      cells: [Text(d.recipientEmail ?? ""), Text(d.subject), Text(d.body.slice(0, 120) + "…")],
-    })),
-  }),
-  Row([
-    Button("Approve", { action: { event: { name: "approve_review_task",
-      context: { reviewTaskId: { literal: reviewTaskId }, values: { literal: { approved: true } } } } } }),
-    Button("Reject",  { action: { event: { name: "reject_review_task",
-      context: { reviewTaskId: { literal: reviewTaskId }, values: { literal: { approved: false } } } } } }),
-  ]),
-])
-```
-
-### Recipe 3: Summary card — Send Confirmation
-
-xRenderer: `@cinatra-ai/email-delivery-agent:output`
-Translator: `translateSendOutputToA2Ui`
-
-```typescript
-Column([
-  Text("Confirm Send", { variant: "heading" }),
-  Card([
-    Text(`Recipients: ${summary.recipientCount ?? "—"}`),
-    Text(`Drafts ready: ${summary.draftCount ?? "—"}`),
-  ]),
-  Text("This action sends real emails and cannot be undone.", { variant: "warning" }),
-  Row([
-    Button("Send now", { action: { event: { name: "approve_review_task",
-      context: { reviewTaskId: { literal: reviewTaskId }, values: { literal: { approved: true } } } } } }),
-    Button("Cancel",   { action: { event: { name: "reject_review_task",
-      context: { reviewTaskId: { literal: reviewTaskId }, values: { literal: { approved: false } } } } } }),
-  ]),
-])
-```
-
-### Recipe 4: Card-list — Follow-ups Review
-
-xRenderer: `@cinatra-ai/email-follow-up-agent:output`
-Translator: `translateFollowupsOutputToA2Ui`
-
-Same card-list + Approve/Reject pattern as the drafts review: a `Column` with a title, a summary `Text` ("N follow-up drafts ready"), a vertical `List` of `Card`s (timing caption, subject, body), and the Approve/Reject `Row`.
-
-### Approve/Reject Button action contract
-
-Both buttons use the `action.event` pattern:
-
-| Button | `action.event.name` | `context.values.literal` |
-|--------|---------------------|--------------------------|
-| Approve | `"approve_review_task"` | `{ "approved": true }` |
-| Reject  | `"reject_review_task"`  | `{ "approved": false }` |
-
-The `reviewTaskId` rides in the same event context (`context.reviewTaskId.literal`); on the TS side the approval flow goes through the `approveReviewTask` / `rejectReviewTask` server actions (`packages/agents/src/actions.ts`), whose core logic is `approveReviewTaskInternal` in `review-task-actions.ts`.
-
-### Surface lifecycle (known limitation)
-
-HITL surfaces created during a mid-run gate currently linger until Redis Streams TTL expires. `AgentUIAdapter.onResume` does not yet accept a `reviewTaskId` argument to delete the surface on resume. This is acceptable for now because no A2UI native client renders these surfaces yet; only the workspace `AgenticRunPanel` consumes the INTERRUPT event stream directly via `fieldRendererRegistry`.
-
-### Dispatch table
-
-`MID_RUN_TRANSLATORS` (module-level in `a2ui-adapter.ts`) maps xRenderer IDs to translator functions:
-
-```typescript
-const MID_RUN_TRANSLATORS: Record<string, MidRunTranslator> = {
-  "@cinatra-ai/email-recipient-selection-agent:output": translateRecipientsOutputToA2Ui,
-  "@cinatra-ai/email-drafting-agent:output": translateDraftsOutputToA2Ui,
-  "@cinatra-ai/email-follow-up-agent:output": translateFollowupsOutputToA2Ui,
-  "@cinatra-ai/email-delivery-agent:output": translateSendOutputToA2Ui,
-};
-```
-
-`onInterrupt` checks this table first; grouped-setup-form interrupts fall through to the existing handler.
+- The surface of a paused step has the id `<run id>:hitl:<review task id>`.
+- When the same adapter publishes a surface again, it leaves out the second `createSurface` and publishes the updates only.
+- The end of the run ends every surface of the run in the browser.
+- A message above the byte bound is not published. A choice then shows its `errorText`, and a form falls back to the generic schema form.
 
 ---
 
-## A2UI surface cleanup
+## Inputs before the run starts
 
-HITL-specific A2UI surfaces are currently cleaned up by Redis Streams TTL. Explicit deletion on resume is deferred because `AgentUIAdapter.onResume` does not yet accept a `reviewTaskId`.
+The required inputs of an agent are not step screens. Core asks for a missing one before the flow starts and draws it with the generic schema form. See [Collecting user inputs](../../guides/developer/agent-development.md#collecting-user-inputs--ag-ui-interrupt-pattern).
