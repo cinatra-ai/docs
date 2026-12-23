@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app.html",
-  "contentHash": "sha256:c959a23aca9f3b893c31844ba2a7d5b727054fec71dd2add094fcec3f4d608e1",
+  "contentHash": "sha256:2f37d4a94bc769822f17c17f0b90b255d63343853beb78bb1667b24e89b8786f",
   "surfaces": [
     {
       "id": "status-pills",
