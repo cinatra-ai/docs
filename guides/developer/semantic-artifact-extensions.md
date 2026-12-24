@@ -33,11 +33,17 @@ with the host's generic renderer, exactly as before. See
 ```
 extensions/cinatra-ai/<slug>-artifact/
 ├── package.json                       ← cinatra.kind:"artifact" + manifest
-├── src/index.ts                       ← typed manifest export (mirror of package.json)
+└── src/index.ts                       ← typed manifest export (mirror of package.json)
+
+extensions/cinatra-ai/<slug>-matcher-skill/
+├── package.json                       ← cinatra.kind:"skill", cinatra.skillRole:"matcher"
 └── skills/
     └── <slug>-matcher/
         └── SKILL.md                   ← bytes-only classifier prompt
 ```
+
+The matcher skill is a package of its own: an install refuses a `SKILL.md`
+in a package that is not a skill package.
 
 The `<slug>` is the extension's package-name slug — e.g.
 `marketing-icp-artifact` for `@cinatra-ai/marketing-icp-artifact`.
@@ -56,12 +62,22 @@ The `<slug>` is the extension's package-name slug — e.g.
   "cinatra": {
     "apiVersion": "cinatra.ai/v1",
     "kind": "artifact",
+    "dependencies": [
+      {
+        "packageName": "@cinatra-ai/<slug>-matcher-skill",
+        "kind": "skill",
+        "role": "matcher",
+        "edgeType": "runtime",
+        "versionConstraint": { "kind": "semver-range", "range": "*" },
+        "requirement": "required"
+      }
+    ],
     "artifact": {
       "accepts": {
         "file": { "mimeTypes": ["text/markdown", "application/pdf"] }
       },
       "skills": {
-        "matchers": ["@cinatra-ai/<slug>-artifact:<slug>-matcher"]
+        "matchers": ["@cinatra-ai/<slug>-matcher-skill:<slug>-matcher"]
       },
       "matcherConfidenceThreshold": 0.7
     }
@@ -78,7 +94,7 @@ import type { SemanticArtifactManifest } from "@cinatra-ai/sdk-extensions";
 
 export const <camelSlug>ArtifactManifest: SemanticArtifactManifest = {
   accepts: { file: { mimeTypes: ["text/markdown", "application/pdf"] } },
-  skills: { matchers: ["@cinatra-ai/<slug>-artifact:<slug>-matcher"] },
+  skills: { matchers: ["@cinatra-ai/<slug>-matcher-skill:<slug>-matcher"] },
   matcherConfidenceThreshold: 0.7,
 };
 ```
@@ -103,10 +119,11 @@ The matcher skill id MUST be the full
 
 ```
 ✗ "marketing-icp-matcher"
-✓ "@cinatra-ai/marketing-icp-artifact:marketing-icp-matcher"
+✓ "@cinatra-ai/marketing-icp-matcher-skill:marketing-icp-matcher"
 ```
 
-`<skillDirSlug>` is the on-disk directory name under `skills/`. Stick
+`<packageName>` is the name of the skill package, and `<skillDirSlug>` is the
+directory name under its `skills/`. Stick
 to the convention `<slug-without-artifact>-matcher` to keep the
 contract pinnable.
 
@@ -124,7 +141,7 @@ draft → eligible lives in the Stage F library UI (follow-on slice).
 
 ## Matcher SKILL.md
 
-`skills/<slug>-matcher/SKILL.md` is the LLM classifier's SYSTEM
+`skills/<slug>-matcher/SKILL.md` in the skill package is the LLM classifier's SYSTEM
 PROMPT. The runtime supplies the USER prompt
 ("Classify the attached artifact. Decide whether it is a
 \"<packageName>\" work product. Respond ONLY with JSON: …") plus the
@@ -177,11 +194,10 @@ via PRODUCER-asserted paths instead of bytes-only matchers.
 ## Workspace registration
 
 `extensions/cinatra-ai/*-artifact/` is in `pnpm-workspace.yaml`. After
-adding a new artifact extension, run `corepack pnpm install` and the
-package is picked up by:
+adding a new artifact extension and its matcher skill package, run
+`corepack pnpm install` and they are picked up by:
 
-1. Boot scan (`extensions-dev-watcher.ts`) — registers the matcher
-   skill into the catalog via `registerColocatedWorkspaceSkills`.
+1. The skill scan — finds the matcher skill in its skill package.
 2. Object-registry bridge — registers the manifest as a semantic
    artifact descriptor on `objectTypeRegistry`.
 3. Matcher runtime — queues a classification pass against any
@@ -209,7 +225,7 @@ per-type UI knowledge. Now the view ships from the type's own package.
   "apiVersion": "cinatra.ai/v1",
   "artifact": {
     "accepts": { "file": { "mimeTypes": ["application/pdf"] } },
-    "skills": { "matchers": ["@cinatra-ai/<slug>-artifact:<slug>-matcher"] },
+    "skills": { "matchers": ["@cinatra-ai/<slug>-matcher-skill:<slug>-matcher"] },
     "ui": {
       "abiVersion": 1,
       "sdkAbiRange": "^2.4.0",
