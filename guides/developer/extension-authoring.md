@@ -29,7 +29,7 @@ Whatever your kind, the same cross-kind machinery applies. The per-kind guides r
 
 ### The package and its manifest files
 
-An extension is a versioned, scoped npm-style package. The directory name equals the unscoped package name (1:1, kebab-case), with the kind at the end so the registry reads as a noun phrase: `extensions/<scope>/<slug>-<kind>/`. You author two things: the `package.json` `cinatra` block, and the kind payload (`cinatra/oas.json`, `skills/<slug>/SKILL.md`, the `artifact` descriptor block, or the connector `src/`). An agent also has a runtime marker, `.cinatra-published.json`. The host writes it into the agent's directory when it materializes the agent package; you do not author it, and publishing does not write it.
+An extension is a versioned, scoped npm-style package. The directory name equals the unscoped package name (1:1, kebab-case), with the kind at the end so the registry reads as a noun phrase: `extensions/<scope>/<slug>-<kind>/`. You author two things: the `package.json` `cinatra` block, and the kind payload (`cinatra/oas.json`, `skills/<slug>/SKILL.md`, the `artifact` descriptor block, or the connector's server entry). An agent also has a runtime marker, `.cinatra-published.json`. The host writes it into the agent's directory when it materializes the agent package; you do not author it, and publishing does not write it.
 
 Author the manifest under the `package.json` `cinatra` block:
 
@@ -78,7 +78,7 @@ Declare dependencies **by capability, not by concrete provider** — an email-de
 
 ### Built artifacts — what you publish
 
-**You author in TypeScript source; the package you publish ships a BUILT artifact.** This matters for the connector kind (the one kind with a `serverEntry`): the marketplace runtime store activates built, Node-importable JavaScript only — a `.ts` source entry is refused at install. You do not hand-build this; publishing through the release workflow runs the canonical builder. The full normative contract is [The runtime-store `serverEntry` contract](../../references/platform/extension-server-entry-artifact.md).
+**The package you publish ships a BUILT server entry.** This matters for the connector kind (the one kind with a `serverEntry`): the marketplace runtime store activates built, Node-importable JavaScript only, and a `.ts` source entry is refused at install. The scaffolded entry is already JavaScript. If you write TypeScript or use a library, you build the entry yourself: see [Build the server entry](#build-the-server-entry-connector-only). The full normative contract is [The runtime-store `serverEntry` contract](../../references/platform/extension-server-entry-artifact.md).
 
 ### The README contract
 
@@ -124,7 +124,7 @@ Beyond the README, an extension can ship branded **listing assets** (à la WordP
 
 ### Local validation and the conformance gates
 
-Before publishing, satisfy the gates the platform holds every extension to:
+Before publishing, satisfy the gates the platform holds every extension to. Several of them run only in the Cinatra source tree; from your own repository, run the [conformance check](#check).
 
 - **`pnpm typecheck`** — the activation contract typechecks against the SDK.
 - **Naming conformance** — directory == unscoped package name, kind-at-end, and the scope the kind allows in the Cinatra source tree (see [Choose your package scope](#choose-your-package-scope)).
@@ -146,7 +146,90 @@ Follow the referenced layout and interaction patterns for any surface you ship �
 
 ---
 
-## 3. Go to your kind's guide
+## 3. From the scaffold to an installed package
+
+These are the steps between `cinatra create-extension` and a package that an instance installs.
+
+**Not yet released:** the templates described here are on the main branch of the command-line tool, not in its 0.1.8 release. A package scaffolded with 0.1.8 is laid out differently and can be refused at install. Until a newer release, run the tool from a clone of [cinatra-cli](https://github.com/cinatra-ai/cinatra-cli):
+
+```bash
+git clone https://github.com/cinatra-ai/cinatra-cli.git
+cd cinatra-cli && npm ci
+node bin/cinatra.mjs create-extension <kind> <name> --scope <scope> --dir <folder>
+```
+
+### Scaffold
+
+```bash
+cinatra create-extension <agent|connector|artifact|skill> <name> --scope <scope>
+```
+
+The tool adds the kind to the end of the name (`-skills` for a skill). Use your own scope. For a `skill` package the tool refuses a scope other than `@cinatra-ai` or one on its vendored list: scaffold it without `--scope`, then change `name` in `package.json` to your scope. `--assistant` adds an assistant declaration to an agent, and `--with-ui` adds a renderer to an artifact.
+
+### Fill in your kind
+
+- **agent** — in `cinatra/oas.json`, write the inputs, the outputs and the system prompt (the `data.system` field of the step that calls the model). The package holds no `SKILL.md`, because a `SKILL.md` installs only from a `skill` package. In the `cinatra` block of `package.json`, make `riskLevel`, `hasApprovalGates` and `toolAccess` match what the agent does, and keep the other fields the template sets.
+- **assistant** (`--assistant`) — also edit `cinatra/config.json`. Its `skillBundle` names a skill after your package, and the scaffold does not create that skill: ship it as a `skill` package or change the list.
+- **artifact** — describe your type in `cinatra.artifact.objectTypes` and the files it accepts in `cinatra.artifact.accepts`. Recognition of a file by its content needs a matcher skill in a separate `skill` package, which you name in the artifact's manifest and its dependencies: see [Authoring semantic artifact extensions](semantic-artifact-extensions.md).
+- **skill** — write the `SKILL.md` under `skills/`. Keep the folder name and the `name` in its frontmatter equal.
+- **connector** — write your provider in `register.mjs` and replace the capability id `example-capability`. List every host port you use in `cinatra.requestedHostPorts`, edit `cinatra.configSchema` and review `cinatra/config.json`. If the connector keeps no tables, remove `cinatra/migrations/` and `cinatra.migrationsDir`.
+
+A package installs only when every `required` entry of `cinatra.dependencies` is installed.
+
+### Check
+
+The scaffolded repository calls the shared conformance check on each pull request and on each push to `main`. To run the same check locally, run this in a Cinatra checkout with its dependencies installed:
+
+```bash
+node scripts/extensions/conformance-gate.mjs --package <path-to-your-package>
+```
+
+A pass does not prove that an instance accepts the package: the install runs gates of its own.
+
+### Build the server entry (connector only)
+
+The scaffolded entry, `register.mjs`, is plain JavaScript and imports no library, so `npm pack` on the folder is enough. An instance refuses a TypeScript entry and never runs `npm install` for a package (`src/lib/extension-package-store.ts`), so every library your entry imports must be inside the built entry. The builder of Cinatra puts libraries into the entry only when the entry is a TypeScript source file. It does not bundle a `.mjs` entry: it stops with an error when that entry imports a library, and an instance refuses a pack of the folder that lists the library under `dependencies`.
+
+To use a library, or to write TypeScript, change the entry to a source file:
+
+1. Move `register.mjs` to `src/register.ts`.
+2. In `package.json`, set `main` and both `exports` entries (`.` and `./register`) to `./src/register.ts`, and set `files` to `["src", "cinatra"]`. Keep `cinatra.serverEntry` as `./register`.
+3. In `tsconfig.json`, set `include` to `["src/**/*.ts"]`.
+4. Run `npm install <library>` in the package folder, so that the library is listed under `dependencies` and present in `node_modules`.
+5. In a Cinatra checkout with its dependencies installed, build, then pack the output folder:
+
+```bash
+node scripts/extensions/build-server-entry.mjs <path-to-your-package> --out <out-folder>
+cd <out-folder> && npm pack
+```
+
+The builder writes a `register.mjs` that holds the library into the output folder, points `cinatra.serverEntry` at it and removes `dependencies`. Import `@cinatra-ai/*` packages for types only, and reach the host through `ctx`.
+
+### Pack and sign
+
+```bash
+npm pack
+```
+
+For a connector that you built, pack the output folder, as above. `cinatra extensions submit <tarball.tgz>` sends the package to the marketplace for review. It needs a marketplace vendor token in `CINATRA_MARKETPLACE_VENDOR_TOKEN`. You do not sign your package, and this command does not sign it; a signature, when present, is attached by the marketplace publish channel. An instance trusts it only with the matching public key. See [Extension signing](extension-publishing.md#extension-signing-and-the-activation-trust-root).
+
+The scaffolded `release.yml` builds, packs and submits on a GitHub release tagged `v<version>`. It passes its secrets with `secrets: inherit`, which GitHub applies only when the calling repository is in the same organization or enterprise as the shared workflow. From another organization, use the commands above.
+
+### Install
+
+| Road | What an outside author gets |
+|---|---|
+| **Marketplace** — submit, review, then an admin installs it | A package with a signature the instance trusts installs. By default an instance refuses an unsigned package from the marketplace, whatever its kind. |
+| **Upload an extension** (`/configuration/extensions/upload`) — a package file or a public GitHub repository | The package is unsigned. An agent, artifact or skill installs and stays untrusted. |
+| The instance's own registry | Takes, unsigned, only a package under the instance's own scope that this instance published itself (`src/lib/extension-trust.ts`). |
+
+**An unsigned connector as scaffolded is refused.** Where an unsigned package is trusted (the upload road, the instance's own registry, or `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`), it still gets no host port without an admin approval, so a first install fails when `register(ctx)` uses one. A package that declares `cinatra.migrationsDir` also needs a verified signature (`src/lib/extension-install-pipeline.ts`). A signed connector with the scaffolded migrations folder installs.
+
+The install test of Cinatra scaffolds each kind and runs the install pipeline on it (`src/lib/__tests__/scaffolded-extension-install.test.ts`). It stands in the registry and the database, so it is not a test on a running instance, and it does not cover the upload road or the instance's own registry.
+
+---
+
+## 4. Go to your kind's guide
 
 Now follow the dedicated guide for what you are building:
 
