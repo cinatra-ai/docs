@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-extensions.html",
-  "contentHash": "sha256:ae65659105825fa14424663ab8dd878ac058a58b02701bbdfd8633e54dfab20f",
+  "contentHash": "sha256:8868e825496703ae6f0c73e5e2408e4fd13a1256d8d61aa5367f160b701439fe",
   "surfaces": [
     {
       "id": "extension-listing-grid",
