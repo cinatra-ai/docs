@@ -88,7 +88,7 @@
 
   <!-- Split arrows: left branch -->
   <path d="M 370,270 L 370,292 L 195,292 L 195,308"
-        stroke="#e3b341" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+        stroke="#e6edf3" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
   <!-- Split arrows: right branch -->
   <path d="M 550,270 L 550,292 L 730,292 L 730,308"
         stroke="#3fb950" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
@@ -99,12 +99,12 @@
   <!-- ── ROW 4: Two Tiers ─────────────────────────────── y 308–435 -->
 
   <!-- In-Process Tier (left) -->
-  <rect x="16" y="308" width="358" height="127" rx="5" fill="#1b1700" stroke="#e3b341" stroke-width="1.2"/>
+  <rect x="16" y="308" width="358" height="127" rx="5" fill="#161b22" stroke="#e6edf3" stroke-width="1.2"/>
   <text x="32" y="327" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="9" font-weight="600" fill="#e3b341" letter-spacing="1.5">IN-PROCESS TIER</text>
+        font-size="9" font-weight="600" fill="#e6edf3" letter-spacing="1.5">IN-PROCESS TIER</text>
   <text x="195" y="346" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif"
-        font-size="12" font-weight="700" fill="#d29922">@openai/agents · run() + RunHooks</text>
-  <line x1="32" y1="353" x2="358" y2="353" stroke="#332700" stroke-width="1"/>
+        font-size="12" font-weight="700" fill="#8b949e">@openai/agents · run() + RunHooks</text>
+  <line x1="32" y1="353" x2="358" y2="353" stroke="#30363d" stroke-width="1"/>
   <text x="32" y="369" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">• typed handoffs — inputFilter / outputType (Zod)</text>
   <text x="32" y="386" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">• RunHooks → HITL interception + budget tracking</text>
   <text x="32" y="403" font-family="ui-monospace,monospace" font-size="10" fill="#8b949e">• OpenTelemetry tracing built-in</text>
