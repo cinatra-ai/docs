@@ -55,6 +55,20 @@ If you provide no assets, the listing still renders: the card falls back through
 
 ---
 
+## Becoming a vendor
+
+A submission to the marketplace needs an approved vendor. An administrator applies from inside the instance:
+
+1. Open **Administration → Environment**, the **Registries** tab.
+2. On the **Become a vendor** card, select **Apply for vendor status**. If the instance has no marketplace login yet, the card says so and offers no application.
+3. Enter the vendor display name, choose the tier, answer whether you act as a trader, accept the vendor terms and submit. The application is for your instance namespace.
+
+A commercial application waits for a marketplace moderator. A free application is approved automatically if the terms you accepted are current, the account is not suspended, and the namespace is not reserved and not held by another approved vendor. An account holds one approved namespace.
+
+On a free approval the marketplace returns a publish token for the registry. The instance stores it encrypted and does not show it. It is not the value for `CINATRA_MARKETPLACE_VENDOR_TOKEN`: `cinatra extensions submit` sends that variable as the login to the marketplace, and no screen of the instance shows a value for it.
+
+---
+
 ## The submit → approve → promote → registry-sync pipeline
 
 Reaching the **public** shared registry goes through a moderated marketplace pipeline rather than a direct write. The submission moves through these states: `pending → approved → promoted → superseded` (with `rejected` and `withdrawn` as terminal off-ramps).
@@ -131,7 +145,7 @@ State the producer status precisely — it is **not** symmetric with the verifie
 - **Producer-side signing, where configured, emits a v1 signature only.** The signing tooling that runs at publish time produces a `cinatra-extension-signature/v1` signature over `packageName` + `version` + the tarball's sha512 SRI, served on `dist.cinatraSignature`. When no signing key is configured, the package is published **unsigned** (the transition window). A v1 producer cannot sign a closure-mode package — see below.
 - **v2 / library-dependency closure is verifier-complete but producer-pending.** The host **verifier** already implements both v1 and the v2 closure scheme (a v2 signature additionally binds the `closureHash` over the materialization plan, with hard downgrade refusal — a closure package can never reach a trusted tier on a v1 signature). But there is **no shipped v2 producer** yet: the v1 signing tool refuses to sign a `dependencyMode: "closure"` package outright. Until a documented v2 producer ships, **`inline` is the only author-adoptable dependency mode** and closure-mode packages cannot be published end-to-end. The full v2/closure contract is [Extension library-dependency closure](https://github.com/cinatra-ai/cinatra/blob/main/docs/extension-library-closure.md).
 
-Consumer-side trust is closed by default. An unsigned package is not imported in-process unless the operator sets `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`. Setting `CINATRA_EXTENSION_REQUIRE_SIGNATURES` to `true` makes an absent signature a hard refusal in the signature check as well. A package from the marketplace host also needs a trusted install record and a verified integrity digest, and the registry host must be the instance's public registry host: the instance's own private registry is never a trusted activation host. The operator levers (`CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP`, `CINATRA_EXTENSION_REQUIRE_SIGNATURES` and `CINATRA_EXTENSION_SIGNING_PUBLIC_KEYS`) are documented in [Configuration](../hosting/configuration.md).
+Consumer-side trust is closed by default. An unsigned package is not imported in-process unless the operator sets `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`. Setting `CINATRA_EXTENSION_REQUIRE_SIGNATURES` to `true` makes an absent signature a hard refusal in the signature check as well. Every package also needs a trusted install record and a verified integrity digest. A package whose signature verifies against a configured public key is accepted whatever registry address it came from. A package from a registry without a verified signature must come from the instance's public registry host; the one exception is a package under the instance's own scope that this instance published to its own registry. The operator levers (`CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP`, `CINATRA_EXTENSION_REQUIRE_SIGNATURES` and `CINATRA_EXTENSION_SIGNING_PUBLIC_KEYS`) are documented in [Configuration](../hosting/configuration.md).
 
 ### What this means for authors
 

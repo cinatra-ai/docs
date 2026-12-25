@@ -65,7 +65,7 @@ block. Since a `ui` block may now carry `renderers`, `registryItems`, or both,
   "apiVersion": "cinatra.ai/v1",
   "artifact": {
     "accepts": { "file": { "mimeTypes": ["text/markdown"] } },
-    "skills": { "matchers": ["@cinatra-ai/report-artifact:report-matcher"] },
+    "skills": { "matchers": ["@cinatra-ai/report-matcher-skill:report-matcher"] },
     "ui": {
       "abiVersion": 1,
       "sdkAbiRange": "^2.4.0",
