@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-extensions.html",
-  "contentHash": "sha256:8868e825496703ae6f0c73e5e2408e4fd13a1256d8d61aa5367f160b701439fe",
+  "contentHash": "sha256:b0a01f8f69b6056cca020e62f83fea5a6b31dc4081b2907cac5f4537c74b8f2e",
   "surfaces": [
     {
       "id": "extension-listing-grid",
@@ -135,6 +135,19 @@
         }
       ],
       "states": []
+    },
+    {
+      "id": "extension-listing-card-no-logo",
+      "fields": [
+        {
+          "field": "name",
+          "source": "manifest.displayName"
+        }
+      ],
+      "actions": [],
+      "states": [
+        "kind:skill"
+      ]
     },
     {
       "id": "extension-detail-modal",

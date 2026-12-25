@@ -40,7 +40,7 @@
       <tspan x="630" dy="18">and resource discovery</tspan>
     </text>
 
-    <rect x="790" y="290" width="200" height="92" rx="18" fill="#FFF5E8" stroke="#F2D0A1" stroke-width="2"/>
+    <rect x="790" y="290" width="200" height="92" rx="18" fill="#F8FAFC" stroke="#D9E1EC" stroke-width="2"/>
     <text x="890" y="325" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-weight="700" font-size="18" fill="#102033">A2A</text>
     <text x="890" y="349" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-weight="500" font-size="14" fill="#45556B">
       <tspan x="890" dy="0">Task delegation for</tspan>
@@ -109,7 +109,7 @@
   <!-- Connectors from Layers to Packages -->
   <path d="M340 382V430" stroke="#B6C7DE" stroke-width="2.5" stroke-linecap="round"/>
   <path d="M630 382V430" stroke="#B6C7DE" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M890 382V430" stroke="#DDB887" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M890 382V430" stroke="#B6C7DE" stroke-width="2.5" stroke-linecap="round"/>
 
   <!-- Infrastructure & Storage Section -->
   <rect x="200" y="690" width="800" height="230" rx="22" fill="#F8FAFC" stroke="#D9E1EC" stroke-width="2"/>
