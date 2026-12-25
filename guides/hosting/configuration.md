@@ -197,7 +197,7 @@ Nango (the OAuth gateway brokering connector credentials) handles third-party co
 
 Cinatra installs extensions — agents, connectors, skills, and artifacts — from a package registry, and verifies the trustworthiness of any extension whose code activates in-process. The app talks to two hosted endpoints for this: the public registry `registry.cinatra.ai` for extension package, manifest, and install reads, and the storefront `marketplace.cinatra.ai` for marketplace browse and detail. Your self-host stack also runs a **local, private** Verdaccio registry (see [Installation](installation.md)) where extensions you author and publish from this instance land.
 
-The instance's deployment registry configuration also drives extension **activation trust**: the host allowlist for in-process activation is derived from the configured public registry URL. Only extensions resolved from the configured registry host are eligible for in-process activation; code from an instance-local or otherwise untrusted host is denied (fail-closed).
+The instance's deployment registry configuration also drives extension **activation trust**: the host allowlist for in-process activation is derived from the configured public registry URL. A package from a registry without a verified signature is eligible for in-process activation only when it comes from the configured registry host, apart from a package under the instance's own scope that this instance published to its own registry. A package whose signature verifies against a trusted public key is eligible whatever registry address it came from.
 
 The three environment variables below are the operator-facing levers for extension signature verification. All are **consumer-side**: they control how *this* instance verifies the extensions it consumes. They do not sign anything.
 
@@ -224,6 +224,8 @@ Set it to the literal string `true` to require signatures. Only flip this on onc
 Comma-separated list of base64-encoded SPKI DER **public** keys that this instance trusts as signature roots. A signature on an installed extension is accepted only if it verifies against one of these keys.
 
 These are **public keys — not secrets.** They are safe to ship in your environment configuration. The corresponding private signing key never lives on the instance; it stays in operator custody (e.g. a secrets manager). If `CINATRA_EXTENSION_REQUIRE_SIGNATURES=true` but no usable public key is configured, no extension can reach the signed-trust state.
+
+**A signed package from another registry** needs no separate setting. Point the instance at that registry with `CINATRA_AGENT_REGISTRY_URL` (and `CINATRA_AGENT_REGISTRY_TOKEN` if it needs one), add the author's public key to this list next to the marketplace key, restart, and install the package. The instance reads its packages from one registry at a time, so this address replaces the one it used before. A trusted key is not limited to one author's package names: add it only if you trust its holder with the whole instance. With `CINATRA_GATEKEPT_INSTALL=true`, packages come only through the marketplace and these steps have no effect.
 
 ### A note on the capability split
 
