@@ -274,6 +274,3 @@ The email outreach campaign agent (`agents/email-outreach/`) is the canonical re
 - HITL gates declared in `approvalPolicy.steps` (recipient approval, send confirmation)
 - `executionProvider: "wayflow"` on all agents
 - Stage agents with `packageName` set and published to Verdaccio (an npm-compatible registry)
-
-For the compiler-side encoding of these rules, see:
-`packages/agents/skills/agent-builder-compiler-agentic/SKILL.md`

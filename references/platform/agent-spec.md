@@ -471,7 +471,7 @@ refuses any id that is not local. An unresolved id throws; cycles throw too
 | (cycle) | `visited: Set<string>` per walk | Throw `cycle detected at component id {id}` |
 
 ```typescript
-// From packages/agents/src/oas-compiler.ts:684-698
+// From packages/agents/src/oas-compiler.ts
 function resolveComponentRef(
   id: string,
   localRefs: Record<string, unknown>,
@@ -499,9 +499,9 @@ function resolveComponentRef(
 Step order follows breadth-first search (BFS) from `start_node` via `control_flow_connections`, NOT the `parsed.nodes` array index (peer-review fix #2). The compiler:
 
 - Builds an adjacency map from `control_flow_connections` (`from_node.$component_ref` → `to_node.$component_ref`).
-- Deduplicates identical `(from, to)` edges inline (`oas-compiler.ts:495`) so queue operations are not wasted and step ordering is not muddled.
+- Deduplicates identical `(from, to)` edges inline (`oas-compiler.ts`) so queue operations are not wasted and step ordering is not muddled.
 - Seeds the BFS queue from `parsed.start_node.$component_ref`.
-- Appends any disconnected nodes in array order as a safety net (`oas-compiler.ts:511`); the structural validator should reject the upstream condition before compile is reached.
+- Appends any disconnected nodes in array order as a safety net (`oas-compiler.ts`); the structural validator should reject the upstream condition before compile is reached.
 - Assigns `stepNumber` 1-indexed across the BFS-ordered step nodes (`AgentNode`, `InputMessageNode` and `FlowNode`, see [Step kinds](#step-kinds)). `EndNode` is never a step. A `StartNode` with a required input that is not hidden becomes step 0.
 
 The BFS topology guarantees that adding a new linear leaf or re-ordering the `nodes` array does not change emitted step order: only the control_flow graph shape determines step sequence.
@@ -513,7 +513,7 @@ The BFS topology guarantees that adding a new linear leaf or re-ordering the `no
 `compileOasAgentJson` returns a discriminated union (peer-review fix #1) — callers branch on `.ok` instead of the legacy null-or-throw mix:
 
 ```typescript
-// From packages/agents/src/oas-compiler.ts:386-397
+// From packages/agents/src/oas-compiler.ts
 export type CompiledAgentOas = {
   approvalPolicy: { steps: CompiledAgentOasStep[] };
   inputSchema: Record<string, unknown>;
@@ -529,7 +529,7 @@ export type CompiledAgentOas = {
 ```
 
 ```typescript
-// From packages/agents/src/oas-compiler.ts:371-384
+// From packages/agents/src/oas-compiler.ts
 export type CompiledAgentOasStep = {
   stepNumber: number;
   riskClass?: string;
@@ -549,7 +549,7 @@ export type CompiledAgentOasStep = {
 The `CompileOasResult` union has two branches:
 
 ```typescript
-// From packages/agents/src/oas-compiler.ts:400-402
+// From packages/agents/src/oas-compiler.ts
 export type CompileOasResult =
   | { ok: true; value: CompiledAgentOas }
   | { ok: false; error: string };

@@ -41,9 +41,15 @@ runbook: [The runtime-store `serverEntry` contract](extension-server-entry-artif
 
 ## Allowed first-party dependencies
 
-A Cinatra extension's only permitted `@cinatra-ai/*` **code** dependencies are
-the SDK packages: this package and `@cinatra-ai/sdk-ui` (visual primitives).
+An extension may import declared subpaths of the two SDK packages
+`@cinatra-ai/sdk-extensions` and `@cinatra-ai/sdk-ui`, plus two host-served
+modules by exact specifier, `@cinatra-ai/design-primitives` and
+`@cinatra-ai/sdk-dashboard/components`
+(`scripts/extensions/__tests__/conformance-gate.test.mjs`,
+`scripts/extensions/__tests__/conformance-manifest-shape-rules.test.mjs`,
+`scripts/extensions/__tests__/host-served-composition.test.mjs`).
 Everything else is reached through a `ctx` port.
+See [renderer bundle imports](../../guides/developer/semantic-artifact-extensions.md#renderer-bundle-imports).
 
 ## Declared tools (`cinatra.tools`)
 
