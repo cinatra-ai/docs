@@ -99,12 +99,6 @@ Runtime auto-wiring for context agents is not used. An agent that declares `meta
 
 Constants reach a FlowNode via hidden StartNode default inputs; a `DataFlowEdge` has no literal value field. Child-local only — a parent orchestrator never fans context-agent out to its children. Reference implementation: `email-outreach-agent`. Repo-wide invariant test: `packages/extensions/src/__tests__/contextslots-require-explicit-context-agent.test.ts`. Full contract: `guides/developer/context-slots.md`.
 
-### Faithful-inline OAS-RUNTIME-005 allowlist
-
-`@cinatra-ai/context-selection-agent` is a runtime-backed core agent: its `contextRefs` output is runtime-injected, not flow-graph-produced, so the shipped context-agent OAS itself inherently trips exactly one `OAS-RUNTIME-005`. Any byte-faithful inline of it carries the same single finding. This is intentional: a synthetic producer would make the canonical template diverge from the real contract.
-
-Record each such agent in `KNOWN_BROKEN_AGENTS` in `packages/agents/src/__tests__/oas-runtime-invariants.test.ts` with `expectedCodes:["OAS-RUNTIME-005"]` + the exact `expectedBlockerCount` (N inlined context subflows ⇒ N). The allowlist is the test's designed escape hatch; new code/count drift still fails loudly.
-
 ### Parent-orchestrator child-subflow inlining + deterministic `_shape` seams
 
 A WayFlow (Cinatra's OAS Flow agent runtime) parent orchestrator (e.g. `blog-pipeline-agent`) hand-inlines each child agent's full flow as a namespaced subflow under `$referenced_components`; the validator accepts a `$component_ref` only when the flow's own `$referenced_components` defines it. It does not resolve a FlowNode `subflow` by package.
