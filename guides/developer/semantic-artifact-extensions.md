@@ -241,19 +241,20 @@ per-type UI knowledge. Now the view ships from the type's own package.
 - **`abiVersion`** — the `ui`-block ABI, distinct from the SDK ABI.
   Exactly `1` in v1; a future v2 is an additive, versioned migration. The
   canonical schema is `packages/sdk-extensions/src/artifact-contract.ts`.
-- **`sdkAbiRange`** — **GENERATED (never hand-picked).** It pins the host
-  ABI range the renderer was built against (a caret range admitting the
-  build ABI and every later compatible minor). There is exactly one correct
-  value — `^<the canonical SDK ABI you built against>` — and the conformance
-  gate rejects any other. The opt-in scaffolder ui template (S4) emits it for
-  you; until then, copy that single canonical value rather than inventing one.
+- **`sdkAbiRange`** — the SDK ABI range of the renderer, such as `^2.4.0`.
+  The gate fails a range that does not admit the host's SDK ABI. For an
+  artifact the range belongs in `ui`, not in the top-level `cinatra` block
+  (`scripts/extensions/__tests__/conformance-gate.test.mjs`).
 - **`renderers`** — a **non-empty partial map** over the closed v1 slot
-  enum: `detail` (the artifact detail view) and `preview` (the neutral
-  inline-preview capability reused by in-core preview sites). Declare any
-  non-empty subset (e.g. `detail` only). Slots `listRow` / `card` /
+  enum: `detail` (the artifact detail view), `preview` (the neutral
+  inline-preview capability reused by in-core preview sites) and `listRow`.
+  Declare any non-empty subset (e.g. `detail` only). Slots `card` /
   `inline` are **reserved** for later waves and rejected in v1; the HITL
   field-renderer and chat renderable-view systems are separate channels,
   not slots of this enum.
+- **`registryItems`** — a non-empty array of registry items. Supply
+  `renderers`, `registryItems`, or both
+  (`packages/sdk-extensions/src/__tests__/artifact-ui-contract.test.ts`).
 - Each renderer is `{ entry, propsApiVersion, representations? }` and
   **nothing else**. The schema is `.strict()`: **a v1 renderer requests NO
   host ports.** Any extra key (a `ports` / `requestedHostPorts` request, or
@@ -263,10 +264,9 @@ per-type UI knowledge. Now the view ships from the type's own package.
     `".."`, no absolute path or URL) that resolves to a real file and ships
     inside the published `files` allowlist (or the tarball omits it). The
     conformance gate checks containment + file resolution + `files` inclusion;
-    an `exports` subpath mapping is recommended for a stable import but is not
-    itself required.
+    a literal `exports` subpath mapping is required (see [the publish gate](#the-publish--conformance-gate)).
   - **`propsApiVersion`** — the props-contract version the renderer expects
-    (an integer ≥ 1; the current props ABI is `1`). The host refuses to
+    (an integer ≥ 1; the host supports versions 1 through 5). The host refuses to
     mount a renderer whose expected version the supplied snapshot does not
     satisfy.
   - **`representations`** — optional non-empty array of MIME patterns this
@@ -276,20 +276,20 @@ per-type UI knowledge. Now the view ships from the type's own package.
 
 A renderer is a **React Server Component module with a default export**.
 It receives ONE argument: a versioned, normalized, **serializable** props
-snapshot (`ArtifactRendererProps`, props ABI `1`), assembled host-side
+snapshot (`ArtifactRendererProps`, current props ABI `5`), assembled host-side
 *after* the host has already access-checked the row. The snapshot carries
 plain JSON only — row metadata, the resolved representation, host-authorized
 preview/download URLs, the resolved effective identity, and sanctioned
-actions as navigational **hrefs**. Its canonical shape is
-`src/lib/artifacts/artifact-renderer-props.ts`. The versioned props **type** is
-re-exported for extensions by the SDK **as of the first renderer wave (S4)** —
-until S4 lands, the SDK export is not yet published, so the scaffolder's
-renderer stub (which lands in the same wave) is the source of the exact import;
-do not hand-guess a subpath:
+actions as navigational **hrefs**. The host builds the snapshot in
+`src/lib/artifacts/artifact-renderer-props.ts`. The versioned props **type**
+in `packages/sdk-extensions/src/artifact-renderer-props.ts` is available
+from the SDK's `./artifact-renderer-props` subpath.
 
 ```tsx
 // ./src/renderers/detail.tsx  — the scaffolder wires the props-type import.
-export default function ContractDetail({ artifact, urls, actions }) {
+import type { ArtifactRendererProps } from "@cinatra-ai/sdk-extensions/artifact-renderer-props";
+
+export default function ContractDetail({ artifact, urls, actions }: ArtifactRendererProps) {
   return (
     <article>
       <h1>{artifact.title ?? "Untitled contract"}</h1>
@@ -300,11 +300,24 @@ export default function ContractDetail({ artifact, urls, actions }) {
 }
 ```
 
-The v1 props snapshot fields: `artifact` (id, title, objectType, mime,
+The snapshot fields of every version: `artifact` (id, title, objectType, mime,
 size, timestamps, ownerLevel, visibility, sourceUrl), `representation`
 (`{revisionId, mime}` or null), `urls` (`preview`, `download` — already
-access-checked), `identity` (the flattened effective identity), and
-`actions` (`download`, `openInSource` as hrefs). Nothing else crosses.
+access-checked), `identity` (the flattened effective identity),
+`actions` (`download`, `openInSource` as hrefs), `content` and `edit`.
+
+The host builds the snapshot at the version the renderer declares.
+It refuses versions outside the supported range of 1 through 5
+(`src/lib/artifacts/__tests__/enabler-0-4-per-display-version-negotiation.test.ts`, `src/lib/artifacts/__tests__/w3-props-byte-reference.test.ts`, `src/lib/artifacts/__tests__/artifact-renderer-props.test.ts`).
+
+- From version 2, `bytes` can carry a reference to the file. The snapshot
+  excludes binary payloads (`src/lib/artifacts/__tests__/w3-props-byte-reference.test.ts`).
+- From version 3, the snapshot includes `review` and `data` when the surface supplies them
+  (`src/app/artifacts/[id]/__tests__/core-data-road-supply.test.ts`, `src/app/artifacts/[id]/__tests__/review-reading-data-road-3092.test.ts`).
+- From version 4, an editable surface can offer title editing through `edit`
+  (`src/lib/artifacts/__tests__/w3-props-byte-reference.test.ts`, `src/app/artifacts/[id]/__tests__/runtime-mount-edit-channel-3814.test.tsx`).
+- In version 5, a continued review can include `review.decidedAt`.
+  Pending reviews omit it (`src/lib/artifacts/__tests__/artifact-renderer-props.test.ts`).
 
 - **v1 renderers request no host ports** — the renderer runs *only* from
   this host-supplied authorized snapshot. Non-serializable host context (DB
@@ -312,10 +325,32 @@ access-checked), `identity` (the flattened effective identity), and
   the boundary. The renderer may run as a client component, so the
   RSC→client serialization boundary must hold; the host pins this. Actions
   are host-authorized links, never closures.
-- **UI primitives are vendored, not imported from the host.** Compose with
-  your package's *vendored* copies of the `@cinatra-ai` shadcn primitives
-  (relative imports into your own tree) and never reach into host internals
-  or pull an ad-hoc UI library. See [The `@cinatra-ai` design registry](#the-cinatra-ai-design-registry-vendored-primitives).
+- **Import UI primitives from `@cinatra-ai/design-primitives`.** Never reach
+  into host internals or pull an ad-hoc UI library. See [The `@cinatra-ai` design registry](#the-cinatra-ai-design-registry).
+
+### Renderer bundle imports
+
+Bundle all dependencies except the entries in `CLIENT_BUNDLE_EXTERNAL_ALLOWLIST`.
+The builder in `scripts/extensions/build-client-renderer-bundle.mjs` rejects
+any other external and rejects bundled copies of React or React DOM
+(`packages/sdk-extensions/src/__tests__/artifact-client-bundle.test.ts`, `scripts/extensions/__tests__/build-client-renderer-bundle.test.mjs`).
+
+The builder allows these externals.
+
+- `react`, `react/jsx-runtime`, `react/jsx-dev-runtime`, `react-dom` and
+  `react-dom/client` (`packages/sdk-extensions/src/__tests__/artifact-client-bundle.test.ts`, `src/lib/artifacts/__tests__/host-module-registry.test.ts`, `scripts/extensions/__tests__/build-client-renderer-bundle.test.mjs`).
+- the design token module that the host shares (`HOST_DESIGN_TOKEN_MODULE` in `packages/sdk-extensions/src/artifact-client-bundle.ts`)
+  (`packages/sdk-extensions/src/__tests__/artifact-client-bundle.test.ts`, `scripts/extensions/__tests__/build-client-renderer-bundle.test.mjs`).
+  The builder may leave this module external, but the conformance gate
+  rejects a direct import from extension source. For any extension,
+  `imports.non-sdk-first-party` in `scripts/extensions/conformance-gate.mjs`
+  allows only the package's own name, declared subpaths of
+  `@cinatra-ai/sdk-extensions` and `@cinatra-ai/sdk-ui`, and the two exact
+  specifiers below (`scripts/extensions/__tests__/conformance-gate.test.mjs`).
+- `@cinatra-ai/design-primitives` only, with no subpath
+  (`packages/sdk-extensions/src/__tests__/artifact-client-bundle.test.ts`).
+- `@cinatra-ai/sdk-dashboard/components` only. The host excludes the base
+  package and other subpaths (`src/lib/artifacts/__tests__/dashboard-composition-road.test.ts`, `scripts/extensions/__tests__/host-served-composition.test.mjs`).
 
 ### Failure isolation and "requires rebuild"
 
@@ -332,45 +367,67 @@ consequences:
   with no bundle, or whose bundle is unsigned or fails the check, renders
   **generically**, with a **"requires rebuild"** indicator — the type is
   never blank and never errors; it just falls back to the generic view until
-  the next image includes it.
-- **Two-tier failure isolation.** A pre-render failure (module absent,
+  the next image includes it
+  (`src/app/artifacts/[id]/__tests__/golden-dispatch-conformance.test.ts`,
+  `src/lib/artifacts/__tests__/admit-runtime-artifact-renderers.test.ts`).
+- **Failure isolation.** A pre-render failure (module absent,
   missing default export, props-ABI mismatch, or a key that crossed the
   repeat-failure quarantine threshold) degrades to the generic renderer plus
   a **sanitized** diagnostic (package + slot + failure class only — never a
-  raw error or a manifest value). A render-time throw is caught by the
-  route-segment error boundary; a renderer that keeps throwing is
-  quarantined and renders generically until restart. **The floor is never
+  raw error or a manifest value). The loader rethrows a module-load exception.
+  After three load failures for the same key, the loader quarantines it
+  until restart (`src/lib/artifacts/__tests__/artifact-renderer-loader.test.ts`). **The floor is never
   blank.**
 
 ### The publish / conformance gate
 
 `cinatra.artifact.ui` is validated **fail-closed at publish** by the
-extension-repo conformance gate (`scripts/extensions/conformance-gate.mjs`,
+extension-repo conformance gate (`scripts/extensions/lib/conformance-rules.mjs`,
 `checkArtifactUi`) and **degraded-with-diagnostic at boot** — a malformed
 `ui` never rejects the whole manifest or drops your type registration /
-`objectTypes` claims; it only drops the renderer. The gate asserts:
-`abiVersion` is exactly `1`; `sdkAbiRange` equals the generated value;
-`renderers` is a non-empty map over `{detail, preview}` (reserved slots
-rejected); each `entry` is contained, resolves to a file, and ships in
-`files`; `propsApiVersion` is an integer ≥ 1; and no extra key (a port
-request) is present. Reproduce it locally with `node
-extension-kind-gate.mjs --package-root .` and the conformance run before you
-push.
+`objectTypes` claims; it only drops the `ui` block. The gate asserts:
+`abiVersion` is exactly `1`; `sdkAbiRange` admits the host SDK ABI;
+at least one of `renderers` and `registryItems` is present and each is
+non-empty when supplied; `renderers` is a map over `{detail, preview, listRow}`
+(reserved slots rejected); each `entry` is contained, resolves to a file,
+ships in `files` and has a literal `exports` key; `propsApiVersion` is an
+integer ≥ 1; optional `representations` is a non-empty array of MIME
+patterns; and no extra key (a port request) is present.
 
-### The `@cinatra-ai` design registry (vendored primitives)
+In `package.json`, give each entry a literal `exports` key. Keep the leading `./` and the
+directory path. Strip only a final `.ts` or `.tsx`
+(`scripts/extensions/__tests__/conformance-gate.test.mjs`).
 
-Renderers do not consume the host's UI package directly. Cinatra publishes
-its shadcn design primitives as the `@cinatra-ai` registry — built from
+```json
+{
+  "exports": {
+    "./src/renderers/detail": "./src/renderers/detail.tsx",
+    "./src/renderers/preview": "./src/renderers/preview.tsx"
+  }
+}
+```
+
+The gate reports `manifest.artifact-ui-exports-missing` if the package
+has no subpath map. It reports `manifest.artifact-ui-entry-not-exported`
+if the exact key does not resolve reliably to the renderer on import.
+A wildcard, a different key or a `require`-only target fails this check
+(`scripts/extensions/__tests__/conformance-gate.test.mjs`).
+
+Follow [Check](extension-authoring.md#check) before publishing.
+
+### The `@cinatra-ai` design registry
+
+Import UI primitives from `@cinatra-ai/design-primitives`. The host supplies
+its own instance of each export in `HOST_DESIGN_PRIMITIVES_EXPORTS`.
+Do not copy the components into your package
+(`src/lib/artifacts/__tests__/design-primitives-build-time-road.test.ts`).
+
+Cinatra publishes its shadcn design primitives as the `@cinatra-ai` registry — built from
 `registry.json` into `public/r/*.json` by
 `scripts/extensions/build-design-registry.mjs` and served flat at
-`/r/{name}.json`. The registry is consumed **at authoring time** with the
-**pinned** shadcn CLI (`pnpm dlx shadcn@4.8.2 add …`), never `@latest`;
-`scripts/extensions/vendor-extension-primitives.mjs` vendors the primitives
-into the extension's own tree so the renderer imports them by relative path.
-Consumption is dev/build-time only — the app never fetches the registry at
-runtime. Declaring your OWN `registryItems` — publishing presentational
-components to the shared registry so other extensions can vendor them the same
-way — is a separate capability with its own contract: see
+`/r/{name}.json`. The app never fetches the registry at runtime. Declaring your OWN `registryItems` — publishing presentational
+components to the shared registry so other extensions can use them
+— is a separate capability with its own contract: see
 [Authoring shadcn registry items](authoring-registry-items.md).
 
 ## Producer-asserted artifacts (no matcher)
