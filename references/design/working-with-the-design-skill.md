@@ -126,7 +126,7 @@ Default for every route today is `size="lg"` + `tone="ink"`; opting routes into 
 
 ### Brand colors for embed bundles
 
-`packages/design/src/brand/colors.ts` holds the brand theme colors for embed bundles and third-party widgets. It is generated from `packages/design/src/tokens.css`. Its `.cinatra` theme values include `accent #364e81`, `accentHover #2d416c`, and `line #15213a14`. `wordmarkColor` is the light `--foreground` of the default `neutral` pack. `logoColor` is burgundy `#7a2e3a`, for the `.cinatra` themed mode only.
+`packages/design/src/brand/colors.ts` holds the brand theme colors for embed bundles and third-party widgets. Its values come from `packages/design/src/tokens.css`; do not edit the file by hand. Its `.cinatra` theme values include `accent #364e81`, `accentHover #2d416c`, and `line #15213a14`. `wordmarkColor` is the light `--foreground` of the default `neutral` pack. `logoColor` is burgundy `#7a2e3a`, for the `.cinatra` themed mode only.
 
 ### Editorial-boundary register row (HISTORICAL)
 
