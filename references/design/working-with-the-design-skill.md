@@ -22,7 +22,7 @@ These rules are gating. The scanners enforce them; CI fails when they're violate
 2. **Running = indigo** (R1). Red is destructive-only.
 3. **No colors outside tokens.** Every color in `src/**` must be a semantic token (`bg-primary`, `text-foreground`, `border-line`, etc.) or an allowlisted exception in `scripts/design/allowlist-raw-colors.json`. Raw hex codes in `.tsx`/`.ts`/`.css` outside the allowlist will fail `pnpm design:scan:raw`.
 4. **JetBrains Mono for microcopy / IDs / table headers** (R4 + spec §IX 3). Use `font-mono`.
-5. **Inter body deviation** (D1). Do NOT introduce Archivo as body text. Use `font-display` for headlines, the wordmark, drop-caps, brand mark, and italic 800 numerics only.
+5. **Inter body deviation** (D1). Do NOT introduce Archivo as body text. Use `font-display` for headlines, drop-caps, and italic 800 numerics only.
 6. **Dark must-not-regress** (D2). Do NOT add hand-rolled `dark:` overrides on primitives; the semantic token palette already adapts. If a primitive needs different visual handling in dark mode, add a register row.
 7. **Status semantics flow through `StatusPill`.** Never hand-roll a status pill with raw color classes (`bg-emerald-50` + `text-emerald-700` etc.). Use `<StatusPill status="approved">` and let the central adapter (`src/lib/status-adapter.ts`) map your domain enum.
 
@@ -95,7 +95,7 @@ The design system includes tokens, primitives, scanners, and the design fixtures
 
 ### New token — `--brand-mustard`
 
-The dedicated brand mustard token (`#c79545`) lives at `:root` + `.cinatra` and is bound through `@theme inline` as `--color-brand-mustard`. Use `text-brand-mustard` / `bg-brand-mustard` / `border-brand-mustard` for page-title display and wordmark on light surfaces. **Always go through `<PageHeader tone="mustard">` — never inline `text-brand-mustard` on a raw h1.** The token is deliberately separate from `--warning` (same hex today but decoupled) so page-title brand chrome cannot hijack status semantics.
+The dedicated `--brand-mustard` token lives in `packages/design/src/tokens.css` and is bound through `@theme inline` as `--color-brand-mustard`. Its value depends on the theme pack: the default `neutral` pack sets it to `var(--foreground)`, and the `retro` pack sets it to `#9c7434`. Use `text-brand-mustard` / `bg-brand-mustard` / `border-brand-mustard` for page-title display. **Always go through `<PageHeader tone="mustard">` — never inline `text-brand-mustard` on a raw h1.** The token is deliberately separate from `--warning` (the same value in the light mode of the `retro` pack, but decoupled) so page-title brand chrome cannot hijack status semantics.
 
 The global `.cinatra h1` font-family rule does not own PageHeader typography; PageHeader's h1 className owns page-title typography end-to-end.
 
@@ -104,10 +104,10 @@ The global `.cinatra h1` font-family rule does not own PageHeader typography; Pa
 `<PageHeader>` (`src/components/page-header.tsx`) gains:
 
 - `size?: "sm" | "md" | "lg"` (default `"lg"` = 38px). `"md"` = 30px for action-heavy admin/settings/detail subpages with long titles; `"sm"` = 24px for nested sub-screens.
-- `tone?: "ink" | "mustard"` (default `"ink"` = `text-foreground`). `"mustard"` = `text-brand-mustard`, opt-in per route for brand-y top-level pages.
+- `tone?: "ink" | "mustard"` (default `"ink"` = `text-foreground`). `"mustard"` = `text-brand-mustard`, opt-in per route for brand-y top-level pages; in the default `neutral` pack it has the same color as the page text.
 - `divider?: boolean` (default `false`). When `true`, renders `<PageHeaderRule />` beneath the header block — a tiny `"use client"` wrapper around `<Separator major decorative />` so PageHeader itself stays a server component.
 
-The root element is `<header>` for cleaner semantics. The h1 className is `font-display italic font-extrabold leading-[1.05] tracking-[-0.018em] text-balance` + per-size `text-[24px]` / `text-[30px]` / `text-[38px]` + per-tone `text-foreground` / `text-brand-mustard`.
+The root element is `<header>` for cleaner semantics. The h1 className is `font-display italic font-extrabold text-balance` + per-size `text-page-title-sm` / `text-page-title-md` / `text-page-title-lg` (20px / 24px / 28px) + per-tone `text-foreground` / `text-brand-mustard`.
 
 Default for every route today is `size="lg"` + `tone="ink"`; opting routes into mustard or md requires design review.
 
@@ -115,26 +115,18 @@ Default for every route today is `size="lg"` + `tone="ink"`; opting routes into 
 
 `src/components/page-header-rule.tsx` is a tiny `"use client"` file rendering `<Separator major decorative />`. PageHeader imports it and renders conditionally on `divider`. Inlining the Separator into PageHeader itself would force the `"use client"` directive onto PageHeader, which would drag every PageHeader call site (~70 imports across `src/app/`) onto a client boundary unnecessarily.
 
-### BrandMark — single composed SVG with mask-gated wordmark sparkles
+### BrandMark — the logo lockup
 
-`src/components/brand-mark.tsx` is one composed `<svg>` with `<defs>` for the radial-gradient sparkle glow, a `<clipPath>` for the fedora silhouette, and a `<mask>` for the wordmark glyphs. The mask approach (rather than `<clipPath><text/></clipPath>`) is cross-browser safe; Safari can render clip-on-text incorrectly. Wordmark sparkles render inside the composed SVG so the sparkle group can reach the glyphs.
+`src/components/brand-mark.tsx` draws the horizontal lockup, the mark and the outlined "Cinatra" wordmark, as one `<svg>`. The geometry comes from `packages/design/src/brand/logo.ts`, which `src/lib/cinatra-brand.ts` re-exports.
 
-Sparkle architecture:
+- The logo is ink only: mark and wordmark fill with `currentColor`. No theme and no mode gives it a brand color.
+- `tone` is `"ink"` (default, `text-foreground`) or `"paper"` (`text-background`).
+- `size` (default 28) is the wordmark font-size equivalent in CSS px.
+- The static icons (`src/app/icon.svg`, `src/app/apple-icon.png`) do not import the geometry. When it changes, update them by hand.
 
-- 2 fedora circles inside `<g clipPath transform>` at source coords (220,160)/(340,215).
-- 7 wordmark circles inside `<g mask>` at viewBox coords (66,32)/(85,36)/(104,32)/(130,36)/(158,32)/(183,34)/(207,36).
-- Each circle's `fill={`url(#${gradId})`}` is bound per-circle as a JSX attribute. CSS `fill: url(#id)` does not resolve per-instance unique IDs.
-- `safeId = React.useId().replace(/:/g, "_")` — colon-bracketed IDs are illegal in SVG fragment IRIs across some browsers.
-- `@keyframes bm-spark` is defined once in `src/app/globals.css` (4s cycle, 10% duty, irregular delays). No per-instance `<style>` block.
-- `prefers-reduced-motion: reduce` disables the animation; `variant="static"` is the build-time opt-out.
+### Brand colors for embed bundles
 
-### Drop-shadow decision
-
-Spec §I rule 5 forbids drop-shadows on the wordmark. The owner-reference SVG includes one. Resolution: omit (follow the rule). The component defaults to no drop-shadow; an approved override can add a `filter:` style to the `<text>` element and must record the deviation in the operational design docs.
-
-### `cinatra-brand.ts` color refresh
-
-`src/lib/cinatra-brand.ts` is the single source of truth for embed-bundle colors. The live `.cinatra` theme values are `accent #364e81`, `accentHover #2d416c`, and `line #15213a14`. `wordmarkColor` is mustard `#c79545`; a deprecated `logoColor` alias keeps existing internal consumers (WordPress + Drupal widget bundle routes) working, with their visuals automatically shifting to spec-correct mustard.
+`packages/design/src/brand/colors.ts` holds the brand theme colors for embed bundles and third-party widgets. It is generated from `packages/design/src/tokens.css`. Its `.cinatra` theme values include `accent #364e81`, `accentHover #2d416c`, and `line #15213a14`. `wordmarkColor` is the light `--foreground` of the default `neutral` pack. `logoColor` is burgundy `#7a2e3a`, for the `.cinatra` themed mode only.
 
 ### Editorial-boundary register row (HISTORICAL)
 
