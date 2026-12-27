@@ -1,7 +1,8 @@
 {
-  "schemaVersion": "1.0.0",
-  "spec": "specs/app-lifecycle-cards.html",
-  "contentHash": "sha256:e0897cef222828a55a88ec34149ab79878bb6647f83ed5159e87a459afbb0fb4",
+  "schemaVersion": "1.1.0",
+  "pack": "shadcn-neutral",
+  "spec": "specs/shadcn-neutral/app-lifecycle-cards.html",
+  "contentHash": "sha256:0011399081b7f6f84e7fa60e49f0fa9cc472f1f3a8b4902924514082aee5d323",
   "surfaces": [
     {
       "id": "chat-thread",
@@ -1487,6 +1488,157 @@
     {
       "id": "publish-allow-waits-empty",
       "fields": [],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "held-action-card",
+      "fields": [
+        {
+          "field": "call",
+          "source": "pendingCall.toolLabel"
+        },
+        {
+          "field": "connection",
+          "source": "pendingCall.instanceLabel"
+        },
+        {
+          "field": "expires",
+          "source": "pendingCall.expiresAt"
+        },
+        {
+          "field": "arguments",
+          "source": "pendingCall.argsPreview"
+        }
+      ],
+      "actions": [
+        {
+          "action": "confirm-held-action",
+          "outcome": "executing"
+        },
+        {
+          "action": "deny-held-action",
+          "outcome": "denied"
+        },
+        {
+          "action": "cancel-held-action",
+          "outcome": "cancelled"
+        }
+      ],
+      "states": []
+    },
+    {
+      "id": "held-action-card-readings",
+      "fields": [],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "held-action-card-executing",
+      "fields": [
+        {
+          "field": "status",
+          "source": "pendingCall.status"
+        },
+        {
+          "field": "outcome",
+          "source": "pendingCall.statusLine"
+        }
+      ],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "held-action-card-executed",
+      "fields": [
+        {
+          "field": "status",
+          "source": "pendingCall.status"
+        },
+        {
+          "field": "outcome",
+          "source": "pendingCall.statusLine"
+        }
+      ],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "held-action-card-not-executed",
+      "fields": [
+        {
+          "field": "status",
+          "source": "pendingCall.status"
+        },
+        {
+          "field": "outcome",
+          "source": "pendingCall.statusLine"
+        }
+      ],
+      "actions": [],
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "id": "held-action-card-outcome-unknown",
+      "fields": [
+        {
+          "field": "status",
+          "source": "pendingCall.status"
+        },
+        {
+          "field": "outcome",
+          "source": "pendingCall.statusLine"
+        }
+      ],
+      "actions": [],
+      "states": [
+        "error"
+      ]
+    },
+    {
+      "id": "held-action-card-denied",
+      "fields": [
+        {
+          "field": "status",
+          "source": "pendingCall.status"
+        },
+        {
+          "field": "outcome",
+          "source": "pendingCall.statusLine"
+        }
+      ],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "held-action-card-cancelled",
+      "fields": [
+        {
+          "field": "status",
+          "source": "pendingCall.status"
+        },
+        {
+          "field": "outcome",
+          "source": "pendingCall.statusLine"
+        }
+      ],
+      "actions": [],
+      "states": []
+    },
+    {
+      "id": "held-action-card-expired",
+      "fields": [
+        {
+          "field": "status",
+          "source": "pendingCall.status"
+        },
+        {
+          "field": "outcome",
+          "source": "pendingCall.statusLine"
+        }
+      ],
       "actions": [],
       "states": []
     }
