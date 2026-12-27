@@ -103,9 +103,9 @@ The global `.cinatra h1` font-family rule does not own PageHeader typography; Pa
 
 `<PageHeader>` (`src/components/page-header.tsx`) gains:
 
-- `size?: "sm" | "md" | "lg"` (default `"lg"` = 38px). `"md"` = 30px for action-heavy admin/settings/detail subpages with long titles; `"sm"` = 24px for nested sub-screens.
+- `size?: "sm" | "md" | "lg"` (default `"lg"` = 28px). `"md"` = 24px for action-heavy admin/settings/detail subpages with long titles; `"sm"` = 20px for nested sub-screens.
 - `tone?: "ink" | "mustard"` (default `"ink"` = `text-foreground`). `"mustard"` = `text-brand-mustard`, opt-in per route for brand-y top-level pages; in the default `neutral` pack it has the same color as the page text.
-- `divider?: boolean` (default `false`). When `true`, renders `<PageHeaderRule />` beneath the header block — a tiny `"use client"` wrapper around `<Separator major decorative />` so PageHeader itself stays a server component.
+- `divider?: boolean` (default `true`). When `true`, renders `<PageHeaderRule />` beneath the header block — a tiny `"use client"` wrapper around `<Separator major decorative />` so PageHeader itself stays a server component.
 
 The root element is `<header>` for cleaner semantics. The h1 className is `font-display italic font-extrabold text-balance` + per-size `text-page-title-sm` / `text-page-title-md` / `text-page-title-lg` (20px / 24px / 28px) + per-tone `text-foreground` / `text-brand-mustard`.
 
