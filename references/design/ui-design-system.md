@@ -43,7 +43,7 @@ These are defined as `var(--cinatra-token)` aliases; they let shadcn components 
 | `--ring` | `--accent` |
 | `--destructive` / `--destructive-foreground` | `#a6384f` (light) / `oklch(0.704 0.191 22.216)` (dark) |
 | `--success` / `--success-foreground` | `oklch(0.50 0.17 145)` (light) / `oklch(0.65 0.20 145)` (dark) — green status tier |
-| `--warning` / `--warning-foreground` | `oklch(0.52 0.14 55)` (light) / `oklch(0.72 0.16 75)` (dark) — amber status tier (note: dark-mode hue is intentionally shifted from 55→75 for warmer reading on dark surfaces) |
+| `--warning` / `--warning-foreground` | `oklch(0.52 0.14 55)` (light) / `oklch(0.72 0.16 75)` (dark) — amber status tier (note: dark-mode hue is intentionally shifted from 55 → 75 for warmer reading on dark surfaces) |
 | `--info` / `--info-foreground` | `oklch(0.47 0.13 240)` (light) / `oklch(0.66 0.15 240)` (dark) — blue status tier |
 
 The four status-tier tokens (`destructive`, `success`, `warning`, `info`) all share the tinted-pill cva pattern (`bg-{token}/10 text-{token} ... [a]:hover:bg-{token}/20`) when used in `<Badge variant="…">`. Solid-fill alerts using these tokens must verify foreground contrast meets WCAG AA on the chosen surface before shipping. For color substitutions, preserve semantic intent by mapping states to the nearest status-tier token instead of hardcoding palette classes.

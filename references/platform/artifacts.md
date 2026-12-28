@@ -69,7 +69,7 @@ The registry listing is kind-agnostic. `listAgentPackages()` extracts `agent.jso
 
 ## 6. Verification posture (worktree, no live server)
 
-Code-level verification in-worktree: `pnpm typecheck`, package vitest, targeted source greps (invariant guards). Live UAT covers upload→chat→library→MCP, browser, and OAuth flows.
+Code-level verification in-worktree: `pnpm typecheck`, package vitest, targeted source greps (invariant guards). Live UAT covers upload → chat → library → MCP, browser, and OAuth flows.
 
 ## 7. Per-connector artifacts extensions (the two-category catalog)
 
@@ -98,7 +98,7 @@ Each claimed type declares *how its rows may change* through the optional `mutab
 
 | Class | What it means | Post-create editability |
 |---|---|---|
-| `draftable` | Cinatra-authored content (a social post draft, an email body). Editable as new revisions *while it is a draft*; once scheduled/published it locks, and publishing is recorded separately — it never rewrites the draft into the third-party entity, and there is no direct draft→published edge. | the type baseline, gated to the draft state |
+| `draftable` | Cinatra-authored content (a social post draft, an email body). Editable as new revisions *while it is a draft*; once scheduled/published it locks, and publishing is recorded separately — it never rewrites the draft into the third-party entity, and there is no direct draft → published edge. | the type baseline, gated to the draft state |
 | `record` | A create-only fact — a sent email, a received reply, a run-scoped delivery-target snapshot. Self-contained and immutable; any post-create update is rejected. | none |
 | `external` | A connector-owned pointer to third-party-canonical content (a Google Doc, a WordPress post). Its rows are written only by connector sync and can drift or vanish upstream. | none (agent/user) |
 
@@ -109,7 +109,7 @@ Two invariants ride the disposition itself:
 
 The disposition vocabulary and the narrowing rule are merged. So is the `external` class's substrate: the reference-state machine (`linked → stale → dangling`, moved only by connector sync — an upstream delete flags `dangling` and never silently tombstones the object row, a later probe re-links it), the bare-identity pointer builder, the http(s)-only open-in-source deeplink resolver, and the snapshot-as-new-artifact / pointer-pin policy are a pure leaf, `packages/objects/src/connector-ref.ts`, that the external packs compose; the connector-sync DB write path and provider rendering ride those (not-yet-shipped) packs.
 
-**Not yet shipped.** The `draftable` *publish* machinery — the schedule→publish state machine with pinned-revision publish receipts (the publication-operation ledger) — is not driven end-to-end. A type may be *classified* `draftable`, but the lock-on-publish transition does not run.
+**Not yet shipped.** The `draftable` *publish* machinery — the schedule → publish state machine with pinned-revision publish receipts (the publication-operation ledger) — is not driven end-to-end. A type may be *classified* `draftable`, but the lock-on-publish transition does not run.
 
 ### 7.3 Naming and the `-ref`-free type grammar
 

@@ -24,4 +24,4 @@ This file is the source of truth for the four contracts. The blog content workfl
 ## See also
 
 - [`workflow-extension-surfaces.md`](./workflow-extension-surfaces.md) — the operator-surface doctrine: every workflow extension's UI is a `cinatra/dashboard.json` composing typed-registry portlets, never a bespoke React route tree.
-- [`cinatra-bpmn-profile.md`](./cinatra-bpmn-profile.md) — Cinatra BPMN Profile 1.0: the supported BPMN constructs, the 12 `cinatra:` extension elements, the BPMN→WorkflowSpec mapping, and the structured error catalog.
+- [`cinatra-bpmn-profile.md`](./cinatra-bpmn-profile.md) — Cinatra BPMN Profile 1.0: the supported BPMN constructs, the 12 `cinatra:` extension elements, the BPMN → WorkflowSpec mapping, and the structured error catalog.

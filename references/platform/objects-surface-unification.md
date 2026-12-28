@@ -14,7 +14,7 @@ for the objects layer.
 - **Code-owned taxonomy** — `packages/objects/src/taxonomy.ts` is the single
   source of truth for the allowed taxa: `ObjectCategory`, `UiFamily`,
   `ArtifactStatus`, `WrapperPrimitive`, `RbacResourceType` (a type-only alias of
-  the authz `ResourceType`), plus `OBJECT_TYPE_FAMILY` (the locked typeId→family
+  the authz `ResourceType`), plus `OBJECT_TYPE_FAMILY` (the locked typeId → family
   map) and the domain-namespaced type-id scheme `@cinatra-ai/<domain>:<type>`.
   `ENTITY_TYPE_IDS`/`ASSET_TYPE_IDS` are **derived** from it in
   `src/lib/register-all-object-types.ts` (lockstep — they cannot diverge). Lists

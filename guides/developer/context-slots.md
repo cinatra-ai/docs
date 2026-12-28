@@ -83,7 +83,7 @@ accepted set. NO transitive closure.
   beats org beats workspace). Used when specificity trumps generality
   (e.g. "ideal customer profile").
 - `"accumulate"` — walk the ownership chain, return all matching refs
-  ordered narrow→broad with a manifest tagging each by source scope.
+  ordered narrow → broad with a manifest tagging each by source scope.
   The LLM sees them as separate attached artifacts and reconciles
   itself. NO synthesis at the resolver layer. Used when broader context
   layers under narrower refinement (e.g. "brand voice").

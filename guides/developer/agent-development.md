@@ -200,7 +200,7 @@ modes and the divergence is **deliberate, not a bug** — do not "unify" it:
 When authoring or reviewing an orchestrator that embeds a `trigger-subflow`,
 the embedded copy's persist binding MUST target the PARENT/orchestrator
 run (the binding field varies — a dedicated `parentRunId` field in some
-orchestrators, a `cinatra_run_id`→`agent_run_id` mapping in email-outreach), and the
+orchestrators, a `cinatra_run_id` → `agent_run_id` mapping in email-outreach), and the
 standalone trigger-agent MUST key by its own `cinatra_run_id`. A reviewer/auditor agent must NOT flag this divergence as
 an inconsistency — it is the contract. (The two copies are intentionally
 maintained separately; there is no shared subflow source because the run-id

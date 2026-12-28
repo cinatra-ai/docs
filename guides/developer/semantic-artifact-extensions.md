@@ -323,7 +323,7 @@ It refuses versions outside the supported range of 1 through 5
   this host-supplied authorized snapshot. Non-serializable host context (DB
   handles, the request, server-action closures over `ctx`) NEVER crosses
   the boundary. The renderer may run as a client component, so the
-  RSC→client serialization boundary must hold; the host pins this. Actions
+  RSC → client serialization boundary must hold; the host pins this. Actions
   are host-authorized links, never closures.
 - **Import UI primitives from `@cinatra-ai/design-primitives`.** Never reach
   into host internals or pull an ad-hoc UI library. See [The `@cinatra-ai` design registry](#the-cinatra-ai-design-registry).
@@ -507,7 +507,7 @@ widen it. Type ids carry pure entity semantics with **no `-ref` suffix**
 The `external` reference machinery (`linked → stale → dangling` plus
 snapshot-as-new-artifact and the `pinnable:false` pointer policy) is a shipped
 substrate leaf, `packages/objects/src/connector-ref.ts`, that the external packs
-compose. The `draftable` publish ledger — the schedule→publish state machine
+compose. The `draftable` publish ledger — the schedule → publish state machine
 and its lock-on-publish — is not driven end-to-end: you can classify a type
 `draftable`, but the publish transition does not run.
 

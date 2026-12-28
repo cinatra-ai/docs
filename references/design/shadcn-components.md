@@ -106,7 +106,7 @@ When replacing raw HTML form elements with shadcn components:
 | `<select onChange={fn}>` | `<Select onValueChange={fn}>` | `onValueChange`, not `onChange`; `value` on `<Select>` for controlled |
 | `<input type="checkbox" onChange={fn}>` | `<Checkbox onCheckedChange={fn}>` | `onCheckedChange`, not `onChange` |
 | `<label>` | `<Label>` | preserve `htmlFor` |
-| Status `<span>` with color classes | `<Badge variant="...">` | green→default, red→destructive, gray→secondary, outlined→outline |
+| Status `<span>` with color classes | `<Badge variant="...">` | green → default, red → destructive, gray → secondary, outlined → outline |
 | `<table>/<thead>/<tbody>/<tr>/<th>/<td>` | `<Table>/<TableHeader>/<TableBody>/<TableRow>/<TableHead>/<TableCell>` | |
 
 ### Server-action exception

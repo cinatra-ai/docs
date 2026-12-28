@@ -77,7 +77,7 @@ extension are banned outright:
 Both baselines are now **pinned EMPTY** — the zero-floor end-state. The
 zero-tolerance ratchet already drove the residual coupling (hundreds of
 occurrences at the start of the cutover) down to **zero**, and the gates have
-since flipped to the honest-zero contract: **any** current core→extension
+since flipped to the honest-zero contract: **any** current core → extension
 import or instance reference fails CI immediately (there is no tolerated set
 left to diff against), a non-empty committed baseline is itself a hard failure,
 and `--write-baseline` refuses to write a non-empty baseline. **Zero is the
@@ -129,7 +129,7 @@ on any line blocks the change.
    facet plus a per-kind intersection test. (New *instances* need no code — that
    is the point.)
 8. **Baselines stay at zero.** The structural baselines are pinned empty: a
-   change may never introduce a core→extension import, instance reference, or
+   change may never introduce a core → extension import, instance reference, or
    discovery bypass, and may never produce a non-empty committed baseline. A
    scanner fix that surfaces a previously hidden reference lands in the same
    change that removes it (or owner-routes it into the data-contract-ID

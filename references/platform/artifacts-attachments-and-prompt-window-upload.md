@@ -186,7 +186,7 @@ correct URI.
 |---|---|
 | `LlmMessage.attachments` / `resolvedAttachments` | Optional everywhere — no caller is forced to opt in. |
 | `body.user_envelope` (bridge) | Opt-in; absent → byte-identical. WayFlow (Cinatra's OAS Flow agent runtime) agent_loader.py must opt in when forwarding human-in-the-loop (HITL) `{text, attachments}` envelopes. |
-| Gemini PROCESSING→ACTIVE poll | The bridge `providerUpload` returns the URI immediately; a Gemini file in `PROCESSING` state may cause the first turn to skip the attachment silently. The right place to poll is inside the Gemini adapter's `uploadFile` where the SDK client lives. |
+| Gemini PROCESSING → ACTIVE poll | The bridge `providerUpload` returns the URI immediately; a Gemini file in `PROCESSING` state may cause the first turn to skip the attachment silently. The right place to poll is inside the Gemini adapter's `uploadFile` where the SDK client lives. |
 | Dashboards as artifacts | Dashboard objects can publish an `artifact` extension that maps the dashboard snapshot to an ArtifactRef so it can be attached/referenced like any file. |
 | Generic connector-ref resolver | A new `connector-ref` artifact type can point at a connector-owned resource; resolver port supplies a connector-specific bytes loader. |
 | Live-update binding | When an `artifact` extension declares `liveBindingChannel`, the chat replay path subscribes (server-sent events (SSE)/WS) and re-renders on update. |
