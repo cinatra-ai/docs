@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-artifacts.html",
-  "contentHash": "sha256:1029daa6d1568bc08fa1494d3da8915ffebd4a1fe44a9543adc0e41ec3505dce",
+  "contentHash": "sha256:203210a73f585fcb44b6f9587b403da3626de40fe06a145c620ac06cb0938000",
   "surfaces": [
     {
       "id": "artifacts-facet",
@@ -514,85 +514,6 @@
       "states": []
     },
     {
-      "id": "lifecycle-ops-accepted-suggestions",
-      "fields": [
-        {
-          "field": "run",
-          "source": "application.runId"
-        },
-        {
-          "field": "review-task",
-          "source": "application.reviewTaskId"
-        },
-        {
-          "field": "state",
-          "source": "application.deadLetteredAt"
-        },
-        {
-          "field": "applied",
-          "source": "application.appliedCount"
-        },
-        {
-          "field": "accepted",
-          "source": "application.acceptedCount"
-        },
-        {
-          "field": "attempts",
-          "source": "application.attempts"
-        },
-        {
-          "field": "max-attempts",
-          "source": "application.maxAttempts"
-        },
-        {
-          "field": "since",
-          "source": "application.deadLetteredAt"
-        },
-        {
-          "field": "last-error",
-          "source": "application.lastError"
-        },
-        {
-          "field": "run",
-          "source": "application.runId"
-        },
-        {
-          "field": "review-task",
-          "source": "application.reviewTaskId"
-        },
-        {
-          "field": "state",
-          "source": "application.deadLetteredAt"
-        },
-        {
-          "field": "applied",
-          "source": "application.appliedCount"
-        },
-        {
-          "field": "accepted",
-          "source": "application.acceptedCount"
-        },
-        {
-          "field": "attempts",
-          "source": "application.attempts"
-        },
-        {
-          "field": "max-attempts",
-          "source": "application.maxAttempts"
-        },
-        {
-          "field": "since",
-          "source": "application.createdAt"
-        },
-        {
-          "field": "last-error",
-          "source": "application.lastError"
-        }
-      ],
-      "actions": [],
-      "states": []
-    },
-    {
       "id": "lifecycle-ops-blocked-effects",
       "fields": [
         {
@@ -621,14 +542,6 @@
     },
     {
       "id": "lifecycle-ops-stuck-releases-empty",
-      "fields": [],
-      "actions": [],
-      "states": [
-        "empty"
-      ]
-    },
-    {
-      "id": "lifecycle-ops-accepted-suggestions-empty",
       "fields": [],
       "actions": [],
       "states": [
