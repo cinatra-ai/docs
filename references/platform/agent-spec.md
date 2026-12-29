@@ -297,10 +297,11 @@ A language-model step is an `ApiNode` whose `url` is
   the bridge looks up the bare slug. A bare slug that two vendors ship, with
   neither of them `cinatra-ai`, yields no skill. A body field `agent_run_id` is
   optional; see [`agent_run_id` injection](../../guides/developer/developing-agents.md#agent_run_id-injection-follows-the-email-outreach-pattern).
-- **The co-located file in practice** — the chat builder writes the co-located
-  `skills/<slug>/SKILL.md` together with `package.json`. The skill packaging
-  check reports a `SKILL.md` in a non-skill extension, and a list of legacy
-  exceptions covers packages that already had one.
+- **The co-located file in practice** — a new agent package has none. The skill
+  packaging check refuses a `SKILL.md` in a non-skill extension
+  (`scripts/audit/__tests__/skill-packaging-gate.test.mjs`), and a list of
+  legacy exceptions covers packages that already had one. Ship the skill in a
+  skill extension.
 - **The tools** — `data.toolbox_ids` lists the toolboxes the step may use. The
   id `cinatra-mcp` is the platform MCP server, and other ids name registered
   external MCP servers. `web_search` is a built-in tool of the model provider.

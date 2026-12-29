@@ -76,7 +76,7 @@ Author the manifest under the `package.json` `cinatra` block. You do not author 
 
 ```jsonc
 {
-  "name": "@cinatra-ai/<slug>-connector",
+  "name": "@<scope>/<slug>-connector",
   "version": "0.1.0",
   "cinatra": {
     "apiVersion": "cinatra.ai/v1",

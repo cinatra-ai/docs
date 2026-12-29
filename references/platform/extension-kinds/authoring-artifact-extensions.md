@@ -8,7 +8,7 @@ An artifact extension **may additionally ship its own detail / preview renderer*
 
 This page is a router. The full author-facing contract already lives in a dedicated guide — follow it rather than a duplicate here:
 
-- **[Authoring semantic artifact extensions](../../../guides/developer/semantic-artifact-extensions.md)** — the semantic-artifact contract: the manifest shape, the file layout (`package.json` + `src/index.ts` + `skills/<slug>-matcher/SKILL.md`), how matcher skills register and run, and what the runtime does with each field.
+- **[Authoring semantic artifact extensions](../../../guides/developer/semantic-artifact-extensions.md)** — the semantic-artifact contract: the manifest shape, the file layout (`package.json` + `src/index.ts`, with the matcher skill in a skill package of its own), how matcher skills register and run, and what the runtime does with each field.
 
 An artifact extension may also **contribute its own presentational registry
 items** to the shared `@cinatra-ai` design registry via

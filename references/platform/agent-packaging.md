@@ -19,13 +19,13 @@ extensions/
 └── cinatra-ai/                            # vendor namespace (npm scope, minus the @)
     └── <slug>-agent/                      # one repo per agent; kind suffix required
         ├── package.json                   # npm manifest — name: "@cinatra-ai/<slug>-agent"
-        ├── cinatra/
-        │   └── oas.json                   # compact OAS Flow 26.1.0 runtime descriptor (ZIP install reads this)
-        └── skills/<slug>/
-            └── SKILL.md                   # co-located skill file (see the note below)
+        └── cinatra/
+            └── oas.json                   # compact OAS Flow 26.1.0 runtime descriptor (ZIP install reads this)
 ```
 
-The bridge reads a co-located `skills/<slug>/SKILL.md` when the package has one (see [SKILL.md Rules](#skillmd-rules)). Two tools handle that file differently today. The chat builder writes it together with `package.json`. The skill packaging check, which runs in CI and before an install is finalized, reports a `SKILL.md` inside a non-skill extension (`scripts/audit/_lib/skill-packaging-verdict.mjs`), and a list of legacy exceptions covers packages that already had one.
+This layout is for first-party agents. For your own agent, use your own scope instead of `cinatra-ai`: see [Choose your package scope](../../guides/developer/extension-authoring.md#choose-your-package-scope).
+
+An agent package carries no `SKILL.md` (see [SKILL.md Rules](#skillmd-rules)).
 
 Multi-agent families (orchestrator + leaves) are represented as sibling independent packages (sibling git repos), NOT as nested subdirectories of one another. Example from the email-outreach family (each a separate `github.com/cinatra-ai/<name>` repo):
 
@@ -90,7 +90,7 @@ Every agent package — leaf or orchestrator — carries a `cinatra` block with 
   "license": "Apache-2.0",
   "description": "<role-noun description — no 'Stage N' prefix>",
   "type": "module",
-  "files": ["cinatra", "skills"],
+  "files": ["cinatra"],
   "cinatra": {
     "apiVersion": "cinatra.ai/v1",
     "kind": "agent",
@@ -112,7 +112,7 @@ Reference: `github.com/cinatra-ai/context-selection-agent` (`package.json`) for 
   "license": "Apache-2.0",
   "description": "<workflow description>",
   "type": "module",
-  "files": ["cinatra", "skills"],
+  "files": ["cinatra"],
   "cinatra": {
     "apiVersion": "cinatra.ai/v1",
     "kind": "agent",
@@ -302,7 +302,7 @@ Both paths ultimately converge on `importAgentTemplateCore` in `packages/agents/
 
 ## SKILL.md Rules
 
-The agent's instructions can be the `system_prompt` of its `Agent` component or the `data.system` of a bridge step in `cinatra/oas.json`. For each bridge step the bridge also reads a `SKILL.md`: the co-located `skills/<slug>/SKILL.md` when the package has one, otherwise the skill of a skill extension that the agent declares as a dependency. The chat builder writes the co-located file, and the skill packaging check reports it (see the note under the directory layout). A `SKILL.md` frontmatter requires `name:` and `description:`. See [How a step uses a skill and a tool](./agent-spec.md#how-a-step-uses-a-skill-and-a-tool) and `guides/developer/agent-development.md` for the behavioral rules.
+The agent's instructions can be the `system_prompt` of its `Agent` component or the `data.system` of a bridge step in `cinatra/oas.json`. For each bridge step the bridge also reads the `SKILL.md` of a skill extension that the agent declares as a dependency. An agent package carries none of its own: the skill packaging check, which runs in CI and before an install is finalized, refuses a `SKILL.md` inside a non-skill extension (`scripts/audit/__tests__/skill-packaging-gate.test.mjs`), except in packages on its list of legacy exceptions. For those, the bridge still reads the co-located `skills/<slug>/SKILL.md` first. A `SKILL.md` frontmatter requires `name:` and `description:`. See [How a step uses a skill and a tool](./agent-spec.md#how-a-step-uses-a-skill-and-a-tool) and `guides/developer/agent-development.md` for the behavioral rules.
 
 ## cinatra/ Sidecar
 
@@ -344,7 +344,7 @@ Agent extensions (independent git repos, materialized under `extensions/`) and c
 | Purpose | TypeScript implementation | Agent behavior + identity |
 | npm scope | `@cinatra-ai/` | `@cinatra-ai/` (slug ends in `-agent`) |
 | Distribution | pnpm workspace | registry (Verdaccio under the hood) |
-| SKILL.md | None (code packages don't need one) | Optional `SKILL.md` under `skills/<slug>/` (see [SKILL.md Rules](#skillmd-rules)) |
+| SKILL.md | None (code packages don't need one) | None; a skill ships in its own skill package (see [SKILL.md Rules](#skillmd-rules)) |
 | DB record | None | `agent_templates` row |
 | Relationship | May implement the same domain | May call code package MCP primitives |
 

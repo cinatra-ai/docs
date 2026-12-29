@@ -9,8 +9,8 @@ runtime does with each field. Read alongside
 
 ## TL;DR
 
-A semantic artifact extension is a Cinatra extension under
-`extensions/cinatra-ai/<slug>-artifact/` that declares which
+A semantic artifact extension is a Cinatra extension,
+`@<scope>/<slug>-artifact`, that declares which
 representation forms a work-product type accepts and which classification
 skills classify it. The platform's matcher runtime queues a large language model (LLM)
 classification pass against every artifact whose authoritative MIME
@@ -31,11 +31,11 @@ with the host's generic renderer, exactly as before. See
 ## File layout
 
 ```
-extensions/cinatra-ai/<slug>-artifact/
+extensions/<scope>/<slug>-artifact/
 ├── package.json                       ← cinatra.kind:"artifact" + manifest
 └── src/index.ts                       ← typed manifest export (mirror of package.json)
 
-extensions/cinatra-ai/<slug>-matcher-skill/
+extensions/<scope>/<slug>-matcher-skill/
 ├── package.json                       ← cinatra.kind:"skill", cinatra.skillRole:"matcher"
 └── skills/
     └── <slug>-matcher/
@@ -45,8 +45,18 @@ extensions/cinatra-ai/<slug>-matcher-skill/
 The matcher skill is a package of its own: an install refuses a `SKILL.md`
 in a package that is not a skill package.
 
-The `<slug>` is the extension's package-name slug — e.g.
-`marketing-icp-artifact` for `@cinatra-ai/marketing-icp-artifact`.
+The `<slug>` is the package name without its scope and kind, e.g.
+`marketing-icp` for `@cinatra-ai/marketing-icp-artifact`.
+
+The `<scope>` is your own scope: see
+[Choose your package scope](extension-authoring.md#choose-your-package-scope).
+An artifact package may use any scope
+(`packages/extensions/src/__tests__/artifact-handler-generic-vendor.test.ts`);
+only one in the Cinatra source tree must use `cinatra-ai`
+(`packages/extensions/src/__tests__/naming-conformance.test.ts`). Give the
+matcher skill package the same scope, because an install accepts dependencies
+only from the package's own scope and from `@cinatra-ai`
+(`src/lib/__tests__/extension-dependency-plan.test.ts`).
 
 ## Manifest shape
 
@@ -54,7 +64,7 @@ The `<slug>` is the extension's package-name slug — e.g.
 
 ```json
 {
-  "name": "@cinatra-ai/<slug>-artifact",
+  "name": "@<scope>/<slug>-artifact",
   "version": "0.1.0",
   "private": true,
   "main": "./src/index.ts",
@@ -64,7 +74,7 @@ The `<slug>` is the extension's package-name slug — e.g.
     "kind": "artifact",
     "dependencies": [
       {
-        "packageName": "@cinatra-ai/<slug>-matcher-skill",
+        "packageName": "@<scope>/<slug>-matcher-skill",
         "kind": "skill",
         "role": "matcher",
         "edgeType": "runtime",
@@ -77,7 +87,7 @@ The `<slug>` is the extension's package-name slug — e.g.
         "file": { "mimeTypes": ["text/markdown", "application/pdf"] }
       },
       "skills": {
-        "matchers": ["@cinatra-ai/<slug>-matcher-skill:<slug>-matcher"]
+        "matchers": ["@<scope>/<slug>-matcher-skill:<slug>-matcher"]
       },
       "matcherConfidenceThreshold": 0.7
     }
@@ -94,7 +104,7 @@ import type { SemanticArtifactManifest } from "@cinatra-ai/sdk-extensions";
 
 export const <camelSlug>ArtifactManifest: SemanticArtifactManifest = {
   accepts: { file: { mimeTypes: ["text/markdown", "application/pdf"] } },
-  skills: { matchers: ["@cinatra-ai/<slug>-matcher-skill:<slug>-matcher"] },
+  skills: { matchers: ["@<scope>/<slug>-matcher-skill:<slug>-matcher"] },
   matcherConfidenceThreshold: 0.7,
 };
 ```
@@ -158,7 +168,7 @@ description: Classifies an attached resource as a <type-label>.
 You are a strict semantic classifier for <domain>.
 
 The user prompt asks whether the attached resource is a
-`@cinatra-ai/<slug>-artifact` work product — a **<type-label>**.
+`@<scope>/<slug>-artifact` work product — a **<type-label>**.
 
 ## What a <type-label> document IS
 
@@ -193,6 +203,9 @@ via PRODUCER-asserted paths instead of bytes-only matchers.
 
 ## Workspace registration
 
+This section is for a package in the Cinatra source tree. For a package of
+your own, see [Install](extension-authoring.md#install).
+
 `extensions/cinatra-ai/*-artifact/` is in `pnpm-workspace.yaml`. After
 adding a new artifact extension and its matcher skill package, run
 `corepack pnpm install` and they are picked up by:
@@ -225,7 +238,7 @@ per-type UI knowledge. Now the view ships from the type's own package.
   "apiVersion": "cinatra.ai/v1",
   "artifact": {
     "accepts": { "file": { "mimeTypes": ["application/pdf"] } },
-    "skills": { "matchers": ["@cinatra-ai/<slug>-matcher-skill:<slug>-matcher"] },
+    "skills": { "matchers": ["@<scope>/<slug>-matcher-skill:<slug>-matcher"] },
     "ui": {
       "abiVersion": 1,
       "sdkAbiRange": "^2.4.0",
@@ -472,7 +485,7 @@ inline with the section it belongs to.
 ### Plural `-artifacts` naming
 
 A pack that holds — or will grow to — more than one type uses the plural
-`@cinatra-ai/<platform>-artifacts` suffix; the singular `-artifact` stays valid
+`@<scope>/<platform>-artifacts` suffix; the singular `-artifact` stays valid
 for a single-type extension. The name validator
 (`packages/extensions/src/artifact-handler.ts`) accepts both, and the pnpm
 workspace includes the plural glob. **Not yet shipped:** the boot-time

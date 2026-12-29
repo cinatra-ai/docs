@@ -219,9 +219,10 @@ The scaffolded `release.yml` builds, packs and submits on a GitHub release tagge
 
 | Road | What an outside author gets |
 |---|---|
-| **Marketplace** — submit, review, then an admin installs it | A package with a signature the instance trusts installs. By default an instance refuses an unsigned package from the marketplace, whatever its kind. |
-| **Upload an extension** (`/configuration/extensions/upload`) — a package file or a public GitHub repository | The package is unsigned. An agent, artifact or skill installs and stays untrusted. |
-| The instance's own registry | Takes, unsigned, only a package under the instance's own scope that this instance published itself (`src/lib/extension-trust.ts`). |
+| **Marketplace** — submit, review, then an admin installs it | A package with a signature the instance trusts installs (`src/lib/__tests__/scaffolded-extension-install.test.ts`). By default an instance refuses an unsigned package from the marketplace (`src/lib/__tests__/extension-trust-config.test.ts`), whatever its kind (`src/lib/extension-install-pipeline.ts`). |
+| **Upload Extension** (`/configuration/extensions/upload`) — a ZIP file or a public GitHub repository | The package is unsigned. An agent, artifact or skill installs, and the install imports no code from it. A connector can install and run too, but it gets no host port by itself (see below). (`src/lib/__tests__/extension-install-supplied-pipeline.test.ts`, `src/lib/__tests__/extension-install-repository-supplied-pipeline.test.ts`) |
+| **The instance's own registry** | Takes, unsigned, only a package under the instance's own scope that this instance published itself. (`src/lib/__tests__/extension-install-untrusted-abort.test.ts`, `src/lib/__tests__/extension-trust.test.ts`) |
+| **The chat assistant** — agents only | The proposal is built and published, unsigned, to the instance's own registry under the instance's scope. It installs when an administrator approves it and chooses who may use it. (`packages/agents/src/__tests__/agent-creation-request-handlers.test.ts`, `packages/agents/src/__tests__/agent-creation-approval-scope.integration.test.ts`) See [Creating agents in chat](../user/creating-agents-in-chat.md). |
 
 **An unsigned connector as scaffolded is refused.** Where an unsigned package is trusted (the upload road, the instance's own registry, or `CINATRA_EXTENSION_ALLOW_UNSIGNED_BOOTSTRAP=true`), it still gets no host port without an admin approval, so a first install fails when `register(ctx)` uses one. A package that declares `cinatra.migrationsDir` also needs a verified signature (`src/lib/extension-install-pipeline.ts`). A signed connector with the scaffolded migrations folder installs.
 
