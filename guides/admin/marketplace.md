@@ -151,7 +151,7 @@ There are two ways an extension reaches the shared marketplace.
 
 ### Direct publish (your own scope)
 
-For agents authored in this instance, publish through the approved publish path or GitHub release upload; the platform reviews the release and sends it to the chosen destination (private by default, or public). Skill extensions can also be uploaded from a GitHub release (see below).
+For agents authored in this instance, publish through the approved publish path; the platform reviews the release and sends it to the chosen destination (private by default, or public). A package that is in no registry can be installed from a file or a public GitHub repository (see below).
 
 ### Vendor submission and moderation
 
@@ -163,9 +163,14 @@ Submitting an extension to the *shared* marketplace for review flows through a s
 
 The submit → approve → promote flow is gated on the marketplace side as well as locally: each admin queue first requires an admin session on this instance, then the marketplace enforces its own moderator capability on the credential the instance presents. If that capability is missing, the queue surfaces the error rather than silently showing an empty list — coordinate with whoever holds the marketplace admin credential to grant it.
 
-### Installing a skill from a GitHub release
+### Installing from a file or a public GitHub repository
 
-The **Extensions → Upload** screen (`/configuration/extensions/upload`) installs a skill extension directly from a GitHub repository without publishing to the marketplace first. Paste a repository URL or `owner/repo`, pick a release from the list, choose an authenticated GitHub connection if the repository is private, and confirm. The platform fetches the release, validates it, installs it, and recomputes skill matches so the new skills are reachable by agents whose rules accept them. Admin-only.
+The **Upload Extension** screen (`/configuration/extensions/upload`) installs a package that is not in the marketplace. It takes an agent, a skill, a connector or an artifact package, and it reads the kind from the package itself (`packages/agents/src/__tests__/upload-archive-supplied-kinds.test.ts`). Admin-only.
+
+- **File** — choose a `.zip` of the package.
+- **GitHub** — give a link to a public repository: its page, a branch, a release page or the ZIP link. You need no GitHub login. The instance installs exactly the commit it showed you (`src/lib/__tests__/extension-install-repository-supplied-pipeline.test.ts`).
+
+You then choose who may use the extension, as in a marketplace install. The package is unsigned, so it gets less than a signed one: see [Install](../developer/extension-authoring.md#install) for what each kind gets.
 
 ---
 
@@ -185,7 +190,7 @@ Every Cinatra instance picks a namespace during setup, under **Administration �
 |---|---|
 | Browse the marketplace | Admin |
 | Install / update an extension | Admin |
-| Upload a skill extension from a GitHub release | Admin |
+| Install an extension from a file or a public GitHub repository | Admin |
 | Archive / restore an installed extension | Admin |
 | Force-delete an extension (local database and on-disk state; does not touch the registry; audited) | Admin, with explicit destructive confirmation |
 | Unpublish a single registry version | Admin |

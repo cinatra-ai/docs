@@ -58,7 +58,7 @@ Discover and install extensions from your connected registries. Public extension
 
 ### Extensions (`/configuration/extensions`)
 
-The active / archived catalog of every extension installed in this instance, with the lifecycle controls (archive, restore, force-delete, promote to public) and the GitHub-release skill upload entry at `/configuration/extensions/upload`. See [Marketplace](../admin/marketplace.md) for the install flows and [Extensions](../../references/platform/extensions.md) for the engineering shape.
+The active / archived catalog of every extension installed in this instance, with the lifecycle controls (archive, restore, force-delete, promote to public) and the entry for an install from a file or a public GitHub repository at `/configuration/extensions/upload`. See [Marketplace](../admin/marketplace.md) for the install flows and [Extensions](../../references/platform/extensions.md) for the engineering shape.
 
 ### Permissions (`/configuration/permissions`)
 

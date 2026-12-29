@@ -2,7 +2,7 @@
 
 Audience: developers shipping a `kind: "agent"` extension — a runnable role the platform invokes.
 
-An agent extension is **declarative**: you author an Open Agent Specification (OAS) Flow file, not TypeScript server code. There is no `register(ctx)` server entry — the agent's inputs, system prompt, tool references, flow-control nodes, output schema, and human-in-the-loop (HITL) renderers are all declared in `cinatra/oas.json`, and a compiler derives the runtime representation. Co-located `SKILL.md` files travel with the agent.
+An agent extension is **declarative**: you author an Open Agent Specification (OAS) Flow file, not TypeScript server code. There is no `register(ctx)` server entry — the agent's inputs, system prompt, tool references, flow-control nodes, output schema, and human-in-the-loop (HITL) renderers are all declared in `cinatra/oas.json`, and a compiler derives the runtime representation. An agent package carries no `SKILL.md`; a skill it needs is a skill extension that it declares as a dependency.
 
 This page is a router. The full author-facing guidance already lives in two dedicated documents — follow them rather than a duplicate here:
 
@@ -15,7 +15,7 @@ This page is a router. The full author-facing guidance already lives in two dedi
 
 ## What the kind contributes
 
-The agent install unit is an OAS package → `agent_templates`, `agent_template_versions`, an agent-runtime disk mount, and the skills catalog. It contributes the OAS spec, the compiled plan, in/out schemas, the approval + HITL policy, LLM config, MCP toolbox usage, agent/connector dependencies, trigger mode, auth policy, co-located `SKILL.md` skills, and declared output object types.
+The agent install unit is an OAS package → `agent_templates`, `agent_template_versions`, and an agent-runtime disk mount. It contributes the OAS spec, the compiled plan, in/out schemas, the approval + HITL policy, LLM config, MCP toolbox usage, agent/connector dependencies, trigger mode, auth policy, and declared output object types.
 
 ## Cross-kind concerns
 
