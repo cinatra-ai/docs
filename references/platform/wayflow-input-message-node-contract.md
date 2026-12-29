@@ -20,7 +20,7 @@ This is the contract pyagentspec validates against, and it is what every WayFlow
 
 ## 2. Cinatra convention — JSON envelope as a string
 
-Cinatra HITL gates are richer than free-form chat text: a `review_gate` needs to communicate which suggestions were accepted and which dismissed; a `test_form_gate` needs to communicate the preview-send result. We need **structured** data on the wire.
+Cinatra HITL gates are richer than free-form chat text: a step that offers a choice needs to communicate which rows the person picked; a `test_form_gate` needs to communicate the preview-send result. We need **structured** data on the wire.
 
 The convention is:
 
