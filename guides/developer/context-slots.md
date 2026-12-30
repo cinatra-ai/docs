@@ -43,7 +43,10 @@ parent itself declares `contextSlots`.
 ```typescript
 type AgentContextSlot = {
   slotId: string;
-  acceptedArtifactExtensions: string[];        // direct + satisfies-graph
+  acceptedArtifactExtensions: Array<            // the entries are alternatives
+    | string                                    // an artifact package name
+    | { artifact?: string; mimeTypes?: string[] } // at least one of the two
+  >;
   selectionMode: "interactive" | "autonomous";
   resolutionMode: "override" | "accumulate";
   minItems?: number;                            // default 0
@@ -52,22 +55,49 @@ type AgentContextSlot = {
 };
 ```
 
-Lives on the agent OAS at `metadata.cinatra.contextSlots`.
+Lives on the agent OAS at `metadata.cinatra.contextSlots`. The package check,
+the install and the flow loader refuse a list that breaks a rule for its fields below, and an
+unknown key in a slot or in an entry.
 
 ### `slotId`
 
-Unique per agent. Duplicate slotIds are rejected at the consumer
-boundary (`context_resolve` Model Context Protocol (MCP) handler) and should be validated by the
-agent's contract test. Keep it identifier-safe (it names the
-`context-selection-agent` FlowNode + the data-flow edge into the consuming node).
+Unique in one `contextSlots` list; a list that declares an id twice is refused. An id has only
+the letters a to z in either case and digits, starts with a letter, and can have single `-` or `_` between
+letters or digits: `voice`, `brandVoice`, `brand-voice`. It names the
+`context-selection-agent` FlowNode + the data-flow edge into the consuming node.
 
 ### `acceptedArtifactExtensions`
 
-List of semantic artifact-extension package names (e.g.
-`@cinatra-ai/marketing-icp-artifact`). The resolver expands this list
-via the single-hop `satisfies`-graph: an installed extension X is
-added to the accepted set IFF `X.satisfies` intersects the directly-
-accepted set. NO transitive closure.
+A list with at least one entry. The entries are alternatives: an item fits the
+slot when it fits one of them.
+
+| Entry | What the slot offers |
+| --- | --- |
+| `"@vendor/voice-artifact"` | every item of that package |
+| `{ "artifact": "@vendor/voice-artifact" }` | the same |
+| `{ "mimeTypes": ["application/pdf"] }` | the PDF files of every package |
+| `{ "artifact": "@vendor/voice-artifact", "mimeTypes": ["text/*"] }` | the text files of that package |
+
+**Package names.** A name has the form `@vendor/name`, in lower case. The resolver expands each package name
+via the single-hop `satisfies`-graph: an installed extension X counts for
+the name IFF `X.satisfies` contains it. NO transitive closure.
+Without `mimeTypes`, a package name also takes the items its package marks as sensitive.
+
+**File forms.** A form is a MIME type in lower case, without parameters.
+`image/*` stands for the whole family; `*/*` is refused. `mimeTypes` needs at least one form. The form of an item is
+the one of its stored file, so an item without a file never fits an entry with
+`mimeTypes`.
+
+- The slot offers only items with a recognized kind of content. An uploaded file
+  that nothing has recognized is not offered, even when its form fits.
+- An item of a type that its package marks `sensitivity: sensitive` fits an entry
+  with `mimeTypes` only when the entry names that package in `artifact`, and no
+  other package marks the item too. The same holds for an item to which a person or an agent gave
+  a meaning of a package that marks any of its types. A package that `satisfies` the name is not enough.
+- When an agent hands its choice on to an agent inside it and one of the two slots
+  names a file form, both slots must name the same entries. Otherwise the install is refused.
+- The page that assigns context for a scope lists by package. It offers nothing
+  for an entry with `mimeTypes`; the choice for a run does.
 
 ### `selectionMode`
 
@@ -93,7 +123,8 @@ accepted set. NO transitive closure.
 `minItems` is a CALLER concern — the resolver returns what's eligible
 without enforcing the floor. The context-selection-agent (autonomous) or the HITL
 renderer (interactive) blocks the parent agent when `selectedRefs.length
-< minItems`.
+< minItems`. It must not be above `maxItems`, and it is 0 or 1 when `resolutionMode` is
+`"override"`.
 
 `maxItems` is enforced at SELECTION time. Accumulate-mode truncates;
 the HITL renderer disables unchecked checkboxes at-cap.
@@ -137,7 +168,8 @@ consuming node's `contextSlotBindings` input — e.g.
 ## Resolver semantics
 
 `resolveContextSlot(actor, slot, projectId?, installedExtensions)`
-runs a single Postgres query:
+runs one Postgres query. When an entry has `mimeTypes`, it first reads which
+file forms are stored in the organization.
 
 1. **CTE `visible_objects`** — `objects` filtered by `org_id`, semantic
    artifact type, `deleted_at IS NULL`, the canonical
@@ -147,7 +179,8 @@ runs a single Postgres query:
 
 2. **Join `semantic_assertion`** filtered to
    `eligibility = "eligible"` AND
-   `extension = ANY(<expandedAcceptedExtensions>)`.
+   `extension = ANY(<expandedAcceptedExtensions>)`, or to the conditions of
+   an entry with `mimeTypes`.
 
 3. **LATERAL join** to the latest `representation` revision per
    artifact (replay-safe pin at SELECT time).
@@ -221,7 +254,7 @@ context_resolve(parentAgentOas, slotId, projectId?) → {
 
 The handler derives the installed-extension list SERVER-SIDE from
 `objectTypeRegistry.listArtifacts()` (NEVER trusts caller-supplied
-lists) and rejects duplicate slotIds at the consumer boundary.
+lists). It refuses a `contextSlots` list that breaks a rule of the slot schema.
 
 ## `run_context_selections` audit table
 
@@ -269,8 +302,8 @@ already uses.
 ## Adoption checklist
 
 - [ ] Identify a slot you want to add (e.g. `voiceContext`).
-- [ ] Pick `acceptedArtifactExtensions` (direct types; satisfies-graph
-      handles supertype matches automatically).
+- [ ] Pick `acceptedArtifactExtensions` (direct types, file forms, or both;
+      satisfies-graph handles supertype matches automatically).
 - [ ] Choose `resolutionMode` ("override" for one-winner; "accumulate"
       for layered context).
 - [ ] Choose `selectionMode` ("interactive" for HITL; "autonomous" for
