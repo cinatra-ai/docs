@@ -90,10 +90,13 @@ the one of its stored file, so an item without a file never fits an entry with
 
 - The slot offers only items with a recognized kind of content. An uploaded file
   that nothing has recognized is not offered, even when its form fits.
-- An item of a type that its package marks `sensitivity: sensitive` fits an entry
+- An item of a type that a package marks `sensitivity: sensitive` fits an entry
   with `mimeTypes` only when the entry names that package in `artifact`, and no
   other package marks the item too. The same holds for an item to which a person or an agent gave
-  a meaning of a package that marks any of its types. A package that `satisfies` the name is not enough.
+  a meaning of a package that marks any type. A package that `satisfies` the name is not enough.
+  A mark also counts when another package owns the type, and when the claim that makes it is retired.
+- An item of a type that the process has not registered does not fit an entry with `mimeTypes`.
+  Its package is not installed, or the process is still starting. The log names the type.
 - When an agent hands its choice on to an agent inside it and one of the two slots
   names a file form, both slots must name the same entries. Otherwise the install is refused.
 - The page that assigns context for a scope lists by package. It offers nothing
