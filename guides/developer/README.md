@@ -96,7 +96,6 @@ For end-user material, see the [User Guide](../user/README.md). For platform-adm
 Advanced, internal engineering references — contributor material, not part of the day-to-day developer flow.
 
 - [WayFlow (Cinatra's OAS Flow agent runtime) `InputMessageNode` contract](../../references/platform/wayflow-input-message-node-contract.md)
-- [WayFlow `user_envelope` contract](../../references/platform/wayflow-user-envelope-contract.md)
 - [WayFlow runtime hot-reload](../../references/platform/wayflow-runtime-reload.md)
 - [BullMQ (a Redis-backed job queue) and agent runtime boundary](../../references/platform/bullmq-wayflow-boundary.md)
 - [Headless e2e hydration requirements](../../references/platform/e2e-headless-hydration.md)

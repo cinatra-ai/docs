@@ -8,7 +8,6 @@ Architecture, subsystem contracts, invariants, and protocol references for the C
 - [LLM orchestration](llm-orchestration.md) — the central orchestration layer over the provider SDKs
 - [BullMQ and agent-runtime boundary](bullmq-wayflow-boundary.md) — the job-queue ↔ runtime seam
 - [WayFlow `InputMessageNode` contract](wayflow-input-message-node-contract.md)
-- [WayFlow `user_envelope` contract](wayflow-user-envelope-contract.md)
 - [WayFlow runtime hot-reload](wayflow-runtime-reload.md)
 
 ## Security & access

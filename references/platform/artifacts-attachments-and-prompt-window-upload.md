@@ -16,8 +16,8 @@ These hold throughout the attachment path. **Never break any of them
 without explicit review and a planned cutover.**
 
 1. **Byte-identical default behavior.** Every caller that omits
-   `attachments`, `resolvedAttachments`, `attachmentResolverPorts`, and
-   `user_envelope` MUST observe a request body indistinguishable
+   `attachments`, `resolvedAttachments`, and `attachmentResolverPorts`
+   MUST observe a request body indistinguishable
    from the prior behavior. The optionality of every new field on
    `LlmMessage`, `GenerateInput`, `StreamInput`, `OrchestrateGenerateInput`,
    `OrchestrateStreamInput`, `DeterministicLlmExecutionInput`, and the
@@ -42,10 +42,8 @@ without explicit review and a planned cutover.**
    request-bound ports → ports stay undefined → entry resolver degrades
    to the Decision-A manifest.
 
-5. **A2A messages stay text-only.** Artifact refs that round-trip through
-   the agent-run resume path ride INSIDE the text content of a single
-   A2A part as a JSON envelope `{text, attachments?}` — never as native
-   file parts.
+5. **A2A messages stay text-only.** The agent-run resume path sends one text
+   part, never file parts, and no artifact refs inside the text.
 
 6. **`llm` stays `@/lib`-free** in `attachments/` and
    `providers/`. All app-side dependencies (cache, blob store, provider
@@ -82,20 +80,17 @@ provider-native parts emitted on the LAST user turn (or per-message
 
 ```
 WayFlow / Python container → /api/llm-bridge POST
-  body: {user, user_envelope?, attachments?, agent_run_id?, …}
+  body: {user, attachments?, agent_run_id?, …}
         │
         │  runFromContext = readAgentRunByContextId(x-cinatra-a2a-context-id)
         │  runForPorts = runFromContext (mismatch with body.agent_run_id → null)
         │
-        │  envelope = parseUserEnvelope(body.user, body.user_envelope === true, body.attachments)
-        │    enabled=false: text VERBATIM; enabled=true: strict-parse or 400
-        │
-        │  if envelope.attachments && runForPorts.orgId:
+        │  if body.attachments && runForPorts.orgId:
         │    attachmentResolverPorts = buildBridgeAttachmentResolverPorts({orgId})
         ▼
 runResolvedSkillAwareDeterministicLlmTask({
-  user: envelope.text,
-  attachments?: envelope.attachments,
+  user: body.user,            // VERBATIM
+  attachments?: body.attachments,
   attachmentResolverPorts?: …,
 })
         │
@@ -109,22 +104,8 @@ adapter.generate({system: resolved.system, prompt, resolvedAttachments?, …})
 
 ### A2A agent-run resume (HITL approval)
 
-```
-HITL approval form → values.userResponse = JSON.stringify({text, attachments?})
-        │
-        ▼
-approveReviewTaskInternal:
-  resumeText = userResponseRaw  (verbatim)
-  submittedValues = JSON.parse(userResponseRaw)
-  sendTask({message: {parts: [{kind:"text", text: resumeText}]}, …})
-        │   ↑ A2A text-only invariant (one text part, no file parts)
-        ▼
-WayFlow forwards body.user = resumeText to /api/llm-bridge
-       WAYFLOW MUST ALSO SET body.user_envelope = true if it wants the
-       bridge to extract the embedded {text, attachments}. Without that
-       flag the bridge ships the JSON string VERBATIM to orchestration —
-       byte-identical default behavior, NOT a bug.
-```
+An answer to a paused step is text and carries no files. The text reaches the
+waiting run as the person gave it, also when it is JSON.
 
 ### Email-attachment provenance
 
@@ -185,7 +166,6 @@ correct URI.
 | Concern | Resolution |
 |---|---|
 | `LlmMessage.attachments` / `resolvedAttachments` | Optional everywhere — no caller is forced to opt in. |
-| `body.user_envelope` (bridge) | Opt-in; absent → byte-identical. WayFlow (Cinatra's OAS Flow agent runtime) agent_loader.py must opt in when forwarding human-in-the-loop (HITL) `{text, attachments}` envelopes. |
 | Gemini PROCESSING→ACTIVE poll | The bridge `providerUpload` returns the URI immediately; a Gemini file in `PROCESSING` state may cause the first turn to skip the attachment silently. The right place to poll is inside the Gemini adapter's `uploadFile` where the SDK client lives. |
 | Dashboards as artifacts | Dashboard objects can publish an `artifact` extension that maps the dashboard snapshot to an ArtifactRef so it can be attached/referenced like any file. |
 | Generic connector-ref resolver | A new `connector-ref` artifact type can point at a connector-owned resource; resolver port supplies a connector-specific bytes loader. |
@@ -202,9 +182,8 @@ correct URI.
 | Orchestration entry step | `packages/llm/src/attachments/entry-resolve.ts` |
 | Provider native emission | `packages/llm/src/providers/{openai,anthropic,gemini}.ts` |
 | Bridge resolver ports | `src/app/api/llm-bridge/attachment-resolver-ports.ts` |
-| Bridge user envelope | `src/app/api/llm-bridge/user-envelope.ts` |
 | Bridge route wiring | `src/app/api/llm-bridge/route.ts` |
 | Chat persist/replay + attachments | `packages/chat/src/chat-page.tsx`, `src/app/api/chat/runner.ts` |
 | Prompt-window attachment picker | `packages/sdk-ui/src/prompt-field.tsx` (prop-gated — consumers opt in by passing `onAttachmentsChange`) |
-| A2A resume envelope | `packages/agents/src/review-task-actions.ts` (precedence comment block) |
+| A2A resume text | `packages/agents/src/review-task-actions.ts` (precedence comment block) |
 | Provenance contract | `packages/artifacts/src/artifact-version.ts` (`ArtifactOriginKind`) + `src/lib/artifacts/artifact-write.ts` (`WriteUploadedArtifactInput.parentId/parentType`) |
