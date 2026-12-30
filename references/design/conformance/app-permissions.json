@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-permissions.html",
-  "contentHash": "sha256:82aaba687f1094e67f3a2f2845703dd3de64605c8d27269efe6af6f82f7fd0ce",
+  "contentHash": "sha256:769c2f26a7b46b7b627a73b394b5a3691a47c781d89dd7957f838ecacd18eaa3",
   "surfaces": [
     {
       "id": "access-combobox",

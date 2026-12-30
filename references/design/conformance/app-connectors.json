@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-connectors.html",
-  "contentHash": "sha256:7ff9807a9d270fc7d1bcbd26d6e7c19ad2e59b631a139fd2e9b472c4d93b8dc4",
+  "contentHash": "sha256:78fd8d87d3ab3291aab9d2f194e37811f6bc0c9b1d631ec548c46459c5926d4f",
   "surfaces": [
     {
       "id": "connector-connection-filter",
