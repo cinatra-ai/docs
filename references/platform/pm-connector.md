@@ -186,5 +186,5 @@ The Plane implementation is the reference. To add a second provider:
    calls (Plane's `due_date` drop is exactly the class of fact that TypeScript
    intuition misses).
 
-See also: [`crm-connector.md`](crm-connector.md) (the parallel object→CRM
+See also: [`crm-connector.md`](crm-connector.md) (the parallel object → CRM
 facade), and the user guide [PM-tool integration](../../guides/user/pm-tool-integration.md).

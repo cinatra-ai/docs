@@ -121,7 +121,7 @@ The relocation worker in `packages/skills/src/relocate-worker.ts`:
 5. Removes the marker at the new location.
 6. Marks the row `completed` (separate short transaction).
 
-Chained renames work correctly: rename A→B then B→C produces two outbox
+Chained renames work correctly: rename A → B then B → C produces two outbox
 rows; the worker processes them in `enqueued_at` order, moving the
 directory through both transitions.
 

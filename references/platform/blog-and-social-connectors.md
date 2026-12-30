@@ -46,7 +46,7 @@ Extension management accepts any `@<vendor>/<slug>-connector`, not an `@ossflywh
 
 - Regex `GENERIC_VENDOR_CONNECTOR_NAME_RE = /^@[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*-connector$/` (exported, single source of truth)
 - `cinatra.kind === "connector"` semantic gate (rejects `-agent`/`-skill`/`-artifact` even if the name shape matches)
-- `checkConnectorRealpathMatch()` — package-name↔realpath equality under `realpath(extensionsRoot)`; rejects symlink-escape + vendor/slug mismatch
+- `checkConnectorRealpathMatch()` — package-name ↔ realpath equality under `realpath(extensionsRoot)`; rejects symlink-escape + vendor/slug mismatch
 - `cinatra.visibility` default `admin` (`defaultConnectorVisibility()`); validate() rejects unknown values
 - Static setup-page loader entries only — no dynamic vendor import
 
@@ -61,7 +61,7 @@ Only the actual provider/transport call routes through a facade. The asset-blog 
 `WordPressInstanceSettings.blogConnectorId?: string` is stored in the existing `connector_config:wordpress` JSON blob (no schema migration). Both save constructors build the row field-by-field (no `...existing` spread), so the field is explicitly preserved:
 
 - `saveWordPressInstance` — inherits from `existing` when no override passed
-- `saveWordPressInstanceFromNangoConnection` — **unconditionally** preserves `existing?.blogConnectorId` (Nango (the OAuth gateway brokering connector credentials) never carries it; without this a disconnect→reconnect silently drops the binding)
+- `saveWordPressInstanceFromNangoConnection` — **unconditionally** preserves `existing?.blogConnectorId` (Nango (the OAuth gateway brokering connector credentials) never carries it; without this a disconnect → reconnect silently drops the binding)
 - `getWordPressAPISettings` normalizer extracts it on re-read
 
 Pinned by `src/__tests__/wordpress-blog-connector-id-roundtrip.test.ts`.

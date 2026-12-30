@@ -9,7 +9,7 @@ How the role-based access control (RBAC) Playwright suite runs as a CI check, an
 
 ## Why a production build, not `pnpm dev`
 
-The single most important choice. Running the suite against `pnpm dev` (Turbopack) **does not work in CI**: dev mode compiles each route segment cold on first hit (the permissions page alone ~60s), which exhausts the runner mid-run — the heaviest customer invite→revoke test repeatedly got the job *signal-killed at variable points* (6m / 22m / 55m across attempts). Cold-compile mitigations (pre-warming routes, fewer retries, longer timeouts) did not hold.
+The single most important choice. Running the suite against `pnpm dev` (Turbopack) **does not work in CI**: dev mode compiles each route segment cold on first hit (the permissions page alone ~60s), which exhausts the runner mid-run — the heaviest customer invite → revoke test repeatedly got the job *signal-killed at variable points* (6m / 22m / 55m across attempts). Cold-compile mitigations (pre-warming routes, fewer retries, longer timeouts) did not hold.
 
 A production build serves prebuilt routes instantly with steady low memory. The same 9 tests went from "hangs/killed" to **9 passed in ~54s**. The job therefore:
 

@@ -129,7 +129,7 @@ it from the manifest; the `--mode` CLI flag overrides it for TESTS ONLY.
 
 In closure mode the dependencies are materialized at INSTALL time from the
 package's publish-time **signed canonical materialization plan** (exact node
-identities, parent→child edges, exact `node_modules` placement paths,
+identities, parent → child edges, exact `node_modules` placement paths,
 per-node sha512, `closureHash` over the canonical plan; the installer
 executes it verbatim — zero install-time resolver decisions). Until the
 host's relaxed install gate ("every declared dep is bundled OR in the signed

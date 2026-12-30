@@ -6,7 +6,7 @@ defines the shared reference taxonomy, the strict exemption policy, and the
 extension, no extension imports host `@/` modules / other extensions /
 non-SDK first-party packages, and the gates are pinned so none ever can
 again. The end-state was reached in BOTH directions of the
-inversion-of-control (IoC) rule — core→extension and extension→host.
+inversion-of-control (IoC) rule — core → extension and extension → host.
 
 ## The gates
 
@@ -41,7 +41,7 @@ directions of the IoC rule:
   `--write-baseline` refusals; `CORE_EXT_BAN_BASE` kept as a tamper check.
 - **`discovery-dispatcher-bypass-ban`** (the zero-tolerance flip): any
   non-sanctioned direct native-reader reference fails immediately.
-- **`extension-import-ban`** (the extension→host direction, completing the IoC
+- **`extension-import-ban`** (the extension → host direction, completing the IoC
   rule's zero floor in both directions): any current `hostInternal`,
   `crossExtension`, or `sdkOnly` edge fails immediately (the committed
   baseline is no longer consulted for violation detection); a committed
@@ -139,7 +139,7 @@ it had been hiding — every CORE-side coupling scanner (instance-coupling,
 import-ban, the cover gate's hard-import scan) now runs the shared lexer.
 (`extension-import-ban` — the reverse direction — still strips comments via
 its own inventory tooling; its floors are PINNED EMPTY since the
-extension→host flip, so a stripper correction there that reveals edges must
+extension → host flip, so a stripper correction there that reveals edges must
 land WITH those edges' removal in the same PR — the identical
 fix-with-the-reveal policy, with no floor that can rise.)
 
@@ -159,8 +159,8 @@ The journey (for the record): the corrected instance-coupling baseline started
 at **349 occurrences / 96 import edges**; over multiple decoupling phases —
 plus a lazy/guarded cutover — it was driven down through an intermediate
 166/41 floor and finally emptied to zero pinned floors across all six gates.
-The core→extension direction was emptied in stages: a nango serverEntry cutover
-(import-ban 10→0), provider-adapter extraction, a transport dependency-injection
+The core → extension direction was emptied in stages: a nango serverEntry cutover
+(import-ban 10 → 0), provider-adapter extraction, a transport dependency-injection
 inversion (import-ban pinned empty + shared lexer adopted), connector-edge and
 catalog-metadata cleanup (the `requiredExtensions` floor of 8 reached),
 agent-identity decoupling (the single largest drop), and an
@@ -168,7 +168,7 @@ artifact/blog/seed tail that emptied the baseline; a final flip pinned the
 zero and the declaration equality. `requiredExtensions` shrank 16 → 8 ==
 `systemExtensions` along the same train.
 
-The REVERSE direction (extension→host) drove `extension-import-ban`'s
+The REVERSE direction (extension → host) drove `extension-import-ban`'s
 `hostInternal` dimension **16 → 12 → 8 → 4 → 0 → PINNED EMPTY** across five
 stages: CRM ctx-port adoption plus two test re-groundings; the Drupal family
 (a Drupal MCP service extension + a new Drupal widget-auth service); the
@@ -222,7 +222,7 @@ SANCTIONED inversion-of-control paths, each with its own guard:
 **How extensions reach host capability now (the end-state — the former "one
 standing non-zero floor" register entry is retired; the owner ruled
 zero-floor in both directions and the staged work delivered it):** the
-SANCTIONED extension→host paths, each grant- or contract-guarded:
+SANCTIONED extension → host paths, each grant- or contract-guarded:
 
 - **`register(ctx)` host ports** (`ExtensionHostContext`,
   `packages/sdk-extensions/src/host-context.ts`): `authSession`, `jobs`,

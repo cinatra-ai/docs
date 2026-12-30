@@ -17,7 +17,7 @@ This is the Cinatra design-system reference for contributors, alongside the [Use
 |---|---|---|
 | [`design-system.html`](./design-system.html) | Designer · Brand · Marketing | You want to see the palette, typography, contrast tables, and component briefs at a glance. |
 | [`working-with-the-design-skill.md`](./working-with-the-design-skill.md) | Engineering · Tooling | You're writing or reviewing UI and want to know which token to use, which scanner runs in CI, and what the binding "non-negotiables" are. |
-| [`ui-design-system.md`](./ui-design-system.md) | Engineering | You need the implemented token system, theme structure, and the semantic↔raw mapping in code. |
+| [`ui-design-system.md`](./ui-design-system.md) | Engineering | You need the implemented token system, theme structure, and the semantic ↔ raw mapping in code. |
 | [`ui-patterns.md`](./ui-patterns.md) | Engineering | You are composing primitives and want the canonical patterns the app uses (Card vs `.soft-panel`, page shell, status pills, and the rest). |
 | [`shadcn-components.md`](./shadcn-components.md) | Engineering | You need the shadcn/ui component catalog and how Cinatra extends/overrides it. |
 

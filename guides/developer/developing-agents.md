@@ -299,7 +299,7 @@ The DFE translates names at the boundary so the Flow root accepts the runtime-in
 
 ### EndNode outputs must each have an upstream DataFlowEdge
 
-pyagentspec's Flow loader walks the EndNode's declared outputs and rejects any that have no DFE source (and no StartNode input to trickle through). The error reads: *"the flow requires the input descriptor `ListProperty(name='notes', ...)` because some step requires it but that is not available in the StartStep"*. Either (a) wire an explicit DFE feeding the output from an upstream node, (b) declare the same field as a Flow input + StartNode input + DFE start→end so it passes through, or (c) drop the output from EndNode if nothing actually produces it.
+pyagentspec's Flow loader walks the EndNode's declared outputs and rejects any that have no DFE source (and no StartNode input to trickle through). The error reads: *"the flow requires the input descriptor `ListProperty(name='notes', ...)` because some step requires it but that is not available in the StartStep"*. Either (a) wire an explicit DFE feeding the output from an upstream node, (b) declare the same field as a Flow input + StartNode input + DFE start → end so it passes through, or (c) drop the output from EndNode if nothing actually produces it.
 
 ### Pre-merge sanity sweep
 

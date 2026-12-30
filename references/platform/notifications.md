@@ -8,7 +8,7 @@ Cinatra ships a Postgres-backed per-user notifications layer. Inserts trigger a 
 |---|---|
 | Schema (typed columns + 3 partial indexes + trigger fn) | `src/lib/drizzle-store.ts` — bundled in `buildCreateStoreSchemaQueries()`, applied by `ensurePostgresSchema()` |
 | Server-only service (CRUD, fan-out, dedupe) | `packages/notifications/src/service.ts` |
-| Recipient discriminated union + job→recipient policy | `packages/notifications/src/recipient-policy.ts` |
+| Recipient discriminated union + job → recipient policy | `packages/notifications/src/recipient-policy.ts` |
 | Request-scope ActorContext helper | `packages/notifications/src/request-actor.ts` |
 | Process-level `LISTEN` singleton + EventEmitter fanout | `packages/notifications/src/realtime.ts` |
 | Legacy 5-function compat surface (preserves pre-2026-05 callers) | `src/lib/notifications.ts` |
@@ -33,7 +33,7 @@ type NotificationRecipient =
 
 Resolution happens at write time: a `team` recipient becomes one row per team member; `admins` becomes one row per platform admin. There is no nullable `user_id`, no join table; every notification belongs to exactly one user.
 
-The job→recipient map lives in `recipient-policy.ts`. User-initiated jobs route to the initiator (resolved from the job's `__actorContext` ALS frame); system jobs are silent on success and route failures to `{ kind: "admins" }`. Unknown job names log a warning and return `null` — register new job names in `USER_INITIATED_JOBS` or `SYSTEM_JOBS` when adding to `BACKGROUND_JOB_NAMES`.
+The job → recipient map lives in `recipient-policy.ts`. User-initiated jobs route to the initiator (resolved from the job's `__actorContext` ALS frame); system jobs are silent on success and route failures to `{ kind: "admins" }`. Unknown job names log a warning and return `null` — register new job names in `USER_INITIATED_JOBS` or `SYSTEM_JOBS` when adding to `BACKGROUND_JOB_NAMES`.
 
 ## Enqueue-time auto-attribution
 
