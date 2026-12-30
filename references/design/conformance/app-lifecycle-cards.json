@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "spec": "specs/app-lifecycle-cards.html",
-  "contentHash": "sha256:e0897cef222828a55a88ec34149ab79878bb6647f83ed5159e87a459afbb0fb4",
+  "contentHash": "sha256:03e86711d4b5ffc7dea5eb8782c0e4ef77913881870fc0148cf3ee346df6a023",
   "surfaces": [
     {
       "id": "chat-thread",
@@ -810,43 +810,6 @@
       "id": "verification-in-thread",
       "fields": [],
       "actions": [],
-      "states": []
-    },
-    {
-      "id": "suggestion-accepted",
-      "fields": [],
-      "actions": [
-        {
-          "action": "dismiss-suggestion",
-          "outcome": "dismissed"
-        }
-      ],
-      "states": []
-    },
-    {
-      "id": "suggestion-dismissed",
-      "fields": [],
-      "actions": [
-        {
-          "action": "accept-suggestion",
-          "outcome": "accepted"
-        }
-      ],
-      "states": []
-    },
-    {
-      "id": "suggestion-floor",
-      "fields": [],
-      "actions": [
-        {
-          "action": "regenerate-review",
-          "outcome": "successor-gate-opened"
-        },
-        {
-          "action": "continue-review",
-          "outcome": "resolved"
-        }
-      ],
       "states": []
     },
     {
